@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to the Wedding</title>
+<meta name="description" content="Join us to celebrate our wedding.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2f2a26;--muted:#7a6f66;--accent:#9a7b5f;--bg:#faf7f2;--card:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Jost',sans-serif;font-weight:300;color:var(--ink);background:var(--bg);line-height:1.7}
+nav{position:sticky;top:0;background:rgba(250,247,242,.92);backdrop-filter:blur(6px);display:flex;justify-content:center;gap:2rem;padding:1rem;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;z-index:10}
+nav a{color:var(--ink);text-decoration:none}
+nav a:hover{color:var(--accent)}
+header{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 1.5rem}
+.eyebrow{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
+h1{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(3rem,10vw,6.5rem);line-height:1.05;margin:1.2rem 0}
+h1 span{font-style:italic;color:var(--accent)}
+.date{font-family:'Cormorant Garamond',serif;font-size:1.5rem}
+.divider{width:60px;height:1px;background:var(--accent);margin:2rem auto}
+section{max-width:760px;margin:0 auto;padding:5rem 1.5rem;text-align:center}
+h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:2.6rem;margin-bottom:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:2rem}
+.card{background:var(--card);padding:2rem 1.5rem;border:1px solid #ece4d9}
+.card h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.4rem;margin-bottom:.5rem}
+.btn{display:inline-block;margin-top:1.5rem;padding:.9rem 2.4rem;border:1px solid var(--ink);color:var(--ink);text-decoration:none;letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;transition:.2s}
+.btn:hover{background:var(--ink);color:var(--bg)}
+#countdown{display:flex;justify-content:center;gap:2rem;margin-top:2rem;font-family:'Cormorant Garamond',serif}
+#countdown div{font-size:2.4rem}
+#countdown small{display:block;font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+footer{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<nav>
+<a href="#story">Our Story</a>
+<a href="#details">Details</a>
+<a href="#rsvp">RSVP</a>
+</nav>
+
+<header>
+<p class="eyebrow">Together with their families</p>
+<h1>Partner One <span>&amp;</span> Partner Two</h1>
+<p class="date">Saturday, June 12, 2027</p>
+<p class="eyebrow" style="margin-top:.5rem">City, State</p>
+<div id="countdown" aria-label="Countdown to the wedding"></div>
+</header>
+
+<section id="story">
+<h2>Our Story</h2>
+<p>We met, we laughed, and we never stopped. Share a few lines here about how you met, the proposal, and what this day means to you.</p>
+</section>
+
+<div class="divider"></div>
+
+<section id="details">
+<h2>The Details</h2>
+<div class="grid">
+<div class="card">
+<h3>Ceremony</h3>
+<p>4:00 PM<br>Venue Name<br>123 Example Street</p>
+</div>
+<div class="card">
+<h3>Reception</h3>
+<p>6:00 PM<br>Venue Name<br>Dinner &amp; dancing to follow</p>
+</div>
+<div class="card">
+<h3>Attire</h3>
+<p>Formal / cocktail.<br>Comfortable shoes recommended.</p>
+</div>
+</div>
+</section>
+
+<div class="divider"></div>
+
+<section id="rsvp">
+<h2>RSVP</h2>
+<p>Kindly reply by May 1, 2027.</p>
+<a class="btn" href="mailto:hello@welcometo.wedding?subject=RSVP">Reply by email</a>
+</section>
+
+<footer>
+<p>With love &middot; welcometo.wedding</p>
+</footer>
+
+<script>
+(function(){
+var target=new Date('2027-06-12T16:00:00');
+var el=document.getElementById('countdown');
+function tick(){
+var d=target-new Date();
+if(d<=0){el.innerHTML='<div>Just married!</div>';return;}
+var days=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;
+el.innerHTML='<div>'+days+'<small>Days</small></div><div>'+h+'<small>Hours</small></div><div>'+m+'<small>Minutes</small></div>';
+}
+tick();setInterval(tick,30000);
+})();
+</script>
+</body>
+</html>
