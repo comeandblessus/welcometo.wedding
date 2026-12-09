@@ -200,16 +200,20 @@ html[lang=hi] :is(.kicker,.ev-kicker,.field>span,.ev-meta .lbl){font-size:.85rem
 html[lang=hi] :is(.invite-line,.ev-local,.gallery figcaption){font-style:normal}
 body[data-theme=marigold] .hero{padding-top:10rem}
 
-/* ---------- Temple theme (South Indian: gopuram, mango-leaf thoranam, zari bands) ---------- */
+/* ---------- Temple theme: one of 7 temple silhouettes (assets/temples.js), temple bells, zari bands ---------- */
 body[data-theme=temple]{
   --bg:#fbf3e2;--bg2:#f4e4c4;--ink:#3b1408;--muted:#7a4b2c;--accent:#b3261e;--accent2:#c8962e;
   --card:#fffaf0;--line:#e5c98f;--petal:#fffdf5;--btn-ink:#fff8e6;
   --env:#b3261e;--env-flap:#9a1e17;--seal:#c8962e;--seal-ink:#5a1206;
   --intro-bg:radial-gradient(circle at 50% 40%,#fff6e0,#efd29a 85%);
 }
-body[data-theme=temple] .hero{padding-top:8rem;background:linear-gradient(180deg,var(--bg) 55%,var(--bg2))}
-.hero-art .gopuram{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:min(90%,780px);width:auto;max-width:none;color:var(--accent2);opacity:.48}
-.hero-art .thoranam{position:absolute;top:0;left:0;right:0;height:62px;background:repeat-x 50% 0/auto 62px}
+body[data-theme=temple] .hero{padding-top:5.5rem;background:linear-gradient(180deg,var(--bg) 55%,var(--bg2))}
+.temple-crest{display:flex;justify-content:center;margin:0 auto .6rem;color:var(--accent2)}
+.temple-crest .temple-art{height:clamp(150px,24vh,230px);width:auto;filter:drop-shadow(0 6px 14px rgba(200,150,46,.18))}
+.temple-crest .temple-art path,.temple-crest .temple-art rect,.temple-crest .temple-art ellipse,.temple-crest .temple-art circle{stroke:#a87a1c}
+.hero-art .bells{position:absolute;top:0;left:0;right:0;height:62px;background:repeat-x 50% 0/auto 62px}
+.temple-cap{margin-top:.5rem;font-family:var(--display);font-style:italic;font-size:.95rem;color:var(--muted)}
+html[lang=hi] .temple-cap{font-style:normal}
 body[data-theme=temple] .petal{border:1px solid #e9dcc0;width:9px;height:12px;opacity:.95}
 body[data-theme=temple] .sec::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
   background:linear-gradient(var(--accent),var(--accent)) 0 0/100% 3px no-repeat,

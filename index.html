@@ -85,9 +85,14 @@ section{padding:6rem 0}
 .p-ivory::before{content:"";position:absolute;inset:16px;border:1px solid #d9c7b4;border-radius:120px 120px 10px 10px}
 .p-temple{background:linear-gradient(180deg,#fbf3e2 60%,#f1dcae);color:#3b1408}
 .p-temple .n{color:#b3261e}
-.p-temple::before{content:"";position:absolute;top:0;left:0;right:0;height:26px;background:radial-gradient(ellipse 6px 12px at 50% 10px,#3f7d3a 98%,transparent) 0 2px/18px 26px repeat-x,linear-gradient(#8a5a1a,#8a5a1a) 0 2px/100% 2px no-repeat}
-.p-temple svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:78%;color:#c8962e;opacity:.55}
-.p-temple>*:not(svg){position:relative}
+.p-temple::before{content:"";position:absolute;top:0;left:0;right:0;height:24px;background:linear-gradient(#8a5a1a,#8a5a1a) 0 3px/100% 2px no-repeat,radial-gradient(circle,#c8962e 4.5px,transparent 5.5px) 0 4px/22px 18px repeat-x}
+.p-temple .crest{height:96px;flex:none;display:flex;justify-content:center;margin:.6rem 0 .2rem;color:#a87a1c}
+.p-temple .crest svg{height:100%;width:auto}
+.p-temple .n{font-size:1.9rem}
+.p-temple>*{position:relative}
+.temple-picks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .3rem}
+.temple-picks button{font:inherit;font-size:.78rem;padding:.3rem .65rem;min-height:32px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.temple-picks button[aria-checked=true]{background:var(--maroon);border-color:var(--maroon);color:#fbefd9}
 .theme-body{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .theme-body h3{font-size:1.6rem;font-weight:600}
 .theme-body p{color:var(--muted);font-size:.95rem;flex:1}
@@ -195,9 +200,11 @@ footer a:hover{color:var(--maroon)}
       <div class="preview p-ivory"><small>A small wedding in Goa</small><span class="n">Meera &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
       <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Open live demo</a></div>
     </article>
-    <article class="theme reveal">
-      <div class="preview p-temple"><svg viewBox="0 0 300 640" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M30 640V520H270V640"/><path d="M30 520L42 480H258L270 520Z"/><path d="M54 480L66 440H234L246 480Z"/><path d="M78 440L90 400H210L222 440Z"/><path d="M102 400L114 360H186L198 400Z"/><path d="M114 360Q150 310 186 360Z"/><circle cx="150" cy="318" r="7"/></svg><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><span class="d">24 · 01 · 2027</span><small>Thanjavur</small></div>
-      <div class="theme-body"><h3>Temple Gopuram</h3><p>A temple tower, a mango-leaf thoranam and zari borders in kumkum red and gold. Made for South Indian weddings with an early-morning muhurtham.</p><a class="btn ghost" href="/lakshmi-karthik/?to=Your%20Family">Open live demo</a></div>
+    <article class="theme reveal" id="temple-card">
+      <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
+      <div class="theme-body"><h3>Sacred Temple</h3><p>Your family's temple as a crest above your names, with temple bells and gold zari borders. Choose from 7 temples:</p>
+        <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
+        <a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div>
     </article>
   </div>
 </div></section>
@@ -265,6 +272,22 @@ footer a:hover{color:var(--maroon)}
   <span><a href="/riya-arjun/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/meera-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a></span>
 </div></footer>
 
+<script src="/assets/temples.js"></script>
+<script>
+(function(){
+  var T=window.TEMPLES, picks=document.getElementById('temple-picks'); if(!T||!picks) return;
+  var short={kedarnath:'Kedarnath',golden:'Golden Temple',kashi:'Kashi Vishwanath',kamakhya:'Kamakhya',jagannath:'Jagannath Puri',somnath:'Somnath',meenakshi:'Meenakshi'};
+  function pick(id){
+    document.getElementById('temple-crest').innerHTML=T.svg(id,'x');
+    document.getElementById('temple-name').textContent=T.list[id].name.en+', '+T.list[id].place.en.split(',')[0];
+    document.getElementById('temple-demo').href='/lakshmi-karthik/?to=Your%20Family&temple='+id;
+    picks.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-checked',b.dataset.t===id?'true':'false')});
+  }
+  picks.innerHTML=T.order.map(function(id){return '<button type="button" role="radio" data-t="'+id+'" title="'+T.list[id].name.en+', '+T.list[id].place.en+'">'+short[id]+'</button>'}).join('');
+  picks.querySelectorAll('button').forEach(function(b){b.onclick=function(){pick(b.dataset.t)}});
+  pick('meenakshi');
+})();
+</script>
 <script>
 (function(){
   var els=document.querySelectorAll('.reveal');

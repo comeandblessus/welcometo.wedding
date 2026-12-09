@@ -38,7 +38,7 @@
       thanks: 'Thank you!', thanksYes: 'We can’t wait to celebrate with you.', thanksNo: 'We’ll miss you. Thank you for your blessings.',
       alsoWa: 'Also send on WhatsApp', change: 'Change my reply',
       contactK: 'Questions?', contactH: 'Call the <em>family</em>', call: 'Call', wa: 'WhatsApp',
-      share: 'Share invite', made: 'Made with love on',
+      share: 'Share invite', made: 'Made with love on', inspired: 'Inspired by',
       waRsvp: 'RSVP for', attending: 'Attending', notAttending: 'Not attending', guests: 'Guests', fns: 'Functions'
     },
     hi: {
@@ -62,7 +62,7 @@
       thanks: 'धन्यवाद!', thanksYes: 'आपके साथ जश्न मनाने का इंतज़ार है।', thanksNo: 'आपकी कमी खलेगी। आशीर्वाद के लिए धन्यवाद।',
       alsoWa: 'व्हाट्सऐप पर भी भेजें', change: 'उत्तर बदलें',
       contactK: 'कोई प्रश्न?', contactH: 'परिवार से <em>संपर्क</em>', call: 'कॉल', wa: 'व्हाट्सऐप',
-      share: 'निमंत्रण भेजें', made: 'प्रेम से बनाया गया',
+      share: 'निमंत्रण भेजें', made: 'प्रेम से बनाया गया', inspired: 'प्रेरणा:',
       waRsvp: 'आर.एस.वी.पी.', attending: 'आ रहे हैं', notAttending: 'नहीं आ पाएँगे', guests: 'मेहमान', fns: 'समारोह'
     }
   };
@@ -120,37 +120,23 @@
     for (x = 0; x < 208; x += 104) s += '<path d="M' + (x + 4) + ' 6q-10 8-6 22q12-6 6-22z" fill="#4d8b3f"/>';
     return tile('toran', 208, 110, s);
   }
-  function gopuram() {
-    // generic Dravidian gopuram: gateway, 7 receding tiers with niches, barrel-vault shala, kalasams
-    var s = '<path d="M30 640V520H270V640" stroke-width="2"/><path d="M118 640V566Q150 526 182 566V640" stroke-width="2"/>', tiers = 7, h = 40, i, k;
-    for (i = 0; i < tiers; i++) {
-      var w0 = 240 - i * 24, w1 = w0 - 24, x0 = 150 - w0 / 2, x1 = 150 - w1 / 2, yb = 520 - i * h, yt = yb - h;
-      s += '<path d="M' + x0 + ' ' + yb + 'L' + x1 + ' ' + yt + 'H' + (300 - x1) + 'L' + (300 - x0) + ' ' + yb + 'Z" fill="currentColor" fill-opacity=".14" stroke-width="1.6"/>';
-      var n = Math.max(2, Math.floor(w1 / 24)), gap = w1 / n;
-      for (k = 0; k < n; k++) {
-        var cx = x1 + gap * (k + .5);
-        s += '<path d="M' + (cx - 5) + ' ' + (yb - 7) + 'V' + (yt + 15) + 'q5 -8 10 0V' + (yb - 7) + '" stroke-width="1"/>';
-      }
+  function bells() {
+    // temple bells on a cord, strung with marigolds; a seamless 120px tile
+    var s = '<path d="M0 5H120" stroke="#8a5a1a" stroke-width="2"/>', i, x, len;
+    for (i = 0; i < 2; i++) {
+      x = 30 + i * 60; len = i ? 30 : 16;
+      s += '<path d="M' + x + ' 5V' + (5 + len) + '" stroke="#8a5a1a" stroke-width="1.2"/>' +
+        '<path d="M' + (x - 9) + ' ' + (len + 19) + 'Q' + (x - 9) + ' ' + (len + 5) + ' ' + x + ' ' + (len + 5) + 'Q' + (x + 9) + ' ' + (len + 5) + ' ' + (x + 9) + ' ' + (len + 19) + 'L' + (x + 12) + ' ' + (len + 23) + 'H' + (x - 12) + 'Z" fill="#c8962e" stroke="#8a5a1a" stroke-width=".8"/>' +
+        '<circle cx="' + x + '" cy="' + (len + 26) + '" r="2.6" fill="#8a5a1a"/>';
     }
-    var top = 520 - tiers * h, half = (240 - (tiers - 1) * 24 - 24) / 2;
-    s += '<path d="M' + (150 - half) + ' ' + top + 'Q150 ' + (top - 56) + ' ' + (150 + half) + ' ' + top + 'Z" fill="currentColor" fill-opacity=".2" stroke-width="1.6"/>';
-    for (k = -2; k <= 2; k++) {
-      var kx = 150 + k * (half / 2.6), ky = top - 38 + Math.abs(k) * 6;
-      s += '<path d="M' + kx + ' ' + (ky + 10) + 'v-6" stroke-width="1.4"/><ellipse cx="' + kx + '" cy="' + (ky - 1) + '" rx="3.5" ry="5" fill="currentColor"/><path d="M' + kx + ' ' + (ky - 6) + 'v-6" stroke-width="1.2"/>';
-    }
-    return '<svg class="gopuram" viewBox="0 0 300 640" fill="none" stroke="currentColor" aria-hidden="true">' + s + '</svg>';
+    for (x = 0; x < 120; x += 15) if (x % 30) s += '<circle cx="' + x + '" cy="6" r="4.2" fill="#f59e0b"/><circle cx="' + x + '" cy="6" r="1.8" fill="#d97706"/>';
+    return tile('bells', 120, 62, s);
   }
-  function thoranam() {
-    var s = '<path d="M0 6H220" stroke="#8a5a1a" stroke-width="2"/>', x;
-    for (x = 11; x < 220; x += 22) {
-      s += '<path d="M' + x + ' 6c-9 10-8 30 0 44c8-14 9-34 0-44z" fill="#3f7d3a"/><path d="M' + x + ' 9v38" stroke="#2e5e2b" stroke-width=".8"/>';
-      s += '<circle cx="' + (x + 11) + '" cy="10" r="3.2" fill="#fffdf5" stroke="#e8d9b5" stroke-width=".6"/><circle cx="' + (x + 11) + '" cy="17" r="2.6" fill="#fffdf5" stroke="#e8d9b5" stroke-width=".6"/><circle cx="' + (x + 11) + '" cy="23" r="2.2" fill="#f2a900"/>';
-    }
-    return tile('thoranam', 220, 56, s);
-  }
+  var T = window.TEMPLES;
+  var templeId = T ? (T.list[params.get('temple')] ? params.get('temple') : (T.list[W.temple] ? W.temple : 'meenakshi')) : null;
   function heroArt() {
     if (W.theme === 'marigold') return toran();
-    if (W.theme === 'temple') return thoranam() + gopuram();
+    if (W.theme === 'temple' && T) return bells();
     return arch();
   }
 
@@ -167,6 +153,7 @@
   function heroHtml() {
     var d = mainDate;
     return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + '</div><div class="hero-in">' +
+      (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
       (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       (guest ? '<p class="dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
       '<p class="kicker">' + u('together') + '</p>' +
@@ -177,6 +164,7 @@
       '<span class="sd-wk">' + fmt(d, { weekday: 'long' }) + '</span></div>' +
       (revealed ? '' : '<canvas class="scratch" tabindex="0" aria-hidden="true" title="' + esc(u('scratch')) + '"></canvas>') + '</div>' +
       '<p class="city">' + te(W.city) + '</p>' +
+      (W.theme === 'temple' && T ? '<p class="temple-cap">' + u('inspired') + ' ' + te(T.list[templeId].name) + ', ' + te(T.list[templeId].place) + '</p>' : '') +
       '<div class="countdown" id="countdown" aria-live="off"></div>' +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div></header>';
   }
