@@ -102,21 +102,55 @@
       '<path d="' + outer + '" stroke-width="2"/><path d="' + inner + '" stroke-width="1" stroke-dasharray="1 6" stroke-linecap="round"/>' +
       '<circle cx="230" cy="14" r="6" fill="currentColor"/></svg>';
   }
+  // garlands are seamless tiles repeated across the top, so they keep their size on wide screens
+  function tile(cls, w, h, body) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '">' + body + '</svg>';
+    return '<div class="' + cls + '" aria-hidden="true" style="background-image:url(&quot;data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27') + '&quot;)"></div>';
+  }
   function toran() {
-    var w = 400, s = '', i, x, y;
-    for (x = 6; x <= w - 6; x += 13) {
-      y = 10 + Math.sin(((x % 80) / 80) * Math.PI) * 14;
+    var s = '', i, x, y;
+    for (x = 6.5; x < 208; x += 13) {
+      y = 10 + Math.sin(((x % 104) / 104) * Math.PI) * 14;
       s += '<circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="8" fill="#f59e0b"/><circle cx="' + x + '" cy="' + y.toFixed(1) + '" r="3.5" fill="#d97706"/>';
     }
-    for (x = 40; x < w; x += 80) {
+    for (x = 52; x < 208; x += 104) {
       for (i = 0; i < 4; i++) s += '<circle cx="' + x + '" cy="' + (30 + i * 13) + '" r="' + (i % 2 ? 6 : 7) + '" fill="' + (i % 2 ? '#c2185b' : '#f59e0b') + '"/>';
-      s += '<path d="M' + x + ' ' + (82) + 'q-7 9 0 20q7-11 0-20z" fill="#3f7d3a"/>';
+      s += '<path d="M' + x + ' 82q-7 9 0 20q7-11 0-20z" fill="#3f7d3a"/>';
     }
-    for (x = 0; x <= w; x += 80) s += '<path d="M' + x + ' 6q-10 8-6 22q12-6 6-22z" fill="#4d8b3f"/>';
-    return '<svg class="toran" viewBox="0 0 400 110" preserveAspectRatio="xMidYMin slice" aria-hidden="true">' + s + '</svg>';
+    for (x = 0; x < 208; x += 104) s += '<path d="M' + (x + 4) + ' 6q-10 8-6 22q12-6 6-22z" fill="#4d8b3f"/>';
+    return tile('toran', 208, 110, s);
+  }
+  function gopuram() {
+    // generic Dravidian gopuram: gateway, 7 receding tiers with niches, barrel-vault shala, kalasams
+    var s = '<path d="M30 640V520H270V640" stroke-width="2"/><path d="M118 640V566Q150 526 182 566V640" stroke-width="2"/>', tiers = 7, h = 40, i, k;
+    for (i = 0; i < tiers; i++) {
+      var w0 = 240 - i * 24, w1 = w0 - 24, x0 = 150 - w0 / 2, x1 = 150 - w1 / 2, yb = 520 - i * h, yt = yb - h;
+      s += '<path d="M' + x0 + ' ' + yb + 'L' + x1 + ' ' + yt + 'H' + (300 - x1) + 'L' + (300 - x0) + ' ' + yb + 'Z" fill="currentColor" fill-opacity=".14" stroke-width="1.6"/>';
+      var n = Math.max(2, Math.floor(w1 / 24)), gap = w1 / n;
+      for (k = 0; k < n; k++) {
+        var cx = x1 + gap * (k + .5);
+        s += '<path d="M' + (cx - 5) + ' ' + (yb - 7) + 'V' + (yt + 15) + 'q5 -8 10 0V' + (yb - 7) + '" stroke-width="1"/>';
+      }
+    }
+    var top = 520 - tiers * h, half = (240 - (tiers - 1) * 24 - 24) / 2;
+    s += '<path d="M' + (150 - half) + ' ' + top + 'Q150 ' + (top - 56) + ' ' + (150 + half) + ' ' + top + 'Z" fill="currentColor" fill-opacity=".2" stroke-width="1.6"/>';
+    for (k = -2; k <= 2; k++) {
+      var kx = 150 + k * (half / 2.6), ky = top - 38 + Math.abs(k) * 6;
+      s += '<path d="M' + kx + ' ' + (ky + 10) + 'v-6" stroke-width="1.4"/><ellipse cx="' + kx + '" cy="' + (ky - 1) + '" rx="3.5" ry="5" fill="currentColor"/><path d="M' + kx + ' ' + (ky - 6) + 'v-6" stroke-width="1.2"/>';
+    }
+    return '<svg class="gopuram" viewBox="0 0 300 640" fill="none" stroke="currentColor" aria-hidden="true">' + s + '</svg>';
+  }
+  function thoranam() {
+    var s = '<path d="M0 6H220" stroke="#8a5a1a" stroke-width="2"/>', x;
+    for (x = 11; x < 220; x += 22) {
+      s += '<path d="M' + x + ' 6c-9 10-8 30 0 44c8-14 9-34 0-44z" fill="#3f7d3a"/><path d="M' + x + ' 9v38" stroke="#2e5e2b" stroke-width=".8"/>';
+      s += '<circle cx="' + (x + 11) + '" cy="10" r="3.2" fill="#fffdf5" stroke="#e8d9b5" stroke-width=".6"/><circle cx="' + (x + 11) + '" cy="17" r="2.6" fill="#fffdf5" stroke="#e8d9b5" stroke-width=".6"/><circle cx="' + (x + 11) + '" cy="23" r="2.2" fill="#f2a900"/>';
+    }
+    return tile('thoranam', 220, 56, s);
   }
   function heroArt() {
     if (W.theme === 'marigold') return toran();
+    if (W.theme === 'temple') return thoranam() + gopuram();
     return arch();
   }
 

@@ -66,7 +66,7 @@ section{padding:6rem 0}
 
 /* themes */
 .center{text-align:center}.center .lead{margin:0 auto}
-.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:3rem}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.5rem;margin-top:3rem}
 .theme{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;transition:.25s}
 .theme:hover{transform:translateY(-4px);box-shadow:0 24px 50px -28px rgba(74,13,22,.4)}
 .preview{aspect-ratio:4/3.4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:1rem}
@@ -83,6 +83,11 @@ section{padding:6rem 0}
 .p-ivory{background:linear-gradient(160deg,#f8f4ee,#efe2da);color:#2f2a26}
 .p-ivory .n{color:#9b7a5a}
 .p-ivory::before{content:"";position:absolute;inset:16px;border:1px solid #d9c7b4;border-radius:120px 120px 10px 10px}
+.p-temple{background:linear-gradient(180deg,#fbf3e2 60%,#f1dcae);color:#3b1408}
+.p-temple .n{color:#b3261e}
+.p-temple::before{content:"";position:absolute;top:0;left:0;right:0;height:26px;background:radial-gradient(ellipse 6px 12px at 50% 10px,#3f7d3a 98%,transparent) 0 2px/18px 26px repeat-x,linear-gradient(#8a5a1a,#8a5a1a) 0 2px/100% 2px no-repeat}
+.p-temple svg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:78%;color:#c8962e;opacity:.55}
+.p-temple>*:not(svg){position:relative}
 .theme-body{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .theme-body h3{font-size:1.6rem;font-weight:600}
 .theme-body p{color:var(--muted);font-size:.95rem;flex:1}
@@ -190,6 +195,10 @@ footer a:hover{color:var(--maroon)}
       <div class="preview p-ivory"><small>A small wedding in Goa</small><span class="n">Meera &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
       <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Open live demo</a></div>
     </article>
+    <article class="theme reveal">
+      <div class="preview p-temple"><svg viewBox="0 0 300 640" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M30 640V520H270V640"/><path d="M30 520L42 480H258L270 520Z"/><path d="M54 480L66 440H234L246 480Z"/><path d="M78 440L90 400H210L222 440Z"/><path d="M102 400L114 360H186L198 400Z"/><path d="M114 360Q150 310 186 360Z"/><circle cx="150" cy="318" r="7"/></svg><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><span class="d">24 · 01 · 2027</span><small>Thanjavur</small></div>
+      <div class="theme-body"><h3>Temple Gopuram</h3><p>A temple tower, a mango-leaf thoranam and zari borders in kumkum red and gold. Made for South Indian weddings with an early-morning muhurtham.</p><a class="btn ghost" href="/lakshmi-karthik/?to=Your%20Family">Open live demo</a></div>
+    </article>
   </div>
 </div></section>
 
@@ -253,7 +262,7 @@ footer a:hover{color:var(--maroon)}
 
 <footer><div class="wrap">
   <span>© 2026 Welcome To Wedding · welcometo.wedding</span>
-  <span><a href="/riya-arjun/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/meera-dev/">Ivory demo</a> · <a href="/links/">Guest links</a></span>
+  <span><a href="/riya-arjun/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/meera-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a></span>
 </div></footer>
 
 <script>

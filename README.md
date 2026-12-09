@@ -8,14 +8,15 @@
 | `/riya-arjun/` | Demo: **Royal** theme (Udaipur, 5 functions) |
 | `/ananya-kabir/` | Demo: **Marigold** theme (Amritsar, Punjabi) |
 | `/meera-dev/` | Demo: **Ivory** theme (Goa, intimate) |
+| `/lakshmi-karthik/` | Demo: **Temple** theme (Thanjavur, Tamil; gopuram + mango-leaf thoranam) |
 | `/links/` | Tool for couples: personal link per family, WhatsApp send buttons, QR for printed cards |
-| `assets/wedding.js` / `.css` | The wedding-site engine and the three themes |
+| `assets/wedding.js` / `.css` | The wedding-site engine and the four themes |
 | `tools/rsvp-sheet.gs` | Google Apps Script that writes RSVPs into a Google Sheet |
 
 ## Add a couple's site
 
 1. Copy a demo folder: `cp -r riya-arjun priya-rahul`.
-2. Edit `window.WEDDING` in `priya-rahul/index.html`. Set `slug`, `theme` (`royal` | `marigold` | `ivory`), the names, the functions and the contacts.
+2. Edit `window.WEDDING` in `priya-rahul/index.html`. Set `slug`, `theme` (`royal` | `marigold` | `ivory` | `temple`), the names, the functions and the contacts.
    Any text field can be a plain string or `{ en: '…', hi: '…' }`. Times are ISO strings with `+05:30`.
    Photos go in the folder and are referenced as `photo: 'bride.jpg'` or `gallery: [{ src: '1.jpg', caption: '…' }]`.
 3. RSVPs: set `rsvp.whatsapp` (e.g. `'919800000000'`), `rsvp.endpoint` (from `tools/rsvp-sheet.gs`), or both.
