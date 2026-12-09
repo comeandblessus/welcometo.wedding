@@ -39,6 +39,7 @@
       alsoWa: 'Also send on WhatsApp', change: 'Change my reply',
       contactK: 'Questions?', contactH: 'Call the <em>family</em>', call: 'Call', wa: 'WhatsApp',
       share: 'Share invite', made: 'Made with love on', inspired: 'Inspired by',
+      ring: 'Ring the bell to enter', skipIntro: 'Skip', offer: 'Tap the temple to offer flowers', invitedTo: 'you are warmly invited to the wedding of',
       waRsvp: 'RSVP for', attending: 'Attending', notAttending: 'Not attending', guests: 'Guests', fns: 'Functions'
     },
     hi: {
@@ -63,6 +64,7 @@
       alsoWa: 'व्हाट्सऐप पर भी भेजें', change: 'उत्तर बदलें',
       contactK: 'कोई प्रश्न?', contactH: 'परिवार से <em>संपर्क</em>', call: 'कॉल', wa: 'व्हाट्सऐप',
       share: 'निमंत्रण भेजें', made: 'प्रेम से बनाया गया', inspired: 'प्रेरणा:',
+      ring: 'प्रवेश के लिए घंटी बजाएँ', skipIntro: 'आगे', offer: 'पुष्प अर्पित करने के लिए मंदिर को स्पर्श करें', invitedTo: 'आपको इनके शुभ विवाह में सादर आमंत्रित करते हैं',
       waRsvp: 'आर.एस.वी.पी.', attending: 'आ रहे हैं', notAttending: 'नहीं आ पाएँगे', guests: 'मेहमान', fns: 'समारोह'
     }
   };
@@ -289,6 +291,7 @@
     var prev = savedRsvp();
     showRsvp(prev && prev.done ? 'thanks' : 'form', prev);
     motion();
+    if (FX) FX.decorate(root);
     observe();
     root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); };
     root.querySelector('#share-btn').onclick = share;
@@ -497,6 +500,14 @@
 
   function intro() {
     if (params.has('skip')) return start();
+    if (FX && T) {
+      return FX.intro({
+        guest: guest, dear: u('dear'), invitedTo: u('invitedTo'), ring: u('ring'), skip: u('skipIntro'),
+        blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name),
+        date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' \u00b7 ' + t(W.city),
+        svg: T.svg(templeId, 'tfx-svg'), done: start
+      });
+    }
     var el = document.createElement('div');
     el.className = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('tap'));
     el.innerHTML = (guest ? '<p class="intro-dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,<br>' + u('invited') + '</p>' : '') +
@@ -525,6 +536,8 @@
   /* ---------- boot ---------- */
   document.body.dataset.theme = W.theme || 'ivory';
   if (!reduced) document.body.classList.add('pre');
+  var FX = W.theme === 'temple' && window.TempleFX && !reduced ? window.TempleFX : null;
+  if (FX) FX.init({ petals: petals, sparks: sparks, u: u });
   root = document.getElementById('app') || document.body.appendChild(document.createElement('div'));
   render();
   if (location.hash.length > 1) {
