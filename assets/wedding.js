@@ -483,12 +483,24 @@
   function musicOn() { return W.music === 'raag' ? !!(window.Raag && window.Raag.playing) : !!(audio && !audio.paused); }
   function toggleMusic(force) {
     var want = typeof force === 'boolean' ? force : !musicOn();
-    if (W.music === 'raag') { if (window.Raag) { if (want) window.Raag.start(); else window.Raag.stop(); } }
+    if (W.music === 'raag') { if (window.Raag) { if (want) { window.Raag.start(preset()); caption(); } else window.Raag.stop(); } }
     else {
       if (!audio) { audio = new Audio(W.music); audio.loop = true; }
       if (want) audio.play().catch(function () {}); else audio.pause();
     }
     if (fab) { fab.setAttribute('aria-pressed', want ? 'true' : 'false'); fab.classList.toggle('on', want); }
+  }
+  // which raag: an explicit `raag:` in the config, else the chosen temple's, else Bhoopali
+  function preset() { return W.raag || (W.theme === 'temple' && templeId) || 'bhoopali'; }
+  var captioned = false;
+  function caption() {
+    var R = window.Raag && window.Raag.PRESETS[preset()];
+    if (captioned || !R) return; captioned = true;
+    var c = document.createElement('div'); c.className = 'music-cap'; c.setAttribute('role', 'status');
+    c.innerHTML = '<b>\u266A ' + te(R.name) + '</b><span>' + te(R.inst) + '</span>';
+    document.body.appendChild(c);
+    setTimeout(function () { c.classList.add('out'); }, 5200);
+    setTimeout(function () { c.remove(); }, 6200);
   }
   function musicFab() {
     if (!W.music || fab) return;

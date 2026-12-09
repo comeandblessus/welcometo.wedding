@@ -95,6 +95,10 @@ section{padding:6rem 0}
 .temple-picks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .3rem}
 .temple-picks button{font:inherit;font-size:.78rem;padding:.3rem .65rem;min-height:32px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .temple-picks button[aria-checked=true]{background:var(--maroon);border-color:var(--maroon);color:#fbefd9}
+.temple-acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}
+.temple-acts .btn{margin-top:0}
+#temple-listen[aria-pressed=true]{background:var(--maroon);color:#fbefd9}
+.temple-raag{font-size:.85rem;color:var(--muted);font-style:italic;margin-top:.2rem}
 .theme-body{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .theme-body h3{font-size:1.6rem;font-weight:600}
 .theme-body p{color:var(--muted);font-size:.95rem;flex:1}
@@ -204,9 +208,9 @@ footer a:hover{color:var(--maroon)}
     </article>
     <article class="theme reveal" id="temple-card">
       <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
-      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens with a darshan: guests ring a real temple bell, the doors swing open, diyas light and the sun rises behind your temple in a shower of petals. Choose from 7 temples:</p>
+      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens with a darshan: guests ring a real temple bell, the doors swing open, diyas light and the sun rises behind your temple in a shower of petals. Each temple has its own raag. Choose from 7 temples:</p>
         <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
-        <a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div>
+        <div class="temple-acts"><button class="btn ghost" type="button" id="temple-listen" aria-pressed="false">▶ Listen</button><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div><p class="temple-raag" id="temple-raag"></p></div>
     </article>
   </div>
 </div></section>
@@ -278,6 +282,7 @@ footer a:hover{color:var(--maroon)}
 </div></footer>
 
 <script src="/assets/temples.js"></script>
+<script src="/assets/raag.js"></script>
 <script>
 (function(){
   var T=window.TEMPLES, picks=document.getElementById('temple-picks'); if(!T||!picks) return;
@@ -286,10 +291,19 @@ footer a:hover{color:var(--maroon)}
     document.getElementById('temple-crest').innerHTML=T.svg(id,'x');
     document.getElementById('temple-name').textContent=T.list[id].name.en+', '+T.list[id].place.en.split(',')[0];
     document.getElementById('temple-demo').href='/lakshmi-karthik/?to=Your%20Family&temple='+id;
+    var R=window.Raag&&Raag.PRESETS[id]; current=id;
+    if(R) document.getElementById('temple-raag').textContent='Music: '+R.name.en+' on '+R.inst.en;
+    if(window.Raag&&Raag.playing) Raag.start(id);
     picks.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-checked',b.dataset.t===id?'true':'false')});
   }
   picks.innerHTML=T.order.map(function(id){return '<button type="button" role="radio" data-t="'+id+'" title="'+T.list[id].name.en+', '+T.list[id].place.en+'">'+short[id]+'</button>'}).join('');
   picks.querySelectorAll('button').forEach(function(b){b.onclick=function(){pick(b.dataset.t)}});
+  var current='meenakshi', listen=document.getElementById('temple-listen');
+  listen.onclick=function(){
+    if(!window.Raag) return;
+    var on=!Raag.playing; if(on) Raag.start(current); else Raag.stop();
+    listen.setAttribute('aria-pressed',on?'true':'false'); listen.textContent=on?'❚❚ Pause':'▶ Listen';
+  };
   pick('meenakshi');
 })();
 </script>

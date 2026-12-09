@@ -39,7 +39,7 @@
 - Linking to a section (for example `#rsvp`) skips the envelope and jumps straight there
 
 ### Newer features
-- `music: 'raag'`: live-composed music, started when the envelope or bell is tapped, with a floating equaliser button to turn it off
+- `music: 'raag'`: live-composed music. Each temple has its own raag and instrument (override with `raag: 'kashi'` etc.), started when the envelope or bell is tapped, with a floating equaliser button to turn it off
 - Wedding-day live mode: function cards show Happening now, Up next and Completed on their own. Preview any moment with `?now=2027-02-14T20:00:00%2B05:30`
 - `livestream: { url }`: a "Watch it live" card that pulses LIVE while a function is on
 - Blessings wall: `wishes: [...]` samples plus RSVP messages approved in the sheet (tick **Show on wall**)

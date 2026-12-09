@@ -308,6 +308,10 @@ body[data-theme=ivory] .spark{background:var(--accent)}
 .music-fab.on i:nth-child(2){animation-delay:-.3s}.music-fab.on i:nth-child(3){animation-delay:-.6s}.music-fab.on i:nth-child(4){animation-delay:-.15s}
 .music-fab:not(.on)::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:2px;background:var(--accent);transform:rotate(-40deg)}
 @keyframes eq{0%,100%{height:5px}50%{height:20px}}
+.music-cap{position:fixed;right:78px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:45;max-width:calc(100vw - 110px);padding:.55rem .9rem;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 10px 24px -12px rgba(0,0,0,.45);animation:rise .6s both;transition:opacity .9s,transform .9s}
+.music-cap b{display:block;font-family:var(--display);font-weight:600;font-size:1.05rem;color:var(--accent)}
+.music-cap span{display:block;font-size:.8rem;color:var(--muted)}
+.music-cap.out{opacity:0;transform:translateY(8px)}
 
 /* ---------- Live status ---------- */
 .ev-badge{display:inline-flex;align-items:center;gap:.35rem;margin-left:.6rem;vertical-align:middle;font-family:var(--sans);font-size:.62rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;padding:.28rem .6rem;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
