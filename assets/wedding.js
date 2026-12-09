@@ -152,21 +152,22 @@
 
   function heroHtml() {
     var d = mainDate;
-    return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + '</div><div class="hero-in">' +
+    return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + dust(18) + '</div><div class="hero-in">' +
       (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
       (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       (guest ? '<p class="dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
       '<p class="kicker">' + u('together') + '</p>' +
       '<h1 class="names"><span>' + te(bride.name) + '</span><span class="amp">&amp;</span><span>' + te(groom.name) + '</span></h1>' +
       '<p class="invite-line">' + u('inviteLine') + '</p>' +
-      '<div class="scratch-wrap"><div class="scratch-date" aria-label="' + esc(fmt(d, { dateStyle: 'full' })) + '">' +
+      '<div class="scratch-wrap' + (revealed ? ' done' : '') + '"><div class="scratch-date" aria-label="' + esc(fmt(d, { dateStyle: 'full' })) + '">' +
       '<span class="sd-day">' + fmt(d, { day: 'numeric' }) + '</span><span class="sd-month">' + fmt(d, { month: 'long', year: 'numeric' }) + '</span>' +
       '<span class="sd-wk">' + fmt(d, { weekday: 'long' }) + '</span></div>' +
-      (revealed ? '' : '<canvas class="scratch" tabindex="0" aria-hidden="true" title="' + esc(u('scratch')) + '"></canvas>') + '</div>' +
+      (revealed ? '' : '<canvas class="scratch" tabindex="0" aria-hidden="true" title="' + esc(u('scratch')) + '"></canvas><span class="scratch-hint" aria-hidden="true"></span>') + '</div>' +
       '<p class="city">' + te(W.city) + '</p>' +
       (W.theme === 'temple' && T ? '<p class="temple-cap">' + u('inspired') + ' ' + te(T.list[templeId].name) + ', ' + te(T.list[templeId].place) + '</p>' : '') +
       '<div class="countdown" id="countdown" aria-live="off"></div>' +
-      '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div></header>';
+      '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
+      (W.theme !== 'ivory' ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
   }
 
   function personHtml(p, rel) {
@@ -178,7 +179,7 @@
   function coupleHtml() {
     return '<section class="sec alt" id="story"><div class="wrap"><p class="kicker">' + u('coupleK') + '</p><h2 class="h2">' + u('coupleH') + '</h2>' +
       '<div class="couple">' + personHtml(bride, u('daughter')) + '<div class="couple-amp">&amp;</div>' + personHtml(groom, u('son')) + '</div>' +
-      (W.story ? '<div class="divider">' + mandala() + '</div><p class="story reveal">' + te(W.story) + '</p>' : '') + '</div></section>';
+      (W.story ? '<div class="divider watch">' + mandala() + '</div><p class="story reveal">' + te(W.story) + '</p>' : '') + '</div></section>';
   }
 
   function gcalUrl(ev) {
@@ -208,7 +209,7 @@
         '<button class="chip" data-ics="' + i + '">+ ' + u('ics') + '</button></div></div></article>';
     });
     return '<section class="sec" id="events"><div class="wrap"><p class="kicker">' + u('eventsK') + '</p><h2 class="h2">' + u('eventsH') + '</h2>' +
-      '<p class="lead">' + u('eventsLead') + '</p><div class="events">' + cards.join('') + '</div></div></section>';
+      '<p class="lead">' + u('eventsLead') + '</p><div class="events watch">' + cards.join('') + '</div></div></section>';
   }
 
   function galleryHtml() {
@@ -256,7 +257,7 @@
   }
 
   function thanksHtml(p) {
-    return '<div class="thanks"><p class="script">' + u('thanks') + '</p><p>' + (p.declined ? u('thanksNo') : u('thanksYes')) + '</p>' +
+    return '<div class="thanks"><svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" pathLength="1"/><path d="M15 27l7 7 15-16" pathLength="1"/></svg><p class="script">' + u('thanks') + '</p><p>' + (p.declined ? u('thanksNo') : u('thanksYes')) + '</p>' +
       '<div class="rsvp-actions">' + (W.rsvp && W.rsvp.whatsapp ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(wa(W.rsvp.whatsapp, rsvpText(p))) + '">' + u('alsoWa') + '</a>' : '') +
       '<button class="linkbtn" type="button" id="rsvp-change">' + u('change') + '</button></div></div>';
   }
@@ -275,7 +276,7 @@
     return '<footer class="foot"><div class="divider">' + mandala() + '</div><p class="names-sm">' + te(bride.name) + ' &amp; ' + te(groom.name) + '</p>' +
       (W.hashtag ? '<p class="tag">' + esc(W.hashtag) + '</p>' : '') +
       '<button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
-      '<p class="made">' + u('made') + ' <a href="/">welcometo.wedding</a></p></footer>';
+      '<p class="made">' + u('made') + ' <a href="/">Welcome To Wedding</a></p></footer>';
   }
 
   /* ---------- behaviour ---------- */
@@ -287,6 +288,7 @@
     if (!revealed) scratch(root.querySelector('.scratch'));
     var prev = savedRsvp();
     showRsvp(prev && prev.done ? 'thanks' : 'form', prev);
+    motion();
     observe();
     root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); };
     root.querySelector('#share-btn').onclick = share;
@@ -296,12 +298,17 @@
   }
 
   function countdown() {
-    var el = document.getElementById('countdown');
+    var el = document.getElementById('countdown'), keys = ['days', 'hours', 'mins', 'secs'], last = [];
+    el.innerHTML = keys.map(function (k) { return '<div><span class="num"></span><small>' + u(k) + '</small></div>'; }).join('');
+    var nums = el.querySelectorAll('.num');
     function tick() {
       var d = mainDate - new Date();
       if (d <= 0) { el.innerHTML = '<div style="font-size:1.6rem">' + u('married') + '</div>'; clearInterval(cdTimer); return; }
-      var parts = [[Math.floor(d / 864e5), 'days'], [Math.floor(d / 36e5) % 24, 'hours'], [Math.floor(d / 6e4) % 60, 'mins'], [Math.floor(d / 1e3) % 60, 'secs']];
-      el.innerHTML = parts.map(function (p) { return '<div>' + digits(p[0]) + '<small>' + u(p[1]) + '</small></div>'; }).join('');
+      [Math.floor(d / 864e5), Math.floor(d / 36e5) % 24, Math.floor(d / 6e4) % 60, Math.floor(d / 1e3) % 60].forEach(function (v, i) {
+        if (v === last[i]) return;
+        last[i] = v; nums[i].textContent = digits(v);
+        nums[i].classList.remove('flip'); void nums[i].offsetWidth; nums[i].classList.add('flip');
+      });
     }
     tick(); cdTimer = setInterval(tick, 1000);
   }
@@ -333,16 +340,19 @@
     }
     function done() {
       if (revealed) return; revealed = true; set('revealed', '1');
-      c.classList.add('gone'); setTimeout(function () { c.remove(); }, 900); petals(40, false);
+      var wrap = c.parentNode, b = wrap.getBoundingClientRect();
+      wrap.classList.add('done', 'pop');
+      c.classList.add('gone'); setTimeout(function () { c.remove(); }, 900);
+      petals(40, false); sparks(b.left + b.width / 2, b.top + b.height / 2, 28);
     }
-    c.addEventListener('pointerdown', function (e) { down = true; c.setPointerCapture(e.pointerId); scrape(e); });
+    c.addEventListener('pointerdown', function (e) { down = true; c.parentNode.classList.add('touched'); c.setPointerCapture(e.pointerId); scrape(e); });
     c.addEventListener('pointermove', function (e) { if (down) scrape(e); });
     c.addEventListener('pointerup', function () { down = false; });
     c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); done(); } });
   }
 
   function observe() {
-    var els = root.querySelectorAll('.reveal');
+    var els = root.querySelectorAll('.reveal, .watch');
     if (!('IntersectionObserver' in window)) { els.forEach(function (e) { e.classList.add('in'); }); return; }
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     els.forEach(function (e) { io.observe(e); });
@@ -375,7 +385,7 @@
       if (!p.name) { err.textContent = u('needName'); f.name.focus(); return; }
       if (!declined && !p.events.length) { err.textContent = u('needFn'); return; }
       var btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = u('sending');
-      var r = W.rsvp || {}, finish = function () { p.done = true; set('rsvp', JSON.stringify(p)); showRsvp('thanks', p); if (!declined) petals(30, false); };
+      var r = W.rsvp || {}, finish = function () { p.done = true; set('rsvp', JSON.stringify(p)); showRsvp('thanks', p); if (!declined) { petals(60, false); var bx = document.getElementById('rsvp-box').getBoundingClientRect(); sparks(bx.left + bx.width / 2, bx.top + 60, 30); } };
       if (r.endpoint) {
         // Google Apps Script / Formspree style endpoint. no-cors: we can't read the reply, so assume delivered.
         fetch(r.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
@@ -414,6 +424,8 @@
     var b = document.getElementById('music-btn'); if (b) b.setAttribute('aria-pressed', audio.paused ? 'false' : 'true');
   }
 
+  var PETALS = { royal: ['#e0533f', '#b3122e', '#f0d58c'], marigold: ['#f59e0b', '#fb923c', '#c2185b', '#facc15'], ivory: ['#e8b4ad', '#f3d9cf', '#c9d6c0'], temple: ['#fffdf5', '#fff7e0', '#f2a900'] }[W.theme] || ['#e8b4ad'];
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var petalBox;
   function petals(n, loop) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -421,6 +433,7 @@
     for (var i = 0; i < n; i++) {
       var p = document.createElement('span'), dur = (loop ? 9 : 4) + Math.random() * (loop ? 8 : 3);
       p.className = 'petal' + (loop ? ' loop' : '');
+      p.style.background = PETALS[Math.floor(Math.random() * PETALS.length)];
       p.style.left = Math.random() * 100 + '%';
       p.style.animationDuration = dur + 's';
       p.style.animationDelay = (loop ? Math.random() * 12 : Math.random() * 1.2) + 's';
@@ -432,6 +445,56 @@
     }
   }
 
+  /* ---------- motion ---------- */
+  function dust(n) {
+    var s = '<div class="dust" aria-hidden="true">';
+    for (var i = 0; i < n; i++) s += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--d:' + (3 + Math.random() * 4).toFixed(1) + 's;--dl:' + (Math.random() * 5).toFixed(1) + 's"></i>';
+    return s + '</div>';
+  }
+  function motion() {
+    // stagger the hero, let headings and story reveal on scroll, prepare SVGs to draw themselves
+    [].forEach.call(root.querySelectorAll('.hero-in > *'), function (el, i) { el.style.setProperty('--i', i); });
+    root.querySelectorAll('.sec .kicker, .sec .h2, .sec .lead').forEach(function (el) { el.classList.add('reveal'); });
+    root.querySelectorAll('.hero-art .arch *, .temple-art *, .divider svg *').forEach(function (el) { el.setAttribute('pathLength', '1'); });
+  }
+  function sparks(x, y, n) {
+    if (reduced) return;
+    for (var i = 0; i < n; i++) {
+      var sp = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 120;
+      sp.className = 'spark'; sp.style.left = x + 'px'; sp.style.top = y + 'px';
+      sp.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); sp.style.setProperty('--dy', (Math.sin(a) * d).toFixed(0) + 'px');
+      sp.style.animationDelay = (Math.random() * 0.15).toFixed(2) + 's';
+      sp.addEventListener('animationend', function () { this.remove(); });
+      document.body.appendChild(sp);
+    }
+  }
+  function scrollFx() {
+    var bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
+    var ticking = false;
+    function update() {
+      ticking = false;
+      var h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0).toFixed(4) + ')';
+      var art = root.querySelector('.hero-art'), hero = root.querySelector('.hero');
+      if (art && hero && scrollY < hero.offsetHeight) art.style.transform = 'translateY(' + (scrollY * 0.3).toFixed(1) + 'px)';
+    }
+    addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+  function trail() {
+    // gold sparkle trail for mouse users
+    if (!matchMedia('(pointer: fine)').matches) return;
+    var lastT = 0;
+    addEventListener('pointermove', function (e) {
+      var now = performance.now(); if (now - lastT < 45) return; lastT = now;
+      var sp = document.createElement('i'); sp.className = 'spark trail';
+      sp.style.left = e.clientX + 'px'; sp.style.top = e.clientY + 'px';
+      sp.style.setProperty('--dx', (Math.random() * 30 - 15).toFixed(0) + 'px'); sp.style.setProperty('--dy', (20 + Math.random() * 30).toFixed(0) + 'px');
+      sp.addEventListener('animationend', function () { this.remove(); });
+      document.body.appendChild(sp);
+    }, { passive: true });
+  }
+
   function intro() {
     if (params.has('skip')) return start();
     var el = document.createElement('div');
@@ -440,22 +503,28 @@
       '<button class="env" type="button" aria-label="' + esc(u('tap')) + '"><span class="env-back"></span>' +
       '<span class="env-card"><small>' + esc(fmt(mainDate, { day: 'numeric', month: 'long', year: 'numeric' })) + '</small><span class="script">' + te(bride.name) + ' &amp; ' + te(groom.name) + '</span><small>' + te(W.city) + '</small></span>' +
       '<span class="env-front"></span><span class="env-flap"></span><span class="env-seal">' + esc(initialsEn) + '</span></button>' +
-      '<p class="intro-hint">' + u('tap') + '</p>';
+      '<p class="intro-hint">' + u('tap') + '</p>' + dust(26);
     document.body.appendChild(el); document.body.classList.add('locked');
     var b = el.querySelector('.env'); b.focus({ preventScroll: true });
     b.onclick = function () {
       if (el.classList.contains('open')) return;
       el.classList.add('open');
+      var sr = el.querySelector('.env-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 36);
       if (W.music) toggleMusic();
       setTimeout(function () { el.classList.add('done'); document.body.classList.remove('locked'); start(); }, 1700);
       setTimeout(function () { el.remove(); }, 2700);
     };
   }
 
-  function start() { petals(30, false); petals(W.ambientPetals == null ? 10 : W.ambientPetals, true); }
+  function start() {
+    document.body.classList.remove('pre');
+    if (!reduced) { document.body.classList.add('opening'); setTimeout(function () { document.body.classList.remove('opening'); }, 6000); }
+    petals(30, false); petals(W.ambientPetals == null ? 10 : W.ambientPetals, true);
+  }
 
   /* ---------- boot ---------- */
   document.body.dataset.theme = W.theme || 'ivory';
+  if (!reduced) document.body.classList.add('pre');
   root = document.getElementById('app') || document.body.appendChild(document.createElement('div'));
   render();
   if (location.hash.length > 1) {
@@ -465,4 +534,5 @@
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
   }
   intro();
+  if (!reduced) { scrollFx(); trail(); }
 })();
