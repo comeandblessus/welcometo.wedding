@@ -1,6 +1,6 @@
 # welcometo.wedding
 
-Wedding websites for Indian families ("Come & Bless Us"). This is a static site on GitHub Pages with no build step.
+**Welcome To Wedding**: wedding websites for Indian families. This is a static site on GitHub Pages with no build step.
 
 | Path | What it is |
 |---|---|
