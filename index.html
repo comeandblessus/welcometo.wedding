@@ -2,102 +2,267 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Welcome to the Wedding</title>
-<meta name="description" content="Join us to celebrate our wedding.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Come &amp; Bless Us · Wedding websites for Indian families</title>
+<meta name="description" content="One beautiful link for every function — haldi to reception. Dates, venues, maps, dress codes and RSVPs per function, in English and Hindi. Opens straight from WhatsApp.">
+<meta name="theme-color" content="#4a0d16">
+<meta property="og:title" content="Come & Bless Us · Wedding websites for Indian families">
+<meta property="og:description" content="One beautiful link for every function, with RSVPs per function. English + हिंदी.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2f2a26;--muted:#7a6f66;--accent:#9a7b5f;--bg:#faf7f2;--card:#fff}
+:root{--maroon:#4a0d16;--maroon2:#6b1622;--gold:#c99a3b;--gold2:#f0d58c;--ink:#2a1a16;--muted:#76655c;--bg:#fbf7f1;--bg2:#f3ebdf;--line:#e7dccb;--card:#fff;
+  --display:'Cormorant Garamond',Georgia,serif;--script:'Great Vibes',cursive;--sans:'Jost',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{font-family:'Jost',sans-serif;font-weight:300;color:var(--ink);background:var(--bg);line-height:1.7}
-nav{position:sticky;top:0;background:rgba(250,247,242,.92);backdrop-filter:blur(6px);display:flex;justify-content:center;gap:2rem;padding:1rem;font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;z-index:10}
-nav a{color:var(--ink);text-decoration:none}
-nav a:hover{color:var(--accent)}
-header{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4rem 1.5rem}
-.eyebrow{letter-spacing:.35em;text-transform:uppercase;font-size:.8rem;color:var(--muted)}
-h1{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(3rem,10vw,6.5rem);line-height:1.05;margin:1.2rem 0}
-h1 span{font-style:italic;color:var(--accent)}
-.date{font-family:'Cormorant Garamond',serif;font-size:1.5rem}
-.divider{width:60px;height:1px;background:var(--accent);margin:2rem auto}
-section{max-width:760px;margin:0 auto;padding:5rem 1.5rem;text-align:center}
-h2{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:2.6rem;margin-bottom:1.5rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:2rem}
-.card{background:var(--card);padding:2rem 1.5rem;border:1px solid #ece4d9}
-.card h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.4rem;margin-bottom:.5rem}
-.btn{display:inline-block;margin-top:1.5rem;padding:.9rem 2.4rem;border:1px solid var(--ink);color:var(--ink);text-decoration:none;letter-spacing:.2em;text-transform:uppercase;font-size:.8rem;transition:.2s}
-.btn:hover{background:var(--ink);color:var(--bg)}
-#countdown{display:flex;justify-content:center;gap:2rem;margin-top:2rem;font-family:'Cormorant Garamond',serif}
-#countdown div{font-size:2.4rem}
-#countdown small{display:block;font-family:'Jost',sans-serif;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-footer{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:.85rem}
+body{font-family:var(--sans);font-weight:300;font-size:17px;line-height:1.65;color:var(--ink);background:var(--bg);overflow-x:hidden}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,1.25rem)}
+.kicker{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-weight:400}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.08}
+h2{font-size:clamp(2.2rem,5vw,3.3rem);margin:.4rem 0 1rem}
+h2 em,h1 em{font-family:var(--script);font-style:normal;color:var(--gold);font-size:1.12em}
+.lead{color:var(--muted);max-width:620px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:50px;padding:.8rem 1.8rem;border-radius:99px;border:1px solid var(--maroon);background:var(--maroon);color:#fbefd9;text-decoration:none;font-size:.8rem;font-weight:400;letter-spacing:.18em;text-transform:uppercase;transition:.2s;cursor:pointer;font-family:inherit}
+.btn:hover{background:var(--maroon2);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--maroon)}
+.btn.ghost:hover{background:var(--maroon);color:#fbefd9}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:var(--maroon)}
+section{padding:6rem 0}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
+.logo svg{width:34px;height:34px;color:var(--gold)}
+.logo b{font-family:var(--display);font-weight:600;font-size:1.35rem;color:var(--maroon);letter-spacing:.01em}
+.logo b i{font-family:var(--script);font-weight:400;font-style:normal;color:var(--gold);font-size:1.2em;padding:0 .1em}
+.nav-links{display:flex;gap:1.6rem;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
+.nav-links a{text-decoration:none;color:var(--muted)}
+.nav-links a:hover{color:var(--maroon)}
+.nav .btn{min-height:40px;padding:.5rem 1.2rem;font-size:.72rem}
+@media (max-width:860px){.nav-links{display:none}}
+@media (max-width:480px){.logo svg{width:26px;height:26px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .9rem;white-space:nowrap;letter-spacing:.1em}}
+
+/* hero */
+.hero{padding:4.5rem 0 5rem;background:radial-gradient(ellipse at 80% 20%,#f6e4c4 0,transparent 55%),var(--bg);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:center}
+.hero h1{font-size:clamp(2.8rem,6.4vw,5rem);margin:.8rem 0 1.2rem;color:var(--maroon)}
+.hero p.lead{font-size:1.1rem}
+.cta-row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+.ticks{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:2rem;font-size:.9rem;color:var(--muted);list-style:none}
+.ticks li::before{content:"✦ ";color:var(--gold)}
+.phone{position:relative;width:min(330px,82vw);aspect-ratio:9/18.5;margin:0 auto;border-radius:44px;padding:12px;background:#1b1210;box-shadow:0 40px 80px -30px rgba(74,13,22,.55),0 0 0 1px #3a2a25 inset}
+.phone::before{content:"";position:absolute;top:20px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:20px;background:#1b1210;z-index:2}
+.phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:#4a0d16;display:block}
+.phone-wrap{position:relative}
+.phone-tag{position:absolute;right:-6px;bottom:18%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.7rem 1rem;font-size:.85rem;box-shadow:0 12px 30px -12px rgba(0,0,0,.25);max-width:200px}
+.phone-tag b{display:block;font-family:var(--display);font-size:1.3rem;font-weight:600;color:var(--maroon)}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.phone-tag{right:0}}
+
+.strip{background:var(--maroon);color:var(--gold2);padding:1.1rem 0;font-family:var(--display);font-size:1.25rem;text-align:center;letter-spacing:.04em}
+.strip span{opacity:.5;padding:0 .8rem}
+
+/* themes */
+.center{text-align:center}.center .lead{margin:0 auto}
+.themes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:3rem}
+.theme{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;transition:.25s}
+.theme:hover{transform:translateY(-4px);box-shadow:0 24px 50px -28px rgba(74,13,22,.4)}
+.preview{aspect-ratio:4/3.4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:1rem}
+.preview .n{font-family:var(--script);font-size:2.6rem;line-height:1.05}
+.preview small{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.preview .d{font-family:var(--display);font-size:1.1rem;margin-top:.4rem}
+.p-royal{background:radial-gradient(circle at 50% 30%,#6b1622,#3a0911);color:#f6e7c8}
+.p-royal .n{color:#f0d58c}
+.p-royal::before{content:"";position:absolute;inset:14px 22% -40px;border:1.5px solid rgba(216,168,70,.6);border-radius:50% 50% 0 0/38% 38% 0 0}
+.p-marigold{background:#fff7e6;color:#4a1d0f}
+.p-marigold .n{color:#d96a00}
+.p-marigold::before{content:"";position:absolute;top:-6px;left:0;right:0;height:26px;background:radial-gradient(circle,#f59e0b 7px,#d97706 7.5px,transparent 8px) 0 0/16px 22px repeat-x}
+.p-marigold::after{content:"";position:absolute;top:14px;left:0;right:0;height:46px;background:radial-gradient(circle,#c2185b 5px,transparent 6px) 32px 0/80px 14px repeat-x,radial-gradient(circle,#f59e0b 6px,transparent 7px) 32px 7px/80px 14px repeat-x}
+.p-ivory{background:linear-gradient(160deg,#f8f4ee,#efe2da);color:#2f2a26}
+.p-ivory .n{color:#9b7a5a}
+.p-ivory::before{content:"";position:absolute;inset:16px;border:1px solid #d9c7b4;border-radius:120px 120px 10px 10px}
+.theme-body{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
+.theme-body h3{font-size:1.6rem;font-weight:600}
+.theme-body p{color:var(--muted);font-size:.95rem;flex:1}
+.theme-body .btn{margin-top:.6rem;align-self:flex-start;min-height:44px;font-size:.72rem}
+
+/* features */
+.alt{background:var(--bg2)}
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-top:3rem}
+.feature{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.7rem}
+.feature .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#f6e9d2;color:var(--maroon);font-size:1.3rem;margin-bottom:1rem}
+.feature h3{font-size:1.45rem;font-weight:600;margin-bottom:.35rem}
+.feature p{color:var(--muted);font-size:.95rem}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem;counter-reset:s;list-style:none}
+.steps li{position:relative;padding-top:3.6rem}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:0;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-family:var(--display);font-size:1.5rem;color:var(--maroon)}
+.steps h3{font-size:1.45rem;font-weight:600;margin-bottom:.3rem}
+.steps p{color:var(--muted);font-size:.95rem}
+
+/* pricing */
+.offer{display:inline-block;margin-top:1rem;background:#fff3d6;border:1px dashed var(--gold);border-radius:99px;padding:.45rem 1.1rem;font-size:.9rem;color:var(--maroon)}
+.prices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1.2rem;margin-top:3rem;align-items:stretch}
+.price{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.8rem 1.5rem;display:flex;flex-direction:column;position:relative}
+.price.hot{background:var(--maroon);color:#f6e7c8;border-color:var(--maroon);box-shadow:0 30px 60px -30px rgba(74,13,22,.6)}
+.price.hot .muted,.price.hot li{color:#dcc293}
+.badge{position:absolute;top:-12px;left:1.5rem;background:var(--gold);color:var(--maroon);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;padding:.3rem .8rem;border-radius:99px;font-weight:500}
+.price h3{font-size:1.55rem;font-weight:600}
+.amt{font-family:var(--display);font-size:2.4rem;line-height:1.1;margin:.6rem 0 .1rem}
+.amt small{font-size:1rem;opacity:.7}
+.muted{color:var(--muted);font-size:.85rem}
+.price ul{list-style:none;margin:1.2rem 0 1.5rem;display:grid;gap:.45rem;font-size:.93rem;color:var(--muted);flex:1}
+.price li::before{content:"✓ ";color:var(--gold)}
+.price .btn{min-height:44px;font-size:.72rem}
+.price.hot .btn{background:var(--gold);border-color:var(--gold);color:var(--maroon)}
+
+/* faq */
+.faq{max-width:780px;margin:2.5rem auto 0}
+.faq details{border-bottom:1px solid var(--line);padding:1.1rem 0}
+.faq summary{cursor:pointer;font-family:var(--display);font-size:1.35rem;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--gold);font-size:1.6rem;line-height:1;transition:.2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);margin-top:.6rem}
+
+.cta{background:radial-gradient(circle at 50% 0,#6b1622,#3a0911 70%);color:#f6e7c8;text-align:center}
+.cta h2{color:#f6e7c8}
+.cta .lead{color:#dcc293;margin:0 auto}
+.cta .cta-row{justify-content:center}
+.cta .btn.ghost{color:#f0d58c;border-color:#f0d58c}
+.cta .btn.ghost:hover{background:#f0d58c;color:var(--maroon)}
+footer{padding:2.5rem 0 calc(2.5rem + env(safe-area-inset-bottom,0px));font-size:.88rem;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
+footer a{text-decoration:none}
+footer a:hover{color:var(--maroon)}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<nav>
-<a href="#story">Our Story</a>
-<a href="#details">Details</a>
-<a href="#rsvp">RSVP</a>
-</nav>
 
-<header>
-<p class="eyebrow">Together with their families</p>
-<h1>Partner One <span>&amp;</span> Partner Two</h1>
-<p class="date">Saturday, June 12, 2027</p>
-<p class="eyebrow" style="margin-top:.5rem">City, State</p>
-<div id="countdown" aria-label="Countdown to the wedding"></div>
-</header>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="/" aria-label="Come & Bless Us home">
+    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><ellipse cx="50" cy="30" rx="9" ry="20"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(60 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(-60 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(120 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(-120 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(180 50 50)"/><circle cx="50" cy="50" r="7" fill="currentColor"/></svg>
+    <b>Come <i>&amp;</i> Bless Us</b>
+  </a>
+  <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
+  <a class="btn" href="#start">Start your site</a>
+</div></nav>
 
-<section id="story">
-<h2>Our Story</h2>
-<p>We met, we laughed, and we never stopped. Share a few lines here about how you met, the proposal, and what this day means to you.</p>
-</section>
+<header class="hero"><div class="wrap">
+  <div>
+    <p class="kicker">Wedding websites for Indian families</p>
+    <h1>One beautiful link for <em>every</em> function.</h1>
+    <p class="lead">Haldi to reception: dates, venues, maps, dress codes and RSVPs for each function, in English and हिंदी. It opens straight from WhatsApp, so your guests don't need an app or a login.</p>
+    <div class="cta-row">
+      <a class="btn" href="#start">Start your site</a>
+      <a class="btn ghost" href="/riya-arjun/?to=Sharma%20Family">See a live demo</a>
+    </div>
+    <ul class="ticks"><li>RSVP for each function</li><li>Personal link per family</li><li>Live within a day</li></ul>
+  </div>
+  <div class="phone-wrap">
+    <div class="phone"><iframe src="/riya-arjun/?to=Sharma%20Family" title="Live demo wedding website: Riya and Arjun" loading="lazy"></iframe></div>
+    <div class="phone-tag"><b>Tap the seal ↑</b>This is a real demo site, so go ahead and try it.</div>
+  </div>
+</div></header>
 
-<div class="divider"></div>
+<div class="strip">Opens from WhatsApp <span>✦</span> No app to install <span>✦</span> Works on any phone</div>
 
-<section id="details">
-<h2>The Details</h2>
-<div class="grid">
-<div class="card">
-<h3>Ceremony</h3>
-<p>4:00 PM<br>Venue Name<br>123 Example Street</p>
-</div>
-<div class="card">
-<h3>Reception</h3>
-<p>6:00 PM<br>Venue Name<br>Dinner &amp; dancing to follow</p>
-</div>
-<div class="card">
-<h3>Attire</h3>
-<p>Formal / cocktail.<br>Comfortable shoes recommended.</p>
-</div>
-</div>
-</section>
+<section id="themes"><div class="wrap center">
+  <p class="kicker">Themes</p>
+  <h2>Pick a look your <em>family</em> will love</h2>
+  <p class="lead">Every theme comes with the envelope opening, scratch-to-reveal date, function cards, RSVP and Hindi. Open a demo to see the full guest experience.</p>
+  <div class="themes">
+    <article class="theme reveal">
+      <div class="preview p-royal"><small>Together with their families</small><span class="n">Riya &amp; Arjun</span><span class="d">14 · 02 · 2027</span><small>Udaipur</small></div>
+      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><a class="btn ghost" href="/riya-arjun/?to=Your%20Family">Open live demo</a></div>
+    </article>
+    <article class="theme reveal">
+      <div class="preview p-marigold"><small>Shaadi di khushiyan</small><span class="n">Ananya &amp; Kabir</span><span class="d">21 · 11 · 2027</span><small>Amritsar</small></div>
+      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Open live demo</a></div>
+    </article>
+    <article class="theme reveal">
+      <div class="preview p-ivory"><small>A small wedding in Goa</small><span class="n">Meera &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
+      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Open live demo</a></div>
+    </article>
+  </div>
+</div></section>
 
-<div class="divider"></div>
+<section id="features" class="alt"><div class="wrap center">
+  <p class="kicker">What your guests get</p>
+  <h2>Everything a <em>shaadi</em> needs, in one link</h2>
+  <div class="features" style="text-align:left">
+    <div class="feature reveal"><div class="ic">✉</div><h3>An invite that opens</h3><p>Guests tap a wax seal and the envelope opens with falling petals. Then they scratch a gold card to reveal the date.</p></div>
+    <div class="feature reveal"><div class="ic">◷</div><h3>Every function, its own card</h3><p>Mehendi, haldi, sangeet, pheras and reception each get a time, venue, Google Maps link, dress-code colours and an add-to-calendar button.</p></div>
+    <div class="feature reveal"><div class="ic">✓</div><h3>RSVP for each function</h3><p>Families reply in two taps and say how many are coming to each function. You see the replies in a sheet and on WhatsApp.</p></div>
+    <div class="feature reveal"><div class="ic">♡</div><h3>“Dear Sharma Family”</h3><p>Make a personal link for every household. Each one greets the family by name and fills in their RSVP form for them.</p></div>
+    <div class="feature reveal"><div class="ic">अ</div><h3>English + हिंदी</h3><p>One tap switches the whole site to Hindi, so your parents' generation can read every detail comfortably.</p></div>
+    <div class="feature reveal"><div class="ic">✈</div><h3>NRI-friendly</h3><p>Guests abroad see each function in their own time zone, along with travel, stay and weather notes.</p></div>
+  </div>
+</div></section>
 
-<section id="rsvp">
-<h2>RSVP</h2>
-<p>Kindly reply by May 1, 2027.</p>
-<a class="btn" href="mailto:hello@welcometo.wedding?subject=RSVP">Reply by email</a>
-</section>
+<section id="how"><div class="wrap">
+  <div class="center"><p class="kicker">How it works</p><h2>Live in a <em>day</em></h2></div>
+  <ol class="steps">
+    <li class="reveal"><h3>Pick a theme</h3><p>Browse the demos and choose the one that feels like you.</p></li>
+    <li class="reveal"><h3>Send your details</h3><p>Names, functions, venues and photos. A WhatsApp message is enough.</p></li>
+    <li class="reveal"><h3>We publish it</h3><p>Your site goes live at <b>welcometo.wedding/your-names</b>, with a QR code for your printed cards.</p></li>
+    <li class="reveal"><h3>Share and track</h3><p>Send a personal link to every family and watch the RSVPs come in.</p></li>
+  </ol>
+</div></section>
 
-<footer>
-<p>With love &middot; welcometo.wedding</p>
-</footer>
+<section id="pricing" class="alt"><div class="wrap center">
+  <p class="kicker">Pricing</p>
+  <h2>Simple, one-time <em>pricing</em></h2>
+  <p class="lead" style="margin:0 auto">Pay once by UPI or card. Your site stays live for 12 months after the wedding.</p>
+  <p class="offer">✦ Launch offer: 30% off for our first 20 couples</p>
+  <div class="prices" style="text-align:left">
+    <div class="price reveal"><h3>E-invite</h3><p class="muted">For WhatsApp forwards</p><p class="amt">₹499 <small>onwards</small></p><ul><li>One designed invite image</li><li>Your names, date &amp; venue</li><li>Ready in 24 hours</li></ul><a class="btn ghost" href="#start">Choose</a></div>
+    <div class="price reveal"><h3>Wedding website</h3><p class="muted">Every function, one link</p><p class="amt">₹1,999 <small>onwards</small></p><ul><li>Any theme, English + Hindi</li><li>Unlimited functions with maps</li><li>RSVP for each function</li><li>Gallery, countdown, travel info</li><li>Live the same day</li></ul><a class="btn ghost" href="#start">Choose</a></div>
+    <div class="price hot reveal"><span class="badge">Most loved</span><h3>Full bundle</h3><p class="muted">Website + video invite</p><p class="amt">₹3,999 <small>onwards</small></p><ul><li>Everything in Website</li><li>30–60s video invite with music</li><li>Personal links for every family</li><li>QR code for printed cards</li><li>Ready in 3 days</li></ul><a class="btn" href="#start">Choose</a></div>
+    <div class="price reveal"><h3>Video invite</h3><p class="muted">Made by our team</p><p class="amt">₹1,499 <small>onwards</small></p><ul><li>30–60s video with your photos</li><li>Music of your choice</li><li>2 free rounds of changes</li><li>Ready in 2–3 days</li></ul><a class="btn ghost" href="#start">Choose</a></div>
+  </div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <div class="center"><p class="kicker">Questions</p><h2>Good to <em>know</em></h2></div>
+  <div class="faq">
+    <details><summary>Do guests need to download an app?</summary><p>No. Your site opens in the browser from a WhatsApp link, an SMS or a QR code on your printed card, on any phone.</p></details>
+    <details><summary>Can my parents read it in Hindi?</summary><p>Yes. One tap switches every label and detail to Hindi. You can also send a link that opens in Hindi by default.</p></details>
+    <details><summary>How do I see who's coming?</summary><p>Every RSVP is saved with the family name, phone number, headcount and the functions they'll attend. You can see the replies in a Google Sheet, and each one can be forwarded to you on WhatsApp too.</p></details>
+    <details><summary>Can I change details after it goes live?</summary><p>Yes. Venues change and functions move, so text edits are free until the wedding.</p></details>
+    <details><summary>Is our site private?</summary><p>Wedding sites are hidden from Google, so only people with your link can find them.</p></details>
+    <details><summary>How long does the site stay up?</summary><p>For 12 months after your wedding date. After that you can keep it for ₹499 a year.</p></details>
+  </div>
+</div></section>
+
+<section id="start" class="cta"><div class="wrap">
+  <p class="kicker">Start your site</p>
+  <h2>Let your guests come and <em>bless</em> you</h2>
+  <p class="lead">Tell us your names, wedding date, city and functions. We'll send you a preview of your site within a day.</p>
+  <div class="cta-row">
+    <a class="btn gold" href="mailto:hello@welcometo.wedding?subject=New%20wedding%20website&amp;body=Names%3A%20%0ADate%3A%20%0ACity%3A%20%0ATheme%20(Royal%20%2F%20Marigold%20%2F%20Ivory)%3A%20%0AFunctions%3A%20%0APhone%20(WhatsApp)%3A%20">Email us your details</a>
+    <a class="btn ghost" href="/links/">Make guest links</a>
+  </div>
+  <p style="margin-top:1.2rem;color:#dcc293;font-size:.9rem">hello@welcometo.wedding</p>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 Come &amp; Bless Us · welcometo.wedding</span>
+  <span><a href="/riya-arjun/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/meera-dev/">Ivory demo</a> · <a href="/links/">Guest links</a></span>
+</div></footer>
 
 <script>
 (function(){
-var target=new Date('2027-06-12T16:00:00');
-var el=document.getElementById('countdown');
-function tick(){
-var d=target-new Date();
-if(d<=0){el.innerHTML='<div>Just married!</div>';return;}
-var days=Math.floor(d/864e5),h=Math.floor(d/36e5)%24,m=Math.floor(d/6e4)%60;
-el.innerHTML='<div>'+days+'<small>Days</small></div><div>'+h+'<small>Hours</small></div><div>'+m+'<small>Minutes</small></div>';
-}
-tick();setInterval(tick,30000);
+  var els=document.querySelectorAll('.reveal');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){io.observe(e)});
 })();
 </script>
 </body>

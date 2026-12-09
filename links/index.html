@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guest links · Come &amp; Bless Us</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#4a0d16;--gold:#c99a3b;--ink:#2a1a16;--muted:#76655c;--bg:#fbf7f1;--line:#e7dccb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Jost',system-ui,sans-serif;font-weight:300;color:var(--ink);background:var(--bg);line-height:1.6;padding:2.5rem max(16px,1.25rem) 4rem}
+main{max-width:760px;margin:0 auto}
+a{color:var(--maroon)}
+h1{font-family:'Cormorant Garamond',serif;font-weight:400;font-size:clamp(2.2rem,6vw,3rem);color:var(--maroon);line-height:1.1}
+.lead{color:var(--muted);margin:.6rem 0 2rem}
+label{display:block;margin-bottom:1.1rem}
+label>span{display:block;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:.35rem}
+input,textarea,select{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;min-height:46px}
+textarea{min-height:150px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media (max-width:560px){.row{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.6rem 1.3rem;border-radius:99px;border:1px solid var(--maroon);background:var(--maroon);color:#fbefd9;font:inherit;font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--maroon)}
+.btn.sm{min-height:36px;padding:.35rem .9rem;font-size:.68rem}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:1.5rem 0 1rem}
+.bar .count{color:var(--muted);font-size:.9rem;margin-right:auto}
+ul{list-style:none;display:grid;gap:.6rem}
+li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:.9rem 1rem;display:grid;grid-template-columns:1fr auto;gap:.3rem 1rem;align-items:center}
+li b{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600}
+li code{grid-column:1/-1;font-size:.8rem;color:var(--muted);word-break:break-all}
+li .acts{display:flex;gap:.4rem;grid-row:1;grid-column:2}
+.qr{display:flex;gap:1.5rem;align-items:center;flex-wrap:wrap;margin-top:2.5rem;padding:1.5rem;background:#fff;border:1px solid var(--line);border-radius:16px}
+.qr #qrcode{width:148px;height:148px}
+.qr h2{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.5rem}
+.qr p{color:var(--muted);font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--maroon);color:#fbefd9;padding:.6rem 1.2rem;border-radius:99px;font-size:.9rem;opacity:0;transition:.3s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/">← Come &amp; Bless Us</a></p>
+  <h1 style="margin-top:1rem">Personal guest links</h1>
+  <p class="lead">Paste your guest list, one family per line. Each family gets its own link that greets them by name (“Dear Sharma Family”) and fills in their RSVP for them. Then send each link on WhatsApp with one tap.</p>
+
+  <div class="row">
+    <label><span>Your wedding site</span><input id="site" value="https://welcometo.wedding/riya-arjun/" inputmode="url"></label>
+    <label><span>Language the site opens in</span><select id="lang"><option value="">English</option><option value="hi">हिंदी (Hindi)</option></select></label>
+  </div>
+  <label><span>Guest list, one per line</span><textarea id="names">Sharma Family
+Mehta ji &amp; family
+Priya &amp; Karan
+Gupta Uncle</textarea></label>
+  <label><span>WhatsApp message ({name} and {link} are filled in for you)</span><textarea id="msg" style="min-height:96px">Dear {name}, with the blessings of our elders we'd love you to join our wedding celebrations 🙏
+Please open your invitation here: {link}</textarea></label>
+
+  <div class="bar"><span class="count" id="count"></span><button class="btn ghost sm" id="copy-all">Copy all as CSV</button></div>
+  <ul id="list"></ul>
+
+  <div class="qr">
+    <div id="qrcode" aria-label="QR code for your wedding site"></div>
+    <div><h2>QR code for printed cards</h2><p>Print this on your physical invitation so that older relatives can scan it and open the site. Right-click or long-press to save it.</p></div>
+  </div>
+</main>
+<div class="toast" id="toast">Copied</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var q=new URLSearchParams(location.search); if(q.get('site')) $('site').value=q.get('site');
+  var qr;
+  function linkFor(name){
+    var base=$('site').value.trim(); if(!base) return '';
+    try{ var u=new URL(base); u.searchParams.set('to',name); if($('lang').value) u.searchParams.set('lang',$('lang').value); else u.searchParams.delete('lang'); return u.toString(); }catch(e){ return ''; }
+  }
+  function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function names(){return $('names').value.split('\n').map(function(s){return s.trim()}).filter(Boolean)}
+  function toast(t){var el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(function(){el.classList.remove('on')},1400)}
+  function copy(text){ if(navigator.clipboard) navigator.clipboard.writeText(text).then(function(){toast('Copied')}); }
+  function render(){
+    var list=names(); $('count').textContent=list.length+' famil'+(list.length===1?'y':'ies');
+    $('list').innerHTML=list.map(function(n,i){
+      var l=linkFor(n), m=$('msg').value.replace(/\{name\}/g,n).replace(/\{link\}/g,l);
+      return '<li><b>'+esc(n)+'</b><span class="acts"><button class="btn ghost sm" data-copy="'+i+'">Copy</button><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m)+'">WhatsApp</a></span><code>'+esc(l)+'</code></li>';
+    }).join('');
+    $('list').querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){copy(linkFor(list[+b.dataset.copy]))}});
+    var site=$('site').value.trim();
+    if(window.QRCode){ $('qrcode').innerHTML=''; if(site) qr=new QRCode($('qrcode'),{text:site,width:148,height:148,colorDark:'#4a0d16',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+  }
+  ['site','lang','names','msg'].forEach(function(id){$(id).addEventListener('input',render)});
+  $('copy-all').onclick=function(){ copy('Family,Link\n'+names().map(function(n){return '"'+n.replace(/"/g,'""')+'",'+linkFor(n)}).join('\n')); };
+  render();
+})();
+</script>
+</body>
+</html>
