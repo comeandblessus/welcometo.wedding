@@ -13,6 +13,8 @@
 | `assets/temples.js` | The 7 temple crests: Kedarnath, Golden Temple, Kashi Vishwanath, Kamakhya, Jagannath, Somnath, Meenakshi |
 | `/links/` | Tool for couples: personal link per family, WhatsApp send buttons, QR for printed cards |
 | `assets/wedding.js` / `.css` | The wedding-site engine and the four themes |
+| `assets/raag.js` | Live-composed wedding music (tanpura + bansuri in Raag Bhoopali, WebAudio) for `music: 'raag'` |
+| `tools/make-cards.mjs` | Generates each couple's `og.jpg` (WhatsApp link preview) and `card.jpg` (downloadable invitation card) |
 | `tools/rsvp-sheet.gs` | Google Apps Script that writes RSVPs into a Google Sheet |
 
 ## Add a couple's site
@@ -22,7 +24,8 @@
    Any text field can be a plain string or `{ en: '…', hi: '…' }`. Times are ISO strings with `+05:30`.
    Photos go in the folder and are referenced as `photo: 'bride.jpg'` or `gallery: [{ src: '1.jpg', caption: '…' }]`.
 3. RSVPs: set `rsvp.whatsapp` (e.g. `'919800000000'`), `rsvp.endpoint` (from `tools/rsvp-sheet.gs`), or both.
-4. Commit and push. The site is live at `welcometo.wedding/priya-rahul/`.
+4. Generate the preview image and card: with a local server running (`python3 -m http.server 8765`), run `node tools/make-cards.mjs priya-rahul`, and update the `og:url` / `og:image` tags to the new slug.
+5. Commit and push. The site is live at `welcometo.wedding/priya-rahul/`.
 
 ## Guest-facing features
 
@@ -34,3 +37,10 @@
 - `?to=Sharma%20Family` greets the family by name and pre-fills their RSVP
 - `noindex` on every wedding page; `prefers-reduced-motion` is respected
 - Linking to a section (for example `#rsvp`) skips the envelope and jumps straight there
+
+### Newer features
+- `music: 'raag'`: live-composed music, started when the envelope or bell is tapped, with a floating equaliser button to turn it off
+- Wedding-day live mode: function cards show Happening now, Up next and Completed on their own. Preview any moment with `?now=2027-02-14T20:00:00%2B05:30`
+- `livestream: { url }`: a "Watch it live" card that pulses LIVE while a function is on
+- Blessings wall: `wishes: [...]` samples plus RSVP messages approved in the sheet (tick **Show on wall**)
+- `cardImage: 'card.jpg'` adds a "Save invitation card" button for elders

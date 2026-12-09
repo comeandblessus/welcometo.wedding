@@ -10,6 +10,11 @@
 <meta property="og:title" content="Lakshmi & Karthik · 24 January 2027">
 <meta property="og:description" content="Lakshmi and Karthik invite you to their wedding in Thanjavur.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://welcometo.wedding/lakshmi-karthik/">
+<meta property="og:image" content="https://welcometo.wedding/lakshmi-karthik/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -21,6 +26,16 @@
 <script>
 window.WEDDING = {
   slug: 'lakshmi-karthik',
+  music: 'raag',       // 'raag' = live-composed Raag Bhoopali (no file needed), or a URL to your own mp3
+  cardImage: 'card.jpg',  // downloadable invitation card (generate with tools/make-cards.mjs)
+  livestream: { url: '' },  // paste a YouTube / Zoom link; it turns LIVE automatically during the ceremony
+  wishes: [   // sample blessings; real ones come from RSVP messages you approve in the Google Sheet
+    { name: 'Paati', text: 'Deergha sumangali bhava. Our music class blessing has come full circle.' },
+    { name: 'Venkatesan family', text: "May Lakshmi and Karthik's life be as sweet as the kalyana sappadu payasam." },
+    { name: 'Raghunathan family', text: 'Lakshmi, welcome home. Our hearts are full.' },
+    { name: 'College friends', text: "Filter coffee forever! We're coming for the nalangu games." },
+    { name: 'Arun', text: 'Little sister, all grown up. Proud of you, and Karthik, good luck!' }
+  ],
   theme: 'temple',
   temple: 'meenakshi',   // kedarnath | golden | kashi | kamakhya | jagannath | somnath | meenakshi  (preview any with ?temple=…)
   date: '2027-01-24T07:30:00+05:30',     // muhurtham
@@ -69,6 +84,7 @@ window.WEDDING = {
 </script>
 <script src="/assets/temples.js"></script>
 <script src="/assets/temple-fx.js"></script>
+<script src="/assets/raag.js"></script>
 <script src="/assets/wedding.js"></script>
 </body>
 </html>

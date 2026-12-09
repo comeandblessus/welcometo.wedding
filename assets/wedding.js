@@ -39,6 +39,10 @@
       alsoWa: 'Also send on WhatsApp', change: 'Change my reply',
       contactK: 'Questions?', contactH: 'Call the <em>family</em>', call: 'Call', wa: 'WhatsApp',
       share: 'Share invite', made: 'Made with love on', inspired: 'Inspired by',
+      music: 'Music', live: 'Happening now', next: 'Up next', past: 'Completed', liveBanner: 'is happening now', seeWhere: 'See where',
+      streamK: 'Can\u2019t be there?', streamH: 'Watch it <em>live</em>', streamText: 'Join the ceremony from wherever you are.', streamBtn: 'Watch live', streamSoon: 'The live link will appear here on the day',
+      wishesK: 'Blessings', wishesH: 'Words from our <em>loved ones</em>', wishPending: 'Thank you! Your blessing will appear here once the family has seen it.',
+      saveCard: 'Save invitation card', youreInvited: 'You\u2019re invited',
       ring: 'Ring the bell to enter', skipIntro: 'Skip', offer: 'Tap the temple to offer flowers', invitedTo: 'you are warmly invited to the wedding of',
       waRsvp: 'RSVP for', attending: 'Attending', notAttending: 'Not attending', guests: 'Guests', fns: 'Functions'
     },
@@ -64,6 +68,10 @@
       alsoWa: 'व्हाट्सऐप पर भी भेजें', change: 'उत्तर बदलें',
       contactK: 'कोई प्रश्न?', contactH: 'परिवार से <em>संपर्क</em>', call: 'कॉल', wa: 'व्हाट्सऐप',
       share: 'निमंत्रण भेजें', made: 'प्रेम से बनाया गया', inspired: 'प्रेरणा:',
+      music: 'संगीत', live: 'अभी चल रहा है', next: 'अगला समारोह', past: 'सम्पन्न', liveBanner: 'अभी चल रहा है', seeWhere: 'स्थान देखें',
+      streamK: 'नहीं आ पा रहे?', streamH: '<em>लाइव</em> देखें', streamText: 'जहाँ भी हों, समारोह से जुड़ें।', streamBtn: 'लाइव देखें', streamSoon: 'लाइव लिंक समारोह के दिन यहाँ दिखेगा',
+      wishesK: 'आशीर्वाद', wishesH: 'अपनों के <em>शुभ वचन</em>', wishPending: 'धन्यवाद! परिवार के देखने के बाद आपका आशीर्वाद यहाँ दिखेगा।',
+      saveCard: 'निमंत्रण कार्ड सहेजें', youreInvited: 'आप सादर आमंत्रित हैं',
       ring: 'प्रवेश के लिए घंटी बजाएँ', skipIntro: 'आगे', offer: 'पुष्प अर्पित करने के लिए मंदिर को स्पर्श करें', invitedTo: 'आपको इनके शुभ विवाह में सादर आमंत्रित करते हैं',
       waRsvp: 'आर.एस.वी.पी.', attending: 'आ रहे हैं', notAttending: 'नहीं आ पाएँगे', guests: 'मेहमान', fns: 'समारोह'
     }
@@ -89,6 +97,10 @@
   var initials = (t(bride.name).charAt(0) || '') + '&' + (t(groom.name).charAt(0) || '');
   var initialsEn = (bride.name.en || bride.name).charAt(0) + ' & ' + (groom.name.en || groom.name).charAt(0);
   var mainDate = new Date(W.date);
+  var NOW = params.get('now') && !isNaN(new Date(params.get('now'))) ? new Date(params.get('now')) : null;
+  function now() { return NOW || new Date(); }
+  function status(ev) { var n = now(), s = new Date(ev.start), e = endOf(ev); return n >= s && n <= e ? 'live' : n > e ? 'past' : 'future'; }
+  function liveEvent() { for (var i = 0; i < W.events.length; i++) if (status(W.events[i]) === 'live') return W.events[i]; return null; }
 
   /* ---------- art ---------- */
   function mandala(cls) {
@@ -148,7 +160,7 @@
     return '<nav class="nav"><a class="nav-mono" href="#top" aria-label="Top">' + esc(initials) + '</a>' +
       '<div class="nav-links"><a href="#events">' + n[0] + '</a><a href="#story">' + n[1] + '</a>' +
       (W.travel && W.travel.length ? '<a href="#travel">' + n[2] + '</a>' : '') + '<a href="#rsvp">' + n[3] + '</a></div>' +
-      '<div class="nav-tools">' + (W.music ? '<button class="chip" id="music-btn" aria-pressed="false">♫</button>' : '') +
+      '<div class="nav-tools">' +
       '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? 'hi' : 'en') + '">' + (lang === 'en' ? 'हिंदी' : 'English') + '</button></div></nav>';
   }
 
@@ -168,6 +180,7 @@
       '<p class="city">' + te(W.city) + '</p>' +
       (W.theme === 'temple' && T ? '<p class="temple-cap">' + u('inspired') + ' ' + te(T.list[templeId].name) + ', ' + te(T.list[templeId].place) + '</p>' : '') +
       '<div class="countdown" id="countdown" aria-live="off"></div>' +
+      (liveEvent() ? '<a class="live-pill" href="#events"><i></i>' + te(liveEvent().name) + ' ' + u('liveBanner') + ' \u00b7 ' + u('seeWhere') + ' \u2192</a>' : '') +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
       (W.theme !== 'ivory' ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
   }
@@ -194,14 +207,17 @@
   function eventsHtml() {
     var dayKey = function (d) { return fmt(d, { year: 'numeric', month: '2-digit', day: '2-digit' }); };
     var days = [];
+    var nextId = null;
+    W.events.some(function (ev) { if (status(ev) === 'future') { nextId = ev.id; return true; } return false; });
     var cards = W.events.map(function (ev, i) {
-      var s = new Date(ev.start), e = endOf(ev), k = dayKey(s);
+      var s = new Date(ev.start), e = endOf(ev), k = dayKey(s), st = status(ev);
+      var badge = st === 'live' ? '<span class="ev-badge live"><i></i>' + u('live') + '</span>' : st === 'past' ? '<span class="ev-badge past">\u2713 ' + u('past') + '</span>' : ev.id === nextId ? '<span class="ev-badge next">' + u('next') + '</span>' : '';
       if (days.indexOf(k) < 0) days.push(k);
       var local = abroad ? '<p class="ev-local">' + u('yourTime') + ' ' + esc(fmt(s, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }, localTZ)) + '</p>' : '';
-      return '<article class="event reveal" style="--ev:' + esc(ev.color || 'var(--accent)') + '">' +
+      return '<article class="event reveal ' + st + '" style="--ev:' + esc(ev.color || 'var(--accent)') + '">' +
         '<div class="ev-date"><b>' + fmt(s, { day: 'numeric' }) + '</b><span>' + fmt(s, { month: 'short' }) + '</span></div><div>' +
         '<p class="ev-kicker">' + u('day') + ' ' + digits(days.indexOf(k) + 1) + ' · ' + fmt(s, { weekday: 'long' }) + '</p>' +
-        '<h3>' + te(ev.name) + '</h3><div class="ev-meta">' +
+        '<h3>' + te(ev.name) + badge + '</h3><div class="ev-meta">' +
         '<p>' + esc(time(s)) + ' – ' + esc(time(e)) + ' IST</p>' + local +
         '<p><span class="lbl">' + u('venue') + '</span>' + te(ev.venue) + (ev.address ? ', ' + te(ev.address) : '') + '</p>' +
         (ev.dress ? '<p><span class="lbl">' + u('dress') + '</span>' + (ev.dressColors || []).map(function (c) { return '<i class="swatch" style="background:' + esc(c) + '"></i>'; }).join('') + ' ' + te(ev.dress) + '</p>' : '') +
@@ -211,7 +227,15 @@
         '<button class="chip" data-ics="' + i + '">+ ' + u('ics') + '</button></div></div></article>';
     });
     return '<section class="sec" id="events"><div class="wrap"><p class="kicker">' + u('eventsK') + '</p><h2 class="h2">' + u('eventsH') + '</h2>' +
-      '<p class="lead">' + u('eventsLead') + '</p><div class="events watch">' + cards.join('') + '</div></div></section>';
+      '<p class="lead">' + u('eventsLead') + '</p><div class="events watch">' + cards.join('') + '</div>' + streamHtml() + '</div></section>';
+  }
+
+  function streamHtml() {
+    if (!W.livestream) return '';
+    var ls = W.livestream, on = !!liveEvent(), url = ls.url;
+    return '<div class="stream reveal' + (on && url ? ' on' : '') + '"><div class="stream-ic" aria-hidden="true">' + (on && url ? '<i></i>LIVE' : '\u25B6') + '</div><div>' +
+      '<p class="kicker">' + u('streamK') + '</p><h3 class="stream-h">' + u('streamH') + '</h3><p>' + (ls.text ? te(ls.text) : u('streamText')) + '</p>' +
+      (url ? '<a class="btn" target="_blank" rel="noopener" href="' + esc(url) + '">' + u('streamBtn') + '</a>' : '<p class="stream-soon">' + u('streamSoon') + '</p>') + '</div></div>';
   }
 
   function galleryHtml() {
@@ -260,8 +284,43 @@
 
   function thanksHtml(p) {
     return '<div class="thanks"><svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" pathLength="1"/><path d="M15 27l7 7 15-16" pathLength="1"/></svg><p class="script">' + u('thanks') + '</p><p>' + (p.declined ? u('thanksNo') : u('thanksYes')) + '</p>' +
+      (p.message && W.rsvp && W.rsvp.endpoint ? '<p class="wish-note">' + u('wishPending') + '</p>' : '') +
       '<div class="rsvp-actions">' + (W.rsvp && W.rsvp.whatsapp ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(wa(W.rsvp.whatsapp, rsvpText(p))) + '">' + u('alsoWa') + '</a>' : '') +
       '<button class="linkbtn" type="button" id="rsvp-change">' + u('change') + '</button></div></div>';
+  }
+
+  var fetchedWishes = null;
+  function wishList() {
+    var mine = savedRsvp(), list = (fetchedWishes || []).concat(W.wishes || []);
+    if (mine && mine.message && !(W.rsvp && W.rsvp.endpoint)) list.unshift({ name: mine.name, text: mine.message });
+    return list;
+  }
+  function wishesHtml() {
+    var list = wishList();
+    if (!list.length) return '';
+    var card = function (w) { return '<figure class="wish"><blockquote>\u201C' + te(w.text) + '\u201D</blockquote><figcaption>\u2014 ' + te(w.name) + '</figcaption></figure>'; };
+    var half = Math.ceil(list.length / 2), rows = [list.slice(0, half), list.slice(half)].filter(function (r) { return r.length; });
+    return '<section class="sec" id="wishes"><div class="wrap"><p class="kicker">' + u('wishesK') + '</p><h2 class="h2">' + u('wishesH') + '</h2></div>' +
+      '<div class="wishes">' + rows.map(function (r, i) {
+        var inner = r.map(card).join('');
+        return '<div class="wish-row' + (i ? ' rev' : '') + '" style="--n:' + r.length + '"><div class="wish-track">' + inner + inner + '</div></div>';
+      }).join('') + '</div></section>';
+  }
+  function loadWishes() {
+    var ep = W.rsvp && W.rsvp.endpoint;
+    if (!ep || fetchedWishes) return;
+    fetchedWishes = [];
+    fetch(ep + (ep.indexOf('?') > -1 ? '&' : '?') + 'wishes=1&slug=' + encodeURIComponent(W.slug))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d && Array.isArray(d.wishes) && d.wishes.length) { fetchedWishes = d.wishes.slice(0, 40); var y = scrollY; render(); scrollTo(0, y); } })
+      .catch(function () {});
+  }
+
+  function refreshWishes() {
+    var tmp = document.createElement('div'); tmp.innerHTML = wishesHtml();
+    var node = tmp.firstChild, old = document.getElementById('wishes');
+    if (!node) return;
+    if (old) old.replaceWith(node); else document.getElementById('rsvp').insertAdjacentElement('afterend', node);
   }
 
   function contactsHtml() {
@@ -277,7 +336,8 @@
   function footHtml() {
     return '<footer class="foot"><div class="divider">' + mandala() + '</div><p class="names-sm">' + te(bride.name) + ' &amp; ' + te(groom.name) + '</p>' +
       (W.hashtag ? '<p class="tag">' + esc(W.hashtag) + '</p>' : '') +
-      '<button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
+      '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
+      (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       '<p class="made">' + u('made') + ' <a href="/">Welcome To Wedding</a></p></footer>';
   }
 
@@ -285,7 +345,7 @@
   function render() {
     document.documentElement.lang = lang;
     clearInterval(cdTimer);
-    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + rsvpHtml() + contactsHtml() + '</main>' + footHtml();
+    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + rsvpHtml() + wishesHtml() + contactsHtml() + '</main>' + footHtml();
     countdown();
     if (!revealed) scratch(root.querySelector('.scratch'));
     var prev = savedRsvp();
@@ -296,8 +356,7 @@
     root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); };
     root.querySelector('#share-btn').onclick = share;
     root.querySelectorAll('[data-ics]').forEach(function (b) { b.onclick = function () { downloadIcs(W.events[+b.dataset.ics]); }; });
-    var mb = root.querySelector('#music-btn');
-    if (mb) { mb.onclick = toggleMusic; mb.setAttribute('aria-pressed', audio && !audio.paused ? 'true' : 'false'); }
+    loadWishes();
   }
 
   function countdown() {
@@ -388,7 +447,7 @@
       if (!p.name) { err.textContent = u('needName'); f.name.focus(); return; }
       if (!declined && !p.events.length) { err.textContent = u('needFn'); return; }
       var btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = u('sending');
-      var r = W.rsvp || {}, finish = function () { p.done = true; set('rsvp', JSON.stringify(p)); showRsvp('thanks', p); if (!declined) { petals(60, false); var bx = document.getElementById('rsvp-box').getBoundingClientRect(); sparks(bx.left + bx.width / 2, bx.top + 60, 30); } };
+      var r = W.rsvp || {}, finish = function () { p.done = true; set('rsvp', JSON.stringify(p)); showRsvp('thanks', p); if (p.message && !r.endpoint) refreshWishes(); if (!declined) { petals(60, false); var bx = document.getElementById('rsvp-box').getBoundingClientRect(); sparks(bx.left + bx.width / 2, bx.top + 60, 30); } };
       if (r.endpoint) {
         // Google Apps Script / Formspree style endpoint. no-cors: we can't read the reply, so assume delivered.
         fetch(r.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
@@ -420,11 +479,23 @@
     else open(wa('', text + '\n' + url), '_blank');
   }
 
-  var audio;
-  function toggleMusic() {
-    if (!audio) { audio = new Audio(W.music); audio.loop = true; }
-    if (audio.paused) audio.play().catch(function () {}); else audio.pause();
-    var b = document.getElementById('music-btn'); if (b) b.setAttribute('aria-pressed', audio.paused ? 'false' : 'true');
+  var audio, fab;
+  function musicOn() { return W.music === 'raag' ? !!(window.Raag && window.Raag.playing) : !!(audio && !audio.paused); }
+  function toggleMusic(force) {
+    var want = typeof force === 'boolean' ? force : !musicOn();
+    if (W.music === 'raag') { if (window.Raag) { if (want) window.Raag.start(); else window.Raag.stop(); } }
+    else {
+      if (!audio) { audio = new Audio(W.music); audio.loop = true; }
+      if (want) audio.play().catch(function () {}); else audio.pause();
+    }
+    if (fab) { fab.setAttribute('aria-pressed', want ? 'true' : 'false'); fab.classList.toggle('on', want); }
+  }
+  function musicFab() {
+    if (!W.music || fab) return;
+    fab = document.createElement('button'); fab.type = 'button'; fab.className = 'music-fab'; fab.setAttribute('aria-pressed', 'false');
+    fab.setAttribute('aria-label', u('music')); fab.innerHTML = '<i></i><i></i><i></i><i></i>';
+    fab.onclick = function () { toggleMusic(); };
+    document.body.appendChild(fab);
   }
 
   var PETALS = { royal: ['#e0533f', '#b3122e', '#f0d58c'], marigold: ['#f59e0b', '#fb923c', '#c2185b', '#facc15'], ivory: ['#e8b4ad', '#f3d9cf', '#c9d6c0'], temple: ['#fffdf5', '#fff7e0', '#f2a900'] }[W.theme] || ['#e8b4ad'];
@@ -505,7 +576,8 @@
         guest: guest, dear: u('dear'), invitedTo: u('invitedTo'), ring: u('ring'), skip: u('skipIntro'),
         blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name),
         date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' \u00b7 ' + t(W.city),
-        svg: T.svg(templeId, 'tfx-svg'), done: start
+        svg: T.svg(templeId, 'tfx-svg'), done: start,
+        onRing: function () { if (W.music) setTimeout(function () { toggleMusic(true); }, 1800); }
       });
     }
     var el = document.createElement('div');
@@ -521,7 +593,7 @@
       if (el.classList.contains('open')) return;
       el.classList.add('open');
       var sr = el.querySelector('.env-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 36);
-      if (W.music) toggleMusic();
+      if (W.music) toggleMusic(true);
       setTimeout(function () { el.classList.add('done'); document.body.classList.remove('locked'); start(); }, 1700);
       setTimeout(function () { el.remove(); }, 2700);
     };
@@ -533,13 +605,26 @@
     petals(30, false); petals(W.ambientPetals == null ? 10 : W.ambientPetals, true);
   }
 
+  /* ---------- card mode: ?card=og (1200x630 link preview) or ?card=story (1080x1350 card) ---------- */
+  function renderCard(kind) {
+    document.body.classList.add('card-mode', 'card-' + kind);
+    var art = W.theme === 'temple' && T ? '<div class="card-crest">' + T.svg(templeId, 'temple-art') + '</div>' : W.theme === 'marigold' ? '' : '<div class="card-mandala">' + mandala() + '</div>';
+    root.innerHTML = '<div class="card-canvas"><div class="hero-art">' + heroArt() + '</div>' +
+      '<div class="card-in">' + art + (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
+      '<p class="kicker">' + u('youreInvited') + '</p><h1 class="names">' + te(bride.name) + ' <span class="amp">&amp;</span> ' + te(groom.name) + '</h1>' +
+      '<p class="card-date">' + esc(fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p><p class="city">' + te(W.city) + '</p>' +
+      (kind === 'story' ? '<p class="card-url">' + esc((W.domain || 'welcometo.wedding') + location.pathname) + '</p>' : '') + '</div></div>';
+  }
+
   /* ---------- boot ---------- */
   document.body.dataset.theme = W.theme || 'ivory';
   if (!reduced) document.body.classList.add('pre');
   var FX = W.theme === 'temple' && window.TempleFX && !reduced ? window.TempleFX : null;
   if (FX) FX.init({ petals: petals, sparks: sparks, u: u });
   root = document.getElementById('app') || document.body.appendChild(document.createElement('div'));
+  if (params.get('card')) { document.body.classList.remove('pre'); renderCard(params.get('card') === 'story' ? 'story' : 'og'); return; }
   render();
+  musicFab();
   if (location.hash.length > 1) {
     // content is rendered by JS, so the browser's own jump-to-anchor ran too early
     params.set('skip', '1');

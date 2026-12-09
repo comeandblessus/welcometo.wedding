@@ -201,7 +201,7 @@
     }
     function go() {
       if (started) return; started = true;
-      bell(); el.classList.add('ring');
+      bell(); el.classList.add('ring'); if (sc.onRing) sc.onRing();
       el.querySelector('.tfx-world').classList.add('tfx-shake');
       later(550, function () { el.classList.add('open'); });
       var diyas = el.querySelectorAll('.tfx-diyas .diya');

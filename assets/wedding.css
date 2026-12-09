@@ -301,10 +301,77 @@ body[data-theme=royal] .scroll-cue,body[data-theme=temple] .scroll-cue,body[data
 .spark.trail{width:8px;height:8px;animation-duration:.8s}
 body[data-theme=ivory] .spark{background:var(--accent)}
 
+/* ---------- Music: floating equaliser button ---------- */
+.music-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:16px 14px;cursor:pointer;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+.music-fab i{display:block;width:3px;height:6px;border-radius:2px;background:var(--accent);transition:height .3s}
+.music-fab.on i{animation:eq .9s ease-in-out infinite}
+.music-fab.on i:nth-child(2){animation-delay:-.3s}.music-fab.on i:nth-child(3){animation-delay:-.6s}.music-fab.on i:nth-child(4){animation-delay:-.15s}
+.music-fab:not(.on)::after{content:"";position:absolute;left:14px;right:14px;top:50%;height:2px;background:var(--accent);transform:rotate(-40deg)}
+@keyframes eq{0%,100%{height:5px}50%{height:20px}}
+
+/* ---------- Live status ---------- */
+.ev-badge{display:inline-flex;align-items:center;gap:.35rem;margin-left:.6rem;vertical-align:middle;font-family:var(--sans);font-size:.62rem;font-weight:400;letter-spacing:.14em;text-transform:uppercase;padding:.28rem .6rem;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.ev-badge.next{border-color:var(--accent);color:var(--accent)}
+.ev-badge.live{background:#d62f2f;border-color:#d62f2f;color:#fff}
+.ev-badge.live i,.live-pill i,.stream-ic i{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;animation:livePulse 1.2s ease-in-out infinite}
+.event.live{box-shadow:0 0 0 2px #d62f2f,0 20px 40px -20px rgba(214,47,47,.5)}
+.event.past{opacity:.62}
+.event.past.in{opacity:.62}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.live-pill{display:flex;width:max-content;max-width:100%;margin:1.2rem auto 0;align-items:center;gap:.5rem;padding:.55rem 1.1rem;border-radius:99px;background:#d62f2f;color:#fff;text-decoration:none;font-size:.85rem;box-shadow:0 10px 24px -10px rgba(214,47,47,.7)}
+html[lang=hi] .ev-badge{letter-spacing:.02em}
+
+/* ---------- Livestream ---------- */
+.stream{display:grid;grid-template-columns:auto 1fr;gap:1.4rem;align-items:center;text-align:left;margin-top:1.6rem;padding:1.6rem;border-radius:20px;border:1px dashed var(--accent);background:var(--card)}
+.stream-ic{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--btn-ink);font-size:1.6rem}
+.stream.on .stream-ic{background:#d62f2f;color:#fff;font-size:.8rem;letter-spacing:.15em;display:flex;gap:.35rem;justify-content:center;box-shadow:0 0 0 0 rgba(214,47,47,.6);animation:tfxPulse 1.6s infinite}
+.stream-h{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1.1;margin:.2rem 0 .3rem}
+.stream-h em{font-family:var(--script);font-style:normal;color:var(--accent);font-size:1.2em}
+.stream p{color:var(--muted);font-size:.95rem}
+.stream .btn{margin-top:.8rem}
+.stream-soon{font-style:italic;margin-top:.5rem}
+@keyframes tfxPulse{0%,100%{box-shadow:0 0 0 0 rgba(214,47,47,.5)}50%{box-shadow:0 0 0 12px rgba(214,47,47,0)}}
+@media (max-width:520px){.stream{grid-template-columns:1fr;text-align:center;justify-items:center}}
+
+/* ---------- Blessings wall: two rows drifting in opposite directions ---------- */
+.wishes{display:grid;gap:1rem;margin-top:2.2rem;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.wish-track{display:flex;gap:1rem;width:max-content;animation:marquee calc(var(--n,4) * 9s) linear infinite}
+.wish-row.rev .wish-track{animation-direction:reverse}
+.wishes:hover .wish-track{animation-play-state:paused}
+.wish{width:min(320px,78vw);flex:none;text-align:left;padding:1.3rem 1.4rem;border-radius:18px;border:1px solid var(--line);background:var(--card)}
+.wish blockquote{font-family:var(--display);font-size:1.15rem;line-height:1.45}
+.wish figcaption{margin-top:.6rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+@keyframes marquee{to{transform:translateX(-50%)}}
+.wish-note{margin-top:.6rem;font-size:.88rem;color:var(--muted)}
+.foot-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center}
+
+/* ---------- Card mode (screenshotted into og.jpg / card.jpg) ---------- */
+body.card-mode{overflow:hidden}
+.card-mode .card-canvas{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;background:var(--bg)}
+.card-mode .hero-art .arch{height:96%;margin-top:2%}
+.card-mode .card-in{position:relative;padding:0 6vw}
+.card-mode .names{font-size:9vh;margin:.4rem 0;line-height:1.05}
+.card-mode .names .amp{display:inline;font-size:.55em;margin:0 .1em}
+.card-mode .kicker{font-size:2.2vh}
+.card-mode .blessing{font-size:2.6vh;margin-bottom:1vh}
+.card-date{font-family:var(--display);font-size:3.6vh;margin-top:1vh}
+.card-mode .city{font-size:2.1vh;margin-top:.6vh}
+.card-crest{display:flex;justify-content:center;color:var(--accent2);margin-bottom:1vh}
+.card-crest .temple-art{height:26vh;width:auto}
+.card-crest .temple-art *{stroke:#a87a1c}
+.card-mandala{display:flex;justify-content:center;color:var(--accent);margin-bottom:1vh}
+.card-mandala svg{width:9vh;height:9vh}
+.card-url{margin-top:3vh;font-size:1.8vh;letter-spacing:.2em;color:var(--muted)}
+.card-og .names{font-size:12vh}
+.card-og .card-crest .temple-art{height:30vh}
+.card-story .names{font-size:7.5vh}
+.card-story .names .amp{display:block;margin:.1em 0}
+
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .reveal{opacity:1;transform:none}
   .petals,.dust,.diya::before,.diya::after,.scratch-hint,.progress{display:none}
+  .wishes{overflow-x:auto}.wish-track{animation:none}
   .divider.watch svg *,.check *{stroke-dasharray:none}
 }
 

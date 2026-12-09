@@ -10,6 +10,11 @@
 <meta property="og:title" content="Riya & Arjun · 14 February 2027">
 <meta property="og:description" content="Riya and Arjun invite you to celebrate their wedding in Udaipur.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://welcometo.wedding/riya-arjun/">
+<meta property="og:image" content="https://welcometo.wedding/riya-arjun/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -21,6 +26,17 @@
 <script>
 window.WEDDING = {
   slug: 'riya-arjun',
+  music: 'raag',       // 'raag' = live-composed Raag Bhoopali (no file needed), or a URL to your own mp3
+  cardImage: 'card.jpg',  // downloadable invitation card (generate with tools/make-cards.mjs)
+  livestream: { url: '' },  // paste a YouTube / Zoom link; it turns LIVE automatically during the ceremony
+  wishes: [   // sample blessings; real ones come from RSVP messages you approve in the Google Sheet
+    { name: 'Nani', text: 'Jeete raho, khush raho. May your home always be as full of laughter as our courtyard was when you two were little.' },
+    { name: 'Kabir & Tanvi', text: 'From the chai argument at Jaipur Junction to the mandap. We called it first! See you on the dance floor.' },
+    { name: 'Mehta family, Pune', text: 'Wishing you a lifetime of love and the patience to share the last gulab jamun.' },
+    { name: 'Uncle Ravi', text: 'Arjun beta, Riya is the best decision you have ever made. Bless you both.' },
+    { name: 'Office gang', text: 'Two of the kindest people we know. Congratulations, and save us a seat near the dhol!' },
+    { name: 'Rathore family', text: 'Welcome to the family, Riya. Our home is brighter already.' }
+  ],
   theme: 'royal',               // royal | marigold | ivory
   date: '2027-02-14T19:30:00+05:30',   // main ceremony, IST
   city: { en: 'Udaipur, Rajasthan', hi: 'उदयपुर, राजस्थान' },
@@ -73,9 +89,9 @@ window.WEDDING = {
     whatsapp: '',     // e.g. '919800000001' — RSVPs open a WhatsApp message to this number
     endpoint: ''      // optional: Google Apps Script / Formspree URL that receives each RSVP as JSON
   },
-  music: ''           // optional: URL of an mp3 to play after the envelope opens
 };
 </script>
+<script src="/assets/raag.js"></script>
 <script src="/assets/wedding.js"></script>
 </body>
 </html>

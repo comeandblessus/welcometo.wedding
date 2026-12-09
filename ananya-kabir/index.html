@@ -10,6 +10,11 @@
 <meta property="og:title" content="Ananya & Kabir · 21 November 2027">
 <meta property="og:description" content="Ananya and Kabir invite you to celebrate their wedding in Amritsar.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://welcometo.wedding/ananya-kabir/">
+<meta property="og:image" content="https://welcometo.wedding/ananya-kabir/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
@@ -21,6 +26,14 @@
 <script>
 window.WEDDING = {
   slug: 'ananya-kabir',
+  music: 'raag',       // 'raag' = live-composed Raag Bhoopali (no file needed), or a URL to your own mp3
+  cardImage: 'card.jpg',  // downloadable invitation card (generate with tools/make-cards.mjs)
+  wishes: [   // sample blessings; real ones come from RSVP messages you approve in the Google Sheet
+    { name: 'Dadi ji', text: 'Waheguru mehar kare. Sada suhagan raho, puttar.' },
+    { name: "Dance team '18", text: 'Bhangra finals partners for life. We want a reunion performance at the sangeet!' },
+    { name: 'Khanna family', text: 'Kabir, take good care of our Ananya. Lots of love from all of us.' },
+    { name: 'Simran', text: 'My two favourite people are getting married. I am not crying, you are crying.' }
+  ],
   theme: 'marigold',
   date: '2027-11-21T11:00:00+05:30',
   city: { en: 'Amritsar, Punjab', hi: 'अमृतसर, पंजाब' },
@@ -62,6 +75,7 @@ window.WEDDING = {
   ambientPetals: 14
 };
 </script>
+<script src="/assets/raag.js"></script>
 <script src="/assets/wedding.js"></script>
 </body>
 </html>
