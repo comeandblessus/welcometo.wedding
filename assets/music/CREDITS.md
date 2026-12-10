@@ -1,0 +1,10 @@
+# Music credits
+
+Both recordings are free for commercial use. They were trimmed, faded and loudness-matched for the site.
+
+| File | Used for | Recording | Licence |
+|---|---|---|---|
+| `kaligiyunte-veena.m4a` | South temples (Meenakshi) | "Kaligiyunte", a Telugu kriti by Tyagaraja (c. 1767–1847) to Lord Rama, raga Kiravani, on veena by Smt. Pushpa Srivatsan. Source: https://archive.org/details/9.KaligiyundeKiravani | CC0 1.0 (public domain dedication) |
+| `santoor-assi-ghat.m4a` | North temples (Kedarnath, Kashi, Kamakhya, Jagannath, Somnath) | Excerpt of "Santoor and Tabla at Assi Ghat, Varanasi" by Samuel Corwin, from *Selected Field Recordings from India and Nepal, Volume II (Religious Music)*. Source: https://freemusicarchive.org/music/Samuel_Corwin/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (attribution shown in each temple site's footer) |
+
+The Golden Temple keeps the composed kirtan-style raag from `assets/raag.js`.

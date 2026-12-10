@@ -338,6 +338,7 @@
       (W.hashtag ? '<p class="tag">' + esc(W.hashtag) + '</p>' : '') +
       '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
+      (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
       '<p class="made">' + u('made') + ' <a href="/">Welcome To Wedding</a></p></footer>';
   }
 
@@ -480,13 +481,31 @@
   }
 
   var audio, fab;
-  function musicOn() { return W.music === 'raag' ? !!(window.Raag && window.Raag.playing) : !!(audio && !audio.paused); }
+  // temple sites with `music: 'raag'` play the temple's real recording (veena for the South, santoor for the North);
+  // `music: 'synth'` always uses the composed raag; any other value is the URL of your own song
+  function track() { return W.theme === 'temple' && W.music === 'raag' && !W.raag && window.TEMPLES && window.TEMPLES.track ? window.TEMPLES.track(templeId) : null; }
+  function synth() { return (W.music === 'raag' || W.music === 'synth') && !track(); }
+  function musicOn() { return synth() ? !!(window.Raag && window.Raag.playing) : !!(audio && !audio.paused); }
+  var fadeT;
+  function fadeTo(v, done) {
+    clearInterval(fadeT);
+    fadeT = setInterval(function () {
+      var d = v - audio.volume, s = Math.sign(d) * Math.min(Math.abs(d), .06);
+      audio.volume = Math.max(0, Math.min(1, audio.volume + s));
+      if (Math.abs(d) < .01) { clearInterval(fadeT); if (done) done(); }
+    }, 60);
+  }
   function toggleMusic(force) {
-    var want = typeof force === 'boolean' ? force : !musicOn();
-    if (W.music === 'raag') { if (window.Raag) { if (want) { window.Raag.start(preset()); caption(); } else window.Raag.stop(); } }
+    var want = typeof force === 'boolean' ? force : !musicOn(), tr = track();
+    if (synth()) { if (window.Raag) { if (want) { window.Raag.start(preset()); caption(); } else window.Raag.stop(); } }
     else {
-      if (!audio) { audio = new Audio(W.music); audio.loop = true; }
-      if (want) audio.play().catch(function () {}); else audio.pause();
+      if (!audio) {
+        audio = new Audio(tr ? tr.src : W.music); audio.loop = true; audio.preload = 'auto';
+        // if the recording can't load, fall back to the composed raag so guests still hear music
+        if (tr) audio.onerror = function () { W.music = 'synth'; audio = null; if (want && window.Raag) { window.Raag.start(preset()); caption(); } };
+      }
+      if (want) { audio.volume = 0; audio.play().then(function () { fadeTo(.9); if (tr) caption(); }).catch(function () {}); }
+      else fadeTo(0, function () { audio.pause(); });
     }
     if (fab) { fab.setAttribute('aria-pressed', want ? 'true' : 'false'); fab.classList.toggle('on', want); }
   }
@@ -494,10 +513,10 @@
   function preset() { return W.raag || (W.theme === 'temple' && templeId) || 'bhoopali'; }
   var captioned = false;
   function caption() {
-    var R = window.Raag && window.Raag.PRESETS[preset()];
-    if (captioned || !R) return; captioned = true;
+    var tr = track(), R = window.Raag && window.Raag.PRESETS[preset()];
+    if (captioned || !(tr || R)) return; captioned = true;
     var c = document.createElement('div'); c.className = 'music-cap'; c.setAttribute('role', 'status');
-    c.innerHTML = '<b>\u266A ' + te(R.name) + '</b><span>' + te(R.inst) + '</span>';
+    c.innerHTML = tr ? '<b>\u266A ' + te(tr.title) + '</b><span>' + te(tr.by) + '</span>' : '<b>\u266A ' + te(R.name) + '</b><span>' + te(R.inst) + '</span>';
     document.body.appendChild(c);
     setTimeout(function () { c.classList.add('out'); }, 5200);
     setTimeout(function () { c.remove(); }, 6200);

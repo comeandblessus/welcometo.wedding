@@ -114,9 +114,34 @@
     meenakshi: { name: { en: 'Meenakshi Amman Temple', hi: 'मीनाक्षी अम्मन मंदिर' }, place: { en: 'Madurai, Tamil Nadu', hi: 'मदुरै, तमिलनाडु' } }
   };
 
+  // Real instrumental recordings, free for commercial use. South temples get a Telugu kriti on veena,
+  // North temples a santoor & tabla offering from the ghats of Varanasi. The Golden Temple keeps its
+  // composed kirtan-style raag (a Hindu bhajan recording would not suit a gurdwara).
+  var TRACKS = {
+    south: {
+      src: '/assets/music/kaligiyunte-veena.m4a',
+      title: { en: 'Kaligiyunte · Tyagaraja', hi: 'कलिगियुंटे · त्यागराज' },
+      by: { en: 'Telugu kriti to Lord Rama · veena by Smt. Pushpa Srivatsan', hi: 'भगवान राम को समर्पित तेलुगु कृति · वीणा: श्रीमती पुष्पा श्रीवत्सन' },
+      credit: '“Kaligiyunte” (Tyagaraja, raga Kiravani), veena by Smt. Pushpa Srivatsan',
+      license: 'CC0', licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      source: 'https://archive.org/details/9.KaligiyundeKiravani'
+    },
+    north: {
+      src: '/assets/music/santoor-assi-ghat.m4a',
+      title: { en: 'Santoor & tabla · Assi Ghat, Kashi', hi: 'संतूर और तबला · अस्सी घाट, काशी' },
+      by: { en: 'A morning offering on the Ganga ghats', hi: 'गंगा घाट पर प्रातः की संगीत सेवा' },
+      credit: '“Santoor and Tabla at Assi Ghat, Varanasi” by Samuel Corwin (excerpt)',
+      license: 'CC BY 4.0', licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+      source: 'https://freemusicarchive.org/music/Samuel_Corwin/Selected_Field_Recordings_from_India_and_Nepal_Volume_II_Religious_Music/Samuel_Corwin-34-Santoor_and_Tabla_at_Assi_Ghat_Varanasi'
+    }
+  };
+  var REGION = { kedarnath: 'north', kashi: 'north', kamakhya: 'north', jagannath: 'north', somnath: 'north', meenakshi: 'south' };
+
   window.TEMPLES = {
     order: ['kedarnath', 'golden', 'kashi', 'kamakhya', 'jagannath', 'somnath', 'meenakshi'],
     list: LIST,
+    tracks: TRACKS,
+    track: function (id) { return TRACKS[REGION[id]] || null; },
     svg: function (id, cls) {
       if (!A[id]) id = 'meenakshi';
       return '<svg class="' + (cls || 'temple-art') + '" data-temple="' + id + '" viewBox="0 110 300 530" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">' + A[id]() + '</svg>';

@@ -208,7 +208,7 @@ footer a:hover{color:var(--maroon)}
     </article>
     <article class="theme reveal" id="temple-card">
       <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
-      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens with a darshan: guests ring a real temple bell, the doors swing open, diyas light and the sun rises behind your temple in a shower of petals. Each temple has its own raag. Choose from 7 temples:</p>
+      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens with a darshan: guests ring a real temple bell, the doors swing open, diyas light and the sun rises behind your temple in a shower of petals. South temples play a Telugu kriti on veena, North temples a santoor &amp; tabla offering from Kashi. Choose from 7 temples:</p>
         <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
         <div class="temple-acts"><button class="btn ghost" type="button" id="temple-listen" aria-pressed="false">▶ Listen</button><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div><p class="temple-raag" id="temple-raag"></p></div>
     </article>
@@ -291,17 +291,23 @@ footer a:hover{color:var(--maroon)}
     document.getElementById('temple-crest').innerHTML=T.svg(id,'x');
     document.getElementById('temple-name').textContent=T.list[id].name.en+', '+T.list[id].place.en.split(',')[0];
     document.getElementById('temple-demo').href='/lakshmi-karthik/?to=Your%20Family&temple='+id;
-    var R=window.Raag&&Raag.PRESETS[id]; current=id;
-    if(R) document.getElementById('temple-raag').textContent='Music: '+R.name.en+' on '+R.inst.en;
-    if(window.Raag&&Raag.playing) Raag.start(id);
+    current=id; var tr=T.track(id), R=window.Raag&&Raag.PRESETS[id];
+    document.getElementById('temple-raag').textContent='Music: '+(tr?tr.title.en+' ('+tr.license+')':R?R.name.en+' on '+R.inst.en:'');
+    if(playing()) play();
     picks.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-checked',b.dataset.t===id?'true':'false')});
   }
   picks.innerHTML=T.order.map(function(id){return '<button type="button" role="radio" data-t="'+id+'" title="'+T.list[id].name.en+', '+T.list[id].place.en+'">'+short[id]+'</button>'}).join('');
   picks.querySelectorAll('button').forEach(function(b){b.onclick=function(){pick(b.dataset.t)}});
-  var current='meenakshi', listen=document.getElementById('temple-listen');
+  var current='meenakshi', listen=document.getElementById('temple-listen'), audio=null;
+  function playing(){ return (audio&&!audio.paused)||(window.Raag&&Raag.playing); }
+  function stop(){ if(audio){audio.pause();} if(window.Raag&&Raag.playing) Raag.stop(true); }
+  function play(){
+    stop(); var tr=T.track(current);
+    if(tr){ if(!audio) { audio=new Audio(); audio.loop=true; } if(audio.dataset.src!==tr.src){ audio.src=tr.src; audio.dataset.src=tr.src; } audio.play().catch(function(){}); }
+    else if(window.Raag) Raag.start(current);
+  }
   listen.onclick=function(){
-    if(!window.Raag) return;
-    var on=!Raag.playing; if(on) Raag.start(current); else Raag.stop();
+    var on=!playing(); if(on) play(); else stop();
     listen.setAttribute('aria-pressed',on?'true':'false'); listen.textContent=on?'❚❚ Pause':'▶ Listen';
   };
   pick('meenakshi');
