@@ -346,7 +346,7 @@
       '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
-      '<p class="made">' + u('made') + ' <a href="/">Welcome To Wedding</a></p></footer>';
+      '<p class="made">' + u('made') + ' <a href="/"><img class="made-logo" src="/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>';
   }
 
   /* ---------- behaviour ---------- */

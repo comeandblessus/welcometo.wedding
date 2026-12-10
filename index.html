@@ -5,6 +5,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Welcome To Wedding · Wedding websites for Indian families</title>
 <meta name="description" content="One beautiful link for every function — haldi to reception. Dates, venues, maps, dress codes and RSVPs per function, in English and Hindi. Opens straight from WhatsApp.">
@@ -40,7 +41,7 @@ section{padding:6rem 0}
 .nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
 .logo{display:flex;align-items:center;gap:.6rem;text-decoration:none}
-.logo svg{width:34px;height:34px;color:var(--gold)}
+.logo svg,.logo img{width:38px;height:38px;color:var(--gold);flex:none;filter:drop-shadow(0 2px 4px rgba(90,20,8,.25))}
 .logo b{font-family:var(--display);font-weight:600;font-size:1.35rem;color:var(--maroon);letter-spacing:.01em}
 .logo b i{font-family:var(--script);font-weight:400;font-style:normal;color:var(--gold);font-size:1.2em;padding:0 .1em}
 .nav-links{display:flex;gap:1.6rem;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
@@ -48,7 +49,7 @@ section{padding:6rem 0}
 .nav-links a:hover{color:var(--maroon)}
 .nav .btn{min-height:40px;padding:.5rem 1.2rem;font-size:.72rem}
 @media (max-width:860px){.nav-links{display:none}}
-@media (max-width:480px){.logo svg{width:26px;height:26px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .8rem;white-space:nowrap;letter-spacing:.06em;font-size:.68rem;overflow:visible}}
+@media (max-width:480px){.logo svg,.logo img{width:30px;height:30px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .8rem;white-space:nowrap;letter-spacing:.06em;font-size:.68rem;overflow:visible}}
 
 /* hero */
 .hero{padding:4.5rem 0 5rem;background:radial-gradient(ellipse at 80% 20%,#f6e4c4 0,transparent 55%),var(--bg);overflow:hidden}
@@ -177,7 +178,7 @@ footer a:hover{color:var(--maroon)}
 
 <nav class="nav"><div class="wrap">
   <a class="logo" href="/" aria-label="Welcome To Wedding home">
-    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><ellipse cx="50" cy="30" rx="9" ry="20"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(60 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(-60 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(120 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(-120 50 50)"/><ellipse cx="50" cy="30" rx="9" ry="20" transform="rotate(180 50 50)"/><circle cx="50" cy="50" r="7" fill="currentColor"/></svg>
+    <img src="/assets/brand/logo.svg" alt="" width="38" height="38">
     <b>Welcome <i>To</i> Wedding</b>
   </a>
   <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>

@@ -427,3 +427,4 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 .ph.mono b{position:relative;font:400 clamp(4rem,14vw,6rem)/1 var(--script);color:transparent;-webkit-background-clip:text;background-clip:text;background-image:linear-gradient(100deg,#9a6a1c,#e9c46a 35%,#fff3cf 48%,#d9a441 60%,#9a6a1c);background-size:250% 100%;animation:foil 6s ease-in-out infinite alternate;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25));padding:0 .15em}
 @keyframes foil{from{background-position:100% 0}to{background-position:0 0}}
 @media (prefers-reduced-motion:reduce){.gallery .ph.vignette,.ph.mono i,.ph.mono b{animation:none}}
+.made-logo{width:18px;height:18px;vertical-align:-4px;margin-right:.35rem}

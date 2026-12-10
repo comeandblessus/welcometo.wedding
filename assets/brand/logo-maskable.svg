@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Welcome To Wedding">
+  <defs>
+    <radialGradient id="wtw-bg" cx=".5" cy=".38" r=".7"><stop offset="0" stop-color="#8c2a17"/><stop offset=".65" stop-color="#5a1408"/><stop offset="1" stop-color="#3a0b05"/></radialGradient>
+    <linearGradient id="wtw-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe7a6"/><stop offset=".45" stop-color="#e9c46a"/><stop offset="1" stop-color="#b8862b"/></linearGradient>
+    <radialGradient id="wtw-flame" cx=".5" cy=".72" r=".62"><stop offset="0" stop-color="#fffbe6"/><stop offset=".38" stop-color="#ffd25e"/><stop offset=".75" stop-color="#f59e0b"/><stop offset="1" stop-color="#e2582a"/></radialGradient>
+    <radialGradient id="wtw-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffcf6e" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#wtw-bg)"/>
+  <g transform="translate(32 32) scale(.78) translate(-32 -32)"><circle cx="32" cy="32" r="27" fill="none" stroke="url(#wtw-gold)" stroke-width="1.3"/>
+  <circle cx="32" cy="34" r="11" fill="url(#wtw-glow)"/>
+  <path d="M19.5 51V31.5C19.5 22.5 25.5 16.8 32 11.2C38.5 16.8 44.5 22.5 44.5 31.5V51" fill="none" stroke="url(#wtw-gold)" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M24 51V32.4C24 25.9 27.6 21.7 32 17.6C36.4 21.7 40 25.9 40 32.4V51" fill="none" stroke="url(#wtw-gold)" stroke-width="1.1" opacity=".75"/>
+  <circle cx="32" cy="8.4" r="1.7" fill="url(#wtw-gold)"/>
+  <path d="M32 25.2C29 30.2 28 33.4 29.8 36.9C30.9 38.8 33.1 38.8 34.2 36.9C36 33.4 35 30.2 32 25.2Z" fill="url(#wtw-flame)"/>
+  <path d="M26.4 40.6C28 44.6 36 44.6 37.6 40.6Z" fill="url(#wtw-gold)"/>
+  <path d="M16.5 51.3H47.5" stroke="url(#wtw-gold)" stroke-width="2.4" stroke-linecap="round"/>
+</g></svg>
