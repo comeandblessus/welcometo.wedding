@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guest links · Welcome To Wedding</title>
 <meta name="robots" content="noindex">
@@ -89,7 +92,7 @@ Please open your invitation here: {link}</textarea></label>
     }).join('');
     $('list').querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){copy(linkFor(list[+b.dataset.copy]))}});
     var site=$('site').value.trim();
-    if(window.QRCode){ $('qrcode').innerHTML=''; if(site) qr=new QRCode($('qrcode'),{text:site,width:148,height:148,colorDark:'#4a0d16',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+    if(window.QRCode){ $('qrcode').innerHTML=''; if(site) qr=new QRCode($('qrcode'),{text:site,width:148,height:148,colorDark:'#4a0d16',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); setTimeout(function(){var im=$('qrcode').querySelector('img'); if(im) im.alt='QR code for '+site;},50); }
   }
   ['site','lang','names','msg'].forEach(function(id){$(id).addEventListener('input',render)});
   $('copy-all').onclick=function(){ copy('Family,Link\n'+names().map(function(n){return '"'+n.replace(/"/g,'""')+'",'+linkFor(n)}).join('\n')); };

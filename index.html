@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Welcome To Wedding · Wedding websites for Indian families</title>
 <meta name="description" content="One beautiful link for every function — haldi to reception. Dates, venues, maps, dress codes and RSVPs per function, in English and Hindi. Opens straight from WhatsApp.">
@@ -45,7 +48,7 @@ section{padding:6rem 0}
 .nav-links a:hover{color:var(--maroon)}
 .nav .btn{min-height:40px;padding:.5rem 1.2rem;font-size:.72rem}
 @media (max-width:860px){.nav-links{display:none}}
-@media (max-width:480px){.logo svg{width:26px;height:26px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .9rem;white-space:nowrap;letter-spacing:.1em}}
+@media (max-width:480px){.logo svg{width:26px;height:26px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .8rem;white-space:nowrap;letter-spacing:.06em;font-size:.68rem;overflow:visible}}
 
 /* hero */
 .hero{padding:4.5rem 0 5rem;background:radial-gradient(ellipse at 80% 20%,#f6e4c4 0,transparent 55%),var(--bg);overflow:hidden}
@@ -72,6 +75,10 @@ section{padding:6rem 0}
 .theme{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;transition:.25s}
 .theme:hover{transform:translateY(-4px);box-shadow:0 24px 50px -28px rgba(74,13,22,.4)}
 .preview{aspect-ratio:4/3.4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden;padding:1rem}
+.preview .crest.scene{height:110px;flex:none;position:relative;margin:.2rem 0 .3rem}
+.preview .crest.scene img{height:100%;width:auto;max-width:100%;object-fit:contain;display:block}
+.preview .crest.scene img.n{position:absolute;left:50%;top:0;transform:translateX(-50%);opacity:0;transition:opacity 1.4s ease;filter:drop-shadow(0 0 12px rgba(255,190,90,.6))}
+.theme:hover .preview .crest.scene img.n{opacity:1}
 .preview .n{font-family:var(--script);font-size:2.6rem;line-height:1.05}
 .preview small{font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
 .preview .d{font-family:var(--display);font-size:1.1rem;margin-top:.4rem}
@@ -89,7 +96,10 @@ section{padding:6rem 0}
 .p-temple .n{color:#b3261e}
 .p-temple::before{content:"";position:absolute;top:0;left:0;right:0;height:24px;background:linear-gradient(#8a5a1a,#8a5a1a) 0 3px/100% 2px no-repeat,radial-gradient(circle,#c8962e 4.5px,transparent 5.5px) 0 4px/22px 18px repeat-x}
 .p-temple .crest{height:96px;flex:none;display:flex;justify-content:center;margin:.6rem 0 .2rem;color:#a87a1c}
-.p-temple .crest svg{height:100%;width:auto}
+.p-temple .crest svg,.p-temple .crest img{height:100%;width:auto;max-width:100%;object-fit:contain}
+.p-temple .crest{height:150px;position:relative}
+.p-temple .crest img.n{position:absolute;left:50%;top:0;transform:translateX(-50%);opacity:0;transition:opacity 1.4s ease;filter:drop-shadow(0 0 12px rgba(255,190,90,.6))}
+.theme:hover .p-temple .crest img.n,.p-temple:hover .crest img.n,.p-temple .crest.lit img.n{opacity:1}
 .p-temple .n{font-size:1.9rem}
 .p-temple>*{position:relative}
 .temple-picks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .3rem}
@@ -101,7 +111,11 @@ section{padding:6rem 0}
 .temple-raag{font-size:.85rem;color:var(--muted);font-style:italic;margin-top:.2rem}
 .theme-body{padding:1.4rem 1.5rem 1.6rem;display:flex;flex-direction:column;gap:.5rem;flex:1}
 .theme-body h3{font-size:1.6rem;font-weight:600}
-.theme-body p{color:var(--muted);font-size:.95rem;flex:1}
+.theme-body p{color:var(--muted);font-size:.95rem}
+.theme-body p.ritual{flex:1;color:var(--maroon);font-size:.9rem;font-style:italic;font-family:var(--display);margin-top:-.2rem}
+.phone-tag{bottom:6%}
+@media (min-width:900px){.themes{grid-template-columns:repeat(3,1fr)}#temple-card{grid-column:1/-1;flex-direction:row}#temple-card .preview{flex:0 0 44%;aspect-ratio:auto;min-height:380px}#temple-card .preview .crest{height:230px}#temple-card .theme-body{justify-content:center;padding:2rem 2.4rem}#temple-card .theme-body p.ritual{flex:none}}
+.theme-body p.pick-lbl{flex:none;font-size:.85rem;margin:.2rem 0 0}
 .theme-body .btn{margin-top:.6rem;align-self:flex-start;min-height:44px;font-size:.72rem}
 
 /* features */
@@ -152,7 +166,7 @@ section{padding:6rem 0}
 .cta .btn.ghost:hover{background:#f0d58c;color:var(--maroon)}
 footer{padding:2.5rem 0 calc(2.5rem + env(safe-area-inset-bottom,0px));font-size:.88rem;color:var(--muted)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem}
-footer a{text-decoration:none}
+footer a{text-decoration:none;display:inline-block;padding:.55rem .15rem}
 footer a:hover{color:var(--maroon)}
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}
 .reveal.in{opacity:1;transform:none}
@@ -182,8 +196,8 @@ footer a:hover{color:var(--maroon)}
     <ul class="ticks"><li>RSVP for each function</li><li>Personal link per family</li><li>Rich WhatsApp preview</li><li>Card image for elders</li><li>Live within a day</li></ul>
   </div>
   <div class="phone-wrap">
-    <div class="phone"><iframe src="/riya-arjun/?to=Sharma%20Family" title="Live demo wedding website: Riya and Arjun" loading="lazy"></iframe></div>
-    <div class="phone-tag"><b>Tap the seal ↑</b>This is a real demo site, so go ahead and try it.</div>
+    <div class="phone"><iframe src="/riya-arjun/?to=Sharma%20Family&amp;skip=1&amp;night=1" title="Live demo wedding website: Riya and Arjun" loading="lazy"></iframe></div>
+    <div class="phone-tag"><b>Release a lantern ↑</b>This is a real demo site. Tap the palace, swing the lantern, send a wish.</div>
   </div>
 </div></header>
 
@@ -192,23 +206,23 @@ footer a:hover{color:var(--maroon)}
 <section id="themes"><div class="wrap center">
   <p class="kicker">Themes</p>
   <h2>Pick a look your <em>family</em> will love</h2>
-  <p class="lead">Every theme comes with the envelope opening, scratch-to-reveal date, function cards, RSVP and Hindi. Open a demo to see the full guest experience.</p>
+  <p class="lead">Every theme has a living, painted scene that guests can play with, plus the envelope opening, scratch-to-reveal date, function cards, RSVP and Hindi. Open a demo and try it.</p>
   <div class="themes">
     <article class="theme reveal">
-      <div class="preview p-royal"><small>Together with their families</small><span class="n">Riya &amp; Arjun</span><span class="d">14 · 02 · 2027</span><small>Udaipur</small></div>
-      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><a class="btn ghost" href="/riya-arjun/?to=Your%20Family">Open live demo</a></div>
+      <div class="preview p-royal"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/royal-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/royal-night-sm.webp" alt="" loading="lazy"></div><small>Together with their families</small><span class="n">Riya &amp; Arjun</span><span class="d">14 · 02 · 2027</span><small>Udaipur</small></div>
+      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><p class="ritual">🏮 Guests release sky lanterns over a palace that lights up</p><a class="btn ghost" href="/riya-arjun/?to=Your%20Family">Open live demo</a></div>
     </article>
     <article class="theme reveal">
-      <div class="preview p-marigold"><small>Shaadi di khushiyan</small><span class="n">Ananya &amp; Kabir</span><span class="d">21 · 11 · 2027</span><small>Amritsar</small></div>
-      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Open live demo</a></div>
+      <div class="preview p-marigold"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/marigold-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/marigold-night-sm.webp" alt="" loading="lazy"></div><small>Shaadi di khushiyan</small><span class="n">Ananya &amp; Kabir</span><span class="d">21 · 11 · 2027</span><small>Amritsar</small></div>
+      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><p class="ritual">🥁 Guests play a real dhol and set off a bhangra beat</p><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Open live demo</a></div>
     </article>
     <article class="theme reveal">
-      <div class="preview p-ivory"><small>A small wedding in Goa</small><span class="n">Meera &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
-      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Open live demo</a></div>
+      <div class="preview p-ivory"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/ivory-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/ivory-night-sm.webp" alt="" loading="lazy"></div><small>A small wedding in Goa</small><span class="n">Meera &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
+      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🪷 Guests float flower diyas out over the waves</p><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Open live demo</a></div>
     </article>
     <article class="theme reveal" id="temple-card">
       <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
-      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens with a darshan: guests ring a real temple bell, the doors swing open, diyas light and the sun rises behind your temple in a shower of petals. South temples play a Telugu kriti on veena, North temples a santoor &amp; tabla offering from Kashi. Choose from 7 temples:</p>
+      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens like a darshan through carved temple doors, with temple music: a Telugu kriti on veena in the South, santoor &amp; tabla in the North.</p><p class="ritual" id="temple-ritual">🪔 Guests ring the bell and perform aarti</p><p class="pick-lbl">Choose from 7 temples:</p>
         <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
         <div class="temple-acts"><button class="btn ghost" type="button" id="temple-listen" aria-pressed="false">▶ Listen</button><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div><p class="temple-raag" id="temple-raag"></p></div>
     </article>
@@ -219,6 +233,7 @@ footer a:hover{color:var(--maroon)}
   <p class="kicker">What your guests get</p>
   <h2>Everything a <em>shaadi</em> needs, in one link</h2>
   <div class="features" style="text-align:left">
+    <div class="feature reveal"><div class="ic">✦</div><h3>A scene guests play with</h3><p>A hand-painted palace, haveli, beach arch or temple that lights up for the night. Guests release lanterns, play the dhol, float diyas or perform aarti, and tilt their phone to look around.</p></div>
     <div class="feature reveal"><div class="ic">✉</div><h3>An invite that opens</h3><p>Guests tap a wax seal and the envelope opens with falling petals. Then they scratch a gold card to reveal the date.</p></div>
     <div class="feature reveal"><div class="ic">◷</div><h3>Every function, its own card</h3><p>Mehendi, haldi, sangeet, pheras and reception each get a time, venue, Google Maps link, dress-code colours and an add-to-calendar button.</p></div>
     <div class="feature reveal"><div class="ic">✓</div><h3>RSVP for each function</h3><p>Families reply in two taps and say how many are coming to each function. You see the replies in a sheet and on WhatsApp.</p></div>
@@ -283,14 +298,16 @@ footer a:hover{color:var(--maroon)}
 
 <script src="/assets/temples.js"></script>
 <script src="/assets/raag.js"></script>
+<script src="/assets/motion.js"></script>
 <script>
 (function(){
   var T=window.TEMPLES, picks=document.getElementById('temple-picks'); if(!T||!picks) return;
   var short={kedarnath:'Kedarnath',golden:'Golden Temple',kashi:'Kashi Vishwanath',kamakhya:'Kamakhya',jagannath:'Jagannath Puri',somnath:'Somnath',meenakshi:'Meenakshi'};
   function pick(id){
-    document.getElementById('temple-crest').innerHTML=T.svg(id,'x');
+    document.getElementById('temple-crest').innerHTML=(T.svg(id,'x')+T.svg(id,'x n',true)).replace(/\.webp/g,'-sm.webp');
     document.getElementById('temple-name').textContent=T.list[id].name.en+', '+T.list[id].place.en.split(',')[0];
     document.getElementById('temple-demo').href='/lakshmi-karthik/?to=Your%20Family&temple='+id;
+    document.getElementById('temple-ritual').textContent=id==='golden'?'🪔 Guests light the deep mala around the sarovar and shower petals':'🪔 Guests ring the bell and perform aarti';
     current=id; var tr=T.track(id), R=window.Raag&&Raag.PRESETS[id];
     document.getElementById('temple-raag').textContent='Music: '+(tr?tr.title.en+' ('+tr.license+')':R?R.name.en+' on '+R.inst.en:'');
     if(playing()) play();

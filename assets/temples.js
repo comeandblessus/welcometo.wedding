@@ -1,6 +1,6 @@
 /* Welcome To Wedding — temple silhouettes for the Temple theme.
- * Stylised line drawings (not architectural copies), all in one 300×640 frame, ground at y=640.
- * window.TEMPLES.svg(id, className) → '<svg …>'.  window.TEMPLES.order lists ids north → south.
+ * Line drawings in one 300×640 frame, ground at y=640. Meenakshi is drawn in detail after the South Gopuram.
+ * window.TEMPLES.svg(id, className) → '<img …>' of the painted temple; TEMPLES.line(id, className) → the line-drawn '<svg …>'.  window.TEMPLES.order lists ids north → south.
  */
 (function () {
   'use strict';
@@ -86,19 +86,65 @@
         p('M196 566V230', ' stroke-width="1"') + kalash(196, 224, true) + door(80, 566, 14, 46) + door(196, 566, 16, 56);
     },
     meenakshi: function () {
-      // Dravidian gopuram: gateway, 7 receding tiers with niches, barrel-vault shala, kalasams
-      var s = p('M30 640V520H270V640', ' stroke-width="2"') + p('M118 640V566Q150 526 182 566V640', ' stroke-width="2"'), tiers = 7, h = 40, i, k;
-      for (i = 0; i < tiers; i++) {
-        var w0 = 240 - i * 24, w1 = w0 - 24, x0 = 150 - w0 / 2, x1 = 150 - w1 / 2, yb = 520 - i * h, yt = yb - h;
-        s += p('M' + x0 + ' ' + yb + 'L' + x1 + ' ' + yt + 'H' + (300 - x1) + 'L' + (300 - x0) + ' ' + yb + 'Z', F);
-        var n = Math.max(2, Math.floor(w1 / 24)), gap = w1 / n;
-        for (k = 0; k < n; k++) { var cx = x1 + gap * (k + 0.5); s += p('M' + (cx - 5) + ' ' + (yb - 7) + 'V' + (yt + 15) + 'q5 -8 10 0V' + (yb - 7), ' stroke-width="1"'); }
+      // Meenakshi Amman South Gopuram: granite base with a tall doorway, nine painted tiers crowded with
+      // sculpture and a central window on each, gently concave sides, a horned barrel-vault crown with kalasams
+      var NS = ' style="stroke:none"', s = '', i, k;
+      var paint = ['#2f6aa3', '#b8432c', '#3f8a5a', '#e0a83a', '#7a3f8c', '#d0603a', '#2b8a8a'], skin = ['#3e6fb0', '#e3b07c', '#e3b07c', '#4b7fc0', '#e3b07c'];
+      function hw(y) { var t = (548 - y) / 310; return 50 + 61 * Math.pow(1 - t, 1.3); }
+      function fill(c, o) { return ' fill="' + c + '" fill-opacity="' + (o || 1) + '"'; }
+      // granite base: plinth, mouldings, pilasters, niches, cornice
+      s += p('M30 640V630H270V640Z', F2) + p('M36 630V552H264V630Z', F) + p('M36 620H264M36 612H264M36 560H264', ' stroke-width="1"');
+      [52, 70, 88, 106, 194, 212, 230, 248].forEach(function (x) { s += p('M' + x + ' 612V560', ' stroke-width=".8"'); });
+      [61, 239].forEach(function (x) {
+        s += p('M' + (x - 7) + ' 606V576Q' + x + ' 566 ' + (x + 7) + ' 576V606Z', fill('#3a1a0e', .55));
+        s += figure(x, 604, .95, 0);
+      });
+      s += p('M31 552H269L265 546H35Z', F2);
+      s += p('M120 640V568H180V640', ' stroke-width="1.6"') + p('M128 640V578H172V640Z', fill('#2a1208', .7)) + p('M124 572H176', ' stroke-width="1"');
+      function figure(x, foot, sc, n) {
+        var h = 21 * sc, yh = foot - h - 2.6 * sc;
+        return p('M' + (x - 4 * sc) + ' ' + foot + 'L' + (x - 2.8 * sc) + ' ' + (foot - h) + 'Q' + x + ' ' + (foot - h - 2.6 * sc) + ' ' + (x + 2.8 * sc) + ' ' + (foot - h) + 'L' + (x + 4 * sc) + ' ' + foot + 'Z', fill(paint[n % paint.length], .92) + NS) +
+          '<circle cx="' + x + '" cy="' + yh + '" r="' + (2.3 * sc).toFixed(2) + '"' + fill(skin[n % skin.length], .95) + NS + '/>' +
+          p('M' + (x - 2 * sc) + ' ' + (yh - 1.6 * sc) + 'L' + x + ' ' + (yh - 5 * sc) + 'L' + (x + 2 * sc) + ' ' + (yh - 1.6 * sc) + 'Z', fill('#e9b949') + NS);
       }
-      var top = 520 - tiers * h, half = (240 - (tiers - 1) * 24 - 24) / 2;
-      s += p('M' + (150 - half) + ' ' + top + 'Q150 ' + (top - 56) + ' ' + (150 + half) + ' ' + top + 'Z', F2);
-      for (k = -2; k <= 2; k++) {
-        var kx = 150 + k * (half / 2.6), ky = top - 38 + Math.abs(k) * 6;
-        s += p('M' + kx + ' ' + (ky + 10) + 'v-6', ' stroke-width="1.4"') + '<ellipse cx="' + kx + '" cy="' + (ky - 1) + '" rx="3.5" ry="5" fill="currentColor"/>' + p('M' + kx + ' ' + (ky - 6) + 'v-6', ' stroke-width="1.2"');
+      // nine tiers
+      var yb = 548, h = 45.2, n = 0;
+      for (i = 0; i < 9; i++) {
+        var yt = yb - h, wb = hw(yb) - 2, wt = hw(yt) - 2, sc = h / 45;
+        s += p('M' + (150 - wb) + ' ' + yb + 'L' + (150 - wt) + ' ' + yt + 'H' + (150 + wt) + 'L' + (150 + wb) + ' ' + yb + 'Z', fill('#f0d6a4', .6));
+        // sculptures standing along the tier, leaving room for the central window
+        var win = Math.max(9, wb * .17), cnt = Math.floor((wb - win - 6) / (10 * sc));
+        for (k = 0; k < cnt; k++) {
+          var off = win + 4 + (k + .5) * ((wb - win - 8) / cnt) * (1 - .05 * k / cnt);
+          var off2 = off * (1 - (1 - wt / wb) * 0.35);
+          s += figure(150 - off2, yb - 3, sc * .95, n++) + figure(150 + off2, yb - 3, sc * .95, n++);
+        }
+        // central window with a little gabled pavilion
+        var wh = h * .58, ww = win * .62;
+        s += p('M' + (150 - ww) + ' ' + (yb - 2) + 'V' + (yb - wh) + 'H' + (150 + ww) + 'V' + (yb - 2) + 'Z', fill('#2a1208', .8));
+        s += p('M' + (150 - ww - 3) + ' ' + (yb - wh) + 'Q150 ' + (yb - wh - 9 * sc) + ' ' + (150 + ww + 3) + ' ' + (yb - wh) + 'Z', fill('#e0a83a', .9));
+        // projecting cornice with corner pavilions
+        var cw = hw(yt) + 2;
+        s += p('M' + (150 - cw) + ' ' + (yt + 4) + 'H' + (150 + cw) + 'L' + (150 + cw - 2) + ' ' + yt + 'H' + (150 - cw + 2) + 'Z', fill('#c8962e', .9));
+        [-1, 1].forEach(function (sd) {
+          var cx = 150 + sd * (cw - 5);
+          s += p('M' + (cx - 4) + ' ' + yt + 'V' + (yt - 4) + 'Q' + cx + ' ' + (yt - 9) + ' ' + (cx + 4) + ' ' + (yt - 4) + 'V' + yt + 'Z', fill('#d9a441', .95));
+        });
+        yb = yt; h *= .93;
+      }
+      // barrel-vault crown with kirtimukha horns and a row of golden kalasams
+      var vy = yb, vw = hw(vy) + 4;
+      s += p('M' + (150 - vw) + ' ' + vy + 'V' + (vy - 14) + 'Q' + (150 - vw) + ' ' + (vy - 30) + ' 150 ' + (vy - 31) + 'Q' + (150 + vw) + ' ' + (vy - 30) + ' ' + (150 + vw) + ' ' + (vy - 14) + 'V' + vy + 'Z', fill('#e0a83a', .9));
+      s += p('M' + (150 - vw + 8) + ' ' + (vy - 4) + 'V' + (vy - 13) + 'Q' + (150 - vw + 8) + ' ' + (vy - 24) + ' 150 ' + (vy - 25) + 'Q' + (150 + vw - 8) + ' ' + (vy - 24) + ' ' + (150 + vw - 8) + ' ' + (vy - 13) + 'V' + (vy - 4), ' stroke-width=".8"');
+      s += '<circle cx="150" cy="' + (vy - 12) + '" r="5"' + fill('#b8432c', .9) + '/>';
+      [-1, 1].forEach(function (sd) {
+        var x0 = 150 + sd * vw;
+        s += p('M' + x0 + ' ' + (vy - 6) + 'C' + (x0 + sd * 14) + ' ' + (vy - 10) + ' ' + (x0 + sd * 16) + ' ' + (vy - 30) + ' ' + (x0 + sd * 8) + ' ' + (vy - 44) +
+          'C' + (x0 + sd * 6) + ' ' + (vy - 30) + ' ' + (x0 + sd * 2) + ' ' + (vy - 24) + ' ' + (x0 - sd * 4) + ' ' + (vy - 20) + 'Z', fill('#e0a83a', .9));
+      });
+      for (k = -5; k <= 5; k++) {
+        var kx = 150 + k * (vw - 6) / 5.4, ky = vy - 30 + Math.pow(k / 5, 2) * 13;
+        s += '<ellipse cx="' + kx.toFixed(1) + '" cy="' + (ky - 4).toFixed(1) + '" rx="2.8" ry="4"' + fill('#e9b949') + '/>' + p('M' + kx.toFixed(1) + ' ' + (ky - 8).toFixed(1) + 'v-5', ' stroke-width=".9"');
       }
       return s;
     }
@@ -142,7 +188,16 @@
     list: LIST,
     tracks: TRACKS,
     track: function (id) { return TRACKS[REGION[id]] || null; },
-    svg: function (id, cls) {
+    // painted illustration of the temple (generated artwork in /assets/temples/<id>.webp, transparent background)
+    // width / height of each painted temple (day and night images share the same frame)
+    aspect: { kedarnath: 501 / 760, golden: 925 / 760, kashi: 487 / 760, kamakhya: 540 / 760, jagannath: 472 / 760, somnath: 506 / 760, meenakshi: 506 / 760 },
+    svg: function (id, cls, night) {
+      if (!A[id]) id = 'meenakshi';
+      var n = LIST[id].name.en.replace(/"/g, '');
+      return '<img class="' + (cls || 'temple-art') + '" data-temple="' + id + '" src="/assets/temples/' + id + (night ? '-night' : '') + '.webp" alt="' + n + '" decoding="async" draggable="false">';
+    },
+    // the original line drawing, kept as a lightweight fallback
+    line: function (id, cls) {
       if (!A[id]) id = 'meenakshi';
       return '<svg class="' + (cls || 'temple-art') + '" data-temple="' + id + '" viewBox="0 110 300 530" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">' + A[id]() + '</svg>';
     }

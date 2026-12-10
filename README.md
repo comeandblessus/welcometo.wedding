@@ -9,10 +9,14 @@
 | `/ananya-kabir/` | Demo: **Marigold** theme (Amritsar, Punjabi) |
 | `/meera-dev/` | Demo: **Ivory** theme (Goa, intimate) |
 | `/lakshmi-karthik/` | Demo: **Sacred Temple** theme. Pick 1 of 7 temples with `temple:` in the config (preview any with `?temple=kedarnath` etc.) |
-| `assets/temple-fx.js` | Temple theme's cinematic darshan intro (doors, bell sound, sunrise, petal shower) and on-site extras |
+| `assets/temple-fx.js` | Temple theme's cinematic opening (sealed envelope, carved doors, parallax courtyard with lamps and jasmine, gold-foil names and kolam) and on-site extras |
 | `assets/temples.js` | The 7 temple crests: Kedarnath, Golden Temple, Kashi Vishwanath, Kamakhya, Jagannath, Somnath, Meenakshi |
 | `/links/` | Tool for couples: personal link per family, WhatsApp send buttons, QR for printed cards |
 | `assets/wedding.js` / `.css` | The wedding-site engine and the four themes |
+| `assets/live-scene.js` | Living hero scene for every theme: day/night lamp wave (night follows the time in India, `?night=1` / `?night=0` to preview), 3D tilt, tap ripples, swinging bell / lantern / wind chime or a playable dhol, wildlife by day and fireflies by night, and each theme's ritual: aarti (Temple), sky lanterns (Royal), dhol bhangra (Marigold), floating diyas (Ivory) |
+| `assets/scenes/` | Generated scene artwork for Royal, Marigold and Ivory (day + lit night) and their props |
+| `assets/motion.js` | Site-wide motion: word-by-word heading reveals, 3D card tilt with glare, magnetic buttons with ripples, price count-up, soft page transitions |
+| `assets/temples/` | Painted temple illustrations (WebP, transparent; day and lit-night versions, plus the aarti thali and bell), generated with Codex image generation. Used for the crest, the opening courtyard, the landing picker and share cards |
 | `assets/music/` | Temple recordings: Telugu kriti on veena (South), santoor & tabla from Kashi (North). Licences in `assets/music/CREDITS.md` |
 | `assets/raag.js` | Live-composed wedding music (tanpura + bansuri in Raag Bhoopali, WebAudio) for `music: 'raag'` |
 | `tools/make-cards.mjs` | Generates each couple's `og.jpg` (WhatsApp link preview) and `card.jpg` (downloadable invitation card) |
@@ -40,8 +44,9 @@
 - Linking to a section (for example `#rsvp`) skips the envelope and jumps straight there
 
 ### Newer features
+- The opening plays once per browser session; later visits go straight to the invitation. Add `?intro=1` to replay it, `?skip=1` to skip it.
 - Temple theme with `music: 'raag'`: South temples play Tyagaraja's Telugu kriti "Kaligiyunte" on veena (CC0), North temples a santoor & tabla recording from Assi Ghat, Varanasi (CC BY 4.0, credited in the footer). The Golden Temple keeps its composed kirtan raag. Use `music: 'synth'` to always use the composed raag.
-- `music: 'raag'` (other themes): live-composed music. Each temple has its own raag and instrument (override with `raag: 'kashi'` etc.), started when the envelope or bell is tapped, with a floating equaliser button to turn it off
+- `music: 'raag'` (other themes): live-composed music. Each temple has its own raag and instrument (override with `raag: 'kashi'` etc.), started when the invitation is opened, with a floating equaliser button to turn it off
 - Wedding-day live mode: function cards show Happening now, Up next and Completed on their own. Preview any moment with `?now=2027-02-14T20:00:00%2B05:30`
 - `livestream: { url }`: a "Watch it live" card that pulses LIVE while a function is on
 - Blessings wall: `wishes: [...]` samples plus RSVP messages approved in the sheet (tick **Show on wall**)

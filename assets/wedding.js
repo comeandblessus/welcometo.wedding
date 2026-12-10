@@ -43,7 +43,7 @@
       streamK: 'Can\u2019t be there?', streamH: 'Watch it <em>live</em>', streamText: 'Join the ceremony from wherever you are.', streamBtn: 'Watch live', streamSoon: 'The live link will appear here on the day',
       wishesK: 'Blessings', wishesH: 'Words from our <em>loved ones</em>', wishPending: 'Thank you! Your blessing will appear here once the family has seen it.',
       saveCard: 'Save invitation card', youreInvited: 'You\u2019re invited',
-      ring: 'Ring the bell to enter', skipIntro: 'Skip', offer: 'Tap the temple to offer flowers', invitedTo: 'you are warmly invited to the wedding of',
+      ring: 'Ring the bell to enter', openInvite: 'Open invitation', enterSite: 'Enter', skipIntro: 'Skip', offer: 'Tap the temple to offer flowers', invitedTo: 'you are warmly invited to the wedding of',
       waRsvp: 'RSVP for', attending: 'Attending', notAttending: 'Not attending', guests: 'Guests', fns: 'Functions'
     },
     hi: {
@@ -72,7 +72,7 @@
       streamK: 'नहीं आ पा रहे?', streamH: '<em>लाइव</em> देखें', streamText: 'जहाँ भी हों, समारोह से जुड़ें।', streamBtn: 'लाइव देखें', streamSoon: 'लाइव लिंक समारोह के दिन यहाँ दिखेगा',
       wishesK: 'आशीर्वाद', wishesH: 'अपनों के <em>शुभ वचन</em>', wishPending: 'धन्यवाद! परिवार के देखने के बाद आपका आशीर्वाद यहाँ दिखेगा।',
       saveCard: 'निमंत्रण कार्ड सहेजें', youreInvited: 'आप सादर आमंत्रित हैं',
-      ring: 'प्रवेश के लिए घंटी बजाएँ', skipIntro: 'आगे', offer: 'पुष्प अर्पित करने के लिए मंदिर को स्पर्श करें', invitedTo: 'आपको इनके शुभ विवाह में सादर आमंत्रित करते हैं',
+      ring: 'प्रवेश के लिए घंटी बजाएँ', openInvite: 'निमंत्रण खोलें', enterSite: 'प्रवेश करें', skipIntro: 'आगे', offer: 'पुष्प अर्पित करने के लिए मंदिर को स्पर्श करें', invitedTo: 'आपको इनके शुभ विवाह में सादर आमंत्रित करते हैं',
       waRsvp: 'आर.एस.वी.पी.', attending: 'आ रहे हैं', notAttending: 'नहीं आ पाएँगे', guests: 'मेहमान', fns: 'समारोह'
     }
   };
@@ -150,7 +150,7 @@
   var templeId = T ? (T.list[params.get('temple')] ? params.get('temple') : (T.list[W.temple] ? W.temple : 'meenakshi')) : null;
   function heroArt() {
     if (W.theme === 'marigold') return toran();
-    if (W.theme === 'temple' && T) return bells();
+    if (W.theme === 'temple' && T) return templeId === 'golden' ? toran() : bells();   // no bells at a gurdwara
     return arch();
   }
 
@@ -168,6 +168,7 @@
     var d = mainDate;
     return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + dust(18) + '</div><div class="hero-in">' +
       (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
+      (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(W.theme) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(W.theme).base + '.webp" alt=""></div>' : '') +
       (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       (guest ? '<p class="dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
       '<p class="kicker">' + u('together') + '</p>' +
@@ -186,7 +187,7 @@
   }
 
   function personHtml(p, rel) {
-    var img = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + te(p.name) + '" loading="lazy">' : '<div class="ph">' + esc(t(p.name).charAt(0)) + '</div>';
+    var img = p.photo ? '<img src="' + esc(p.photo) + '" alt="' + te(p.name) + '" loading="lazy">' : '<div class="ph mono"><i aria-hidden="true">' + mandala() + '</i><b>' + esc(t(p.name).charAt(0)) + '</b></div>';
     return '<div class="person reveal"><div class="portrait">' + img + '</div><h3>' + te(p.name) + '</h3>' +
       (p.parents ? '<p>' + rel + '<br>' + te(p.parents) + '</p>' : '') + '</div>';
   }
@@ -240,8 +241,14 @@
 
   function galleryHtml() {
     if (!W.gallery || !W.gallery.length) return '';
-    var figs = W.gallery.map(function (g) {
-      var inner = g.src ? '<img src="' + esc(g.src) + '" alt="' + te(g.caption) + '" loading="lazy">' : '<div class="ph">' + mandala() + '<span>' + u('photo') + '</span></div>';
+    // until the couple adds photos, each frame shows a slowly panning close-up of the theme's painted scene
+    var art = W.theme === 'temple' && T ? '/assets/temples/' + templeId : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base : '');
+    var views = W.theme === 'ivory' ? [['18% 10%', 2.6], ['84% 88%', 2.8], ['55% 4%', 2.4], ['12% 90%', 2.7]] : [['30% 40%', 2.4], ['70% 30%', 2.8], ['50% 70%', 2.2], ['20% 75%', 2.6], ['80% 65%', 2.5]];
+    var figs = W.gallery.map(function (g, i) {
+      var v = views[i % views.length];
+      var inner = g.src ? '<img src="' + esc(g.src) + '" alt="' + te(g.caption) + '" loading="lazy">' :
+        art ? '<div class="ph vignette" style="--img:url(' + art + (i % 2 ? '-night' : '') + '.webp);--pos:' + v[0] + ';--z:' + v[1] + '" role="img" aria-label="' + te(g.caption) + '"></div>' :
+        '<div class="ph">' + mandala() + '<span>' + u('photo') + '</span></div>';
       return '<figure><div class="frame">' + inner + '</div>' + (g.caption ? '<figcaption>' + te(g.caption) + '</figcaption>' : '') + '</figure>';
     });
     return '<section class="sec alt" id="gallery"><div class="wrap"><p class="kicker">' + u('galleryK') + '</p><h2 class="h2">' + u('galleryH') + '</h2>' +
@@ -353,6 +360,8 @@
     showRsvp(prev && prev.done ? 'thanks' : 'form', prev);
     motion();
     if (FX) FX.decorate(root);
+    var sc = root.querySelector('.scene-crest');
+    if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(W.theme), { petals: petals, sparks: sparks });
     observe();
     root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); };
     root.querySelector('#share-btn').onclick = share;
@@ -600,15 +609,22 @@
     }, { passive: true });
   }
 
+  // the opening plays once per browser session; later visits go straight to the invitation (?intro=1 replays it)
+  var seenKey = 'wtw-opened:' + (W.slug || location.pathname);
+  function seen() { try { return sessionStorage.getItem(seenKey) === '1'; } catch (e) { return false; } }
+  function markSeen() { try { sessionStorage.setItem(seenKey, '1'); } catch (e) {} }
   function intro() {
-    if (params.has('skip')) return start();
+    if (params.has('skip') || (seen() && !params.has('intro'))) return start();
     if (FX && T) {
+      var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
       return FX.intro({
-        guest: guest, dear: u('dear'), invitedTo: u('invitedTo'), ring: u('ring'), skip: u('skipIntro'),
-        blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name),
-        date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ' \u00b7 ' + t(W.city),
-        svg: T.svg(templeId, 'tfx-svg'), done: start,
-        onRing: function () { if (W.music) setTimeout(function () { toggleMusic(true); }, 1800); }
+        guest: guest, dear: u('dear'), invited: u('invited'), youreInvited: u('youreInvited'),
+        open: u('openInvite'), enter: u('enterSite'), skip: u('skipIntro'),
+        blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name), monogram: initialsEn.replace(/ /g, ''),
+        date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
+        place: (main && main.venue ? t(main.venue) + ' \u00b7 ' : '') + t(W.city).split(',')[0],
+        svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', done: start, onSeen: markSeen,
+        onOpen: function () { markSeen(); if (W.music) toggleMusic(true); }
       });
     }
     var el = document.createElement('div');
@@ -622,7 +638,7 @@
     var b = el.querySelector('.env'); b.focus({ preventScroll: true });
     b.onclick = function () {
       if (el.classList.contains('open')) return;
-      el.classList.add('open');
+      el.classList.add('open'); markSeen();
       var sr = el.querySelector('.env-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 36);
       if (W.music) toggleMusic(true);
       setTimeout(function () { el.classList.add('done'); document.body.classList.remove('locked'); start(); }, 1700);
@@ -639,7 +655,8 @@
   /* ---------- card mode: ?card=og (1200x630 link preview) or ?card=story (1080x1350 card) ---------- */
   function renderCard(kind) {
     document.body.classList.add('card-mode', 'card-' + kind);
-    var art = W.theme === 'temple' && T ? '<div class="card-crest">' + T.svg(templeId, 'temple-art') + '</div>' : W.theme === 'marigold' ? '' : '<div class="card-mandala">' + mandala() + '</div>';
+    var scn = window.LiveScene && LiveScene.scene(W.theme);
+    var art = W.theme === 'temple' && T ? '<div class="card-crest">' + T.svg(templeId, 'temple-art') + '</div>' : scn ? '<div class="card-crest"><img class="temple-art" src="' + scn.base + '.webp" alt=""></div>' : W.theme === 'marigold' ? '' : '<div class="card-mandala">' + mandala() + '</div>';
     root.innerHTML = '<div class="card-canvas"><div class="hero-art">' + heroArt() + '</div>' +
       '<div class="card-in">' + art + (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       '<p class="kicker">' + u('youreInvited') + '</p><h1 class="names">' + te(bride.name) + ' <span class="amp">&amp;</span> ' + te(groom.name) + '</h1>' +
