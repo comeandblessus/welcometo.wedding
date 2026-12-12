@@ -172,6 +172,50 @@ footer a:hover{color:var(--maroon)}
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s,transform .8s}
 .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ---------- UX round (Codex review) ---------- */
+.theme-acts{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
+.linkbtn.use{font-size:.85rem;color:var(--maroon);text-decoration:none;font-weight:500;padding:.5rem 0}
+.temple-acts .linkbtn.use{display:block;margin-bottom:.3rem}
+.req{max-width:640px;margin:2rem auto 0;text-align:left}
+.req-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.req label{display:grid;gap:.35rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#dcc293}
+.req label.wide{grid-column:1/-1}
+.req input,.req select{font:inherit;font-size:1rem;letter-spacing:0;text-transform:none;color:#2f1a14;background:#fbf3e4;border:1px solid #c8962e;border-radius:12px;padding:.75rem .9rem;min-height:46px}
+.req .btn{width:100%;justify-content:center;margin-top:1.2rem}
+.req-err{color:#ffb4a8;min-height:1.2em;margin:.6rem 0 0;font-size:.9rem}
+.req-note{color:#dcc293;font-size:.85rem;text-align:center;margin-top:.8rem}
+.req-alt{margin-top:1.4rem;color:#dcc293;font-size:.95rem}.req-alt a{color:#f0d58c}
+.req.flash{animation:reqflash 1.2s ease}
+@keyframes reqflash{30%{box-shadow:0 0 0 6px rgba(240,213,140,.35);border-radius:16px}}
+@media (max-width:560px){.req-grid{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .hero{padding-top:1.5rem}
+  .hero h1{font-size:clamp(2.3rem,10vw,3rem);margin:.5rem 0 .8rem}
+  .hero p.lead{font-size:1rem}
+  .hero .cta-row{margin-top:1.2rem}
+  .hero .ticks{display:none}
+  .hero .wrap{gap:1.6rem}
+  .phone{width:min(300px,78vw)}
+  .phone-tag{position:static;max-width:none;margin:.9rem auto 0;text-align:center;box-shadow:none;background:transparent;border:0;padding:0}
+  .phone-tag b{display:inline;font-size:1.05rem;margin-right:.4rem}
+  .features{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:.9rem;padding:0 16px 1rem;margin:2rem -16px 0;scrollbar-width:none}
+  .features::-webkit-scrollbar{display:none}
+  .feature{flex:0 0 78%;scroll-snap-align:center}
+  .prices .web{order:-1}
+}
+@media (max-width:620px){
+  .themes{grid-template-columns:1fr 1fr!important;gap:.8rem}
+  .theme .preview{aspect-ratio:auto;min-height:220px;padding:.7rem}
+  .theme .preview .n{font-size:1.7rem}
+  .theme .preview .crest.scene{height:92px}
+  .theme-body{padding:1rem .9rem 1.1rem}
+  .theme-body h3{font-size:1.25rem}
+  .theme-body>p:not(.ritual):not(.pick-lbl){display:none}
+  .theme-body p.ritual{font-size:.82rem}
+  .theme-acts .btn{padding:.55rem .9rem;font-size:.66rem}
+  #temple-card{grid-column:1/-1}
+}
 </style>
 </head>
 <body>
@@ -182,23 +226,23 @@ footer a:hover{color:var(--maroon)}
     <b>Welcome <i>To</i> Wedding</b>
   </a>
   <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
-  <a class="btn" href="#start">Start your site</a>
+  <a class="btn" href="#start">Request my preview</a>
 </div></nav>
 
 <header class="hero"><div class="wrap">
   <div>
     <p class="kicker">Wedding websites for Indian families</p>
     <h1>One beautiful link for <em>every</em> function.</h1>
-    <p class="lead">Haldi to reception: dates, venues, maps, dress codes and RSVPs for each function, in English and हिंदी. It opens straight from WhatsApp, so your guests don't need an app or a login.</p>
+    <p class="lead">Your family opens it in WhatsApp. Every function gets its own time, map and RSVP, in English and हिंदी, and a painted scene guests can play with.</p>
     <div class="cta-row">
-      <a class="btn" href="#start">Start your site</a>
-      <a class="btn ghost" href="/riya-arjun/?to=Sharma%20Family">See a live demo</a>
+      <a class="btn" href="#start">Request my preview</a>
+      <a class="btn ghost" href="#themes">See all themes</a>
     </div>
     <ul class="ticks"><li>RSVP for each function</li><li>Personal link per family</li><li>Rich WhatsApp preview</li><li>Card image for elders</li><li>Live within a day</li></ul>
   </div>
   <div class="phone-wrap">
     <div class="phone"><iframe src="/riya-arjun/?to=Sharma%20Family&amp;skip=1&amp;night=1" title="Live demo wedding website: Riya and Arjun" loading="lazy"></iframe></div>
-    <div class="phone-tag"><b>Release a lantern ↑</b>This is a real demo site. Tap the palace, swing the lantern, send a wish.</div>
+    <div class="phone-tag"><b>Try it ↑</b>A real demo: tap the palace, release a lantern.</div>
   </div>
 </div></header>
 
@@ -211,21 +255,21 @@ footer a:hover{color:var(--maroon)}
   <div class="themes">
     <article class="theme reveal">
       <div class="preview p-royal"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/royal-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/royal-night-sm.webp" alt="" loading="lazy"></div><small>Together with their families</small><span class="n">Riya &amp; Arjun</span><span class="d">14 · 02 · 2027</span><small>Udaipur</small></div>
-      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><p class="ritual">🏮 Guests release sky lanterns over a palace that lights up</p><a class="btn ghost" href="/riya-arjun/?to=Your%20Family">Open live demo</a></div>
+      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><p class="ritual">🏮 Guests release sky lanterns over a palace that lights up</p><div class="theme-acts"><a class="btn ghost" href="/riya-arjun/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="#start" data-theme="royal">Use this theme →</a></div></div>
     </article>
     <article class="theme reveal">
       <div class="preview p-marigold"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/marigold-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/marigold-night-sm.webp" alt="" loading="lazy"></div><small>Shaadi di khushiyan</small><span class="n">Ananya &amp; Kabir</span><span class="d">21 · 11 · 2027</span><small>Amritsar</small></div>
-      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><p class="ritual">🥁 Guests play a real dhol and set off a bhangra beat</p><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Open live demo</a></div>
+      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><p class="ritual">🥁 Guests play a real dhol and set off a bhangra beat</p><div class="theme-acts"><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="#start" data-theme="marigold">Use this theme →</a></div></div>
     </article>
     <article class="theme reveal">
       <div class="preview p-ivory"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/ivory-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/ivory-night-sm.webp" alt="" loading="lazy"></div><small>A small wedding in Goa</small><span class="n">Meera &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
-      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🪷 Guests float flower diyas out over the waves</p><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Open live demo</a></div>
+      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🪷 Guests float flower diyas out over the waves</p><div class="theme-acts"><a class="btn ghost" href="/meera-dev/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="#start" data-theme="ivory">Use this theme →</a></div></div>
     </article>
     <article class="theme reveal" id="temple-card">
       <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
       <div class="theme-body"><h3>Sacred Temple</h3><p>Opens like a darshan through carved temple doors, with temple music: a Telugu kriti on veena in the South, santoor &amp; tabla in the North.</p><p class="ritual" id="temple-ritual">🪔 Guests ring the bell and perform aarti</p><p class="pick-lbl">Choose from 7 temples:</p>
         <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
-        <div class="temple-acts"><button class="btn ghost" type="button" id="temple-listen" aria-pressed="false">▶ Listen</button><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div><p class="temple-raag" id="temple-raag"></p></div>
+        <div class="temple-acts"><button class="btn ghost" type="button" id="temple-listen" aria-pressed="false">▶ Listen</button><a class="linkbtn use" href="#start" data-theme="temple">Use this theme →</a><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div><p class="temple-raag" id="temple-raag"></p></div>
     </article>
   </div>
 </div></section>
@@ -261,11 +305,11 @@ footer a:hover{color:var(--maroon)}
   <p class="kicker">Pricing</p>
   <h2>Simple, one-time <em>pricing</em></h2>
   <p class="lead" style="margin:0 auto">Pay once by UPI or card. Your site stays live for 12 months after the wedding.</p>
-  <p class="offer">✦ Launch offer: 30% off for our first 20 couples</p>
+  <p class="offer">✦ Launch offer: 30% off these prices for our first 20 couples</p>
   <div class="prices" style="text-align:left">
-    <div class="price reveal"><h3>E-invite</h3><p class="muted">For WhatsApp forwards</p><p class="amt">₹499 <small>onwards</small></p><ul><li>One designed invite image</li><li>Your names, date &amp; venue</li><li>Ready in 24 hours</li></ul><a class="btn ghost" href="#start">Choose</a></div>
-    <div class="price reveal"><h3>Wedding website</h3><p class="muted">Every function, one link</p><p class="amt">₹1,999 <small>onwards</small></p><ul><li>Any theme, English + Hindi</li><li>Unlimited functions with maps</li><li>RSVP for each function</li><li>Gallery, countdown, travel info</li><li>Live the same day</li></ul><a class="btn ghost" href="#start">Choose</a></div>
-    <div class="price hot reveal"><span class="badge">Most loved</span><h3>Complete</h3><p class="muted">Website + e-invite, ready to send</p><p class="amt">₹2,499 <small>onwards</small></p><ul><li>Everything in Wedding website</li><li>Matching e-invite image for WhatsApp</li><li>Personal links for every family</li><li>QR code for printed cards</li><li>Ready within a day</li></ul><a class="btn" href="#start">Choose</a></div>
+    <div class="price reveal"><h3>E-invite</h3><p class="muted">A shareable invite image for WhatsApp</p><p class="amt">₹499 <small>onwards</small></p><ul><li>One designed invite image</li><li>Your names, date &amp; venue</li><li>Ready in 24 hours</li></ul><a class="btn ghost" href="#start" data-plan="E-invite">Choose invite image</a></div>
+    <div class="price reveal web"><h3>Wedding website</h3><p class="muted">The interactive website you just tried</p><p class="amt">₹1,999 <small>onwards</small></p><ul><li>Any theme, English + Hindi</li><li>Unlimited functions with maps</li><li>RSVP for each function</li><li>Gallery, countdown, travel info</li><li>Live the same day</li></ul><a class="btn ghost" href="#start" data-plan="Wedding website">Choose website</a></div>
+    <div class="price hot reveal"><span class="badge">Most loved</span><h3>Complete</h3><p class="muted">Website + e-invite, ready to send</p><p class="amt">₹2,499 <small>onwards</small></p><ul><li>Everything in Wedding website</li><li>Matching e-invite image for WhatsApp</li><li>Personal links for every family</li><li>QR code for printed cards</li><li>Ready within a day</li></ul><a class="btn" href="#start" data-plan="Complete">Choose complete set</a></div>
   </div>
 </div></section>
 
@@ -285,11 +329,22 @@ footer a:hover{color:var(--maroon)}
   <p class="kicker">Start your site</p>
   <h2>Let your guests come and <em>bless</em> you</h2>
   <p class="lead">Tell us your names, wedding date, city and functions. We'll send you a preview of your site within a day.</p>
-  <div class="cta-row">
-    <a class="btn gold" href="mailto:hello@welcometo.wedding?subject=New%20wedding%20website&amp;body=Names%3A%20%0ADate%3A%20%0ACity%3A%20%0ATheme%20(Royal%20%2F%20Marigold%20%2F%20Ivory)%3A%20%0AFunctions%3A%20%0APhone%20(WhatsApp)%3A%20">Email us your details</a>
-    <a class="btn ghost" href="/links/">Make guest links</a>
-  </div>
-  <p style="margin-top:1.2rem;color:#dcc293;font-size:.9rem">hello@welcometo.wedding</p>
+  <form class="req" id="req" novalidate>
+    <div class="req-grid">
+      <label><span>Bride's name</span><input name="bride" autocomplete="off" required></label>
+      <label><span>Groom's name</span><input name="groom" autocomplete="off" required></label>
+      <label><span>Wedding date</span><input name="date" type="date"></label>
+      <label><span>City</span><input name="city" placeholder="Udaipur"></label>
+      <label><span>Theme</span><select name="theme"><option value="royal">Royal Rajputana</option><option value="marigold">Marigold Mela</option><option value="ivory">Ivory Bloom</option><option value="temple">Sacred Temple</option></select></label>
+      <label><span>Plan</span><select name="plan"><option>Wedding website</option><option>Complete</option><option>E-invite</option></select></label>
+      <label class="wide"><span>Functions</span><input name="fns" placeholder="Haldi, Mehendi, Sangeet, Wedding, Reception"></label>
+      <label class="wide"><span>Your WhatsApp number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>
+    </div>
+    <p class="req-err" role="alert"></p>
+    <button class="btn gold" type="submit">Open email with my details</button>
+    <p class="req-note">Your details open in your email app, ready to send to hello@welcometo.wedding. We reply with a preview of your site within a day.</p>
+  </form>
+  <p class="req-alt">Already have a site? <a href="/links/">Make personal guest links →</a></p>
 </div></section>
 
 <footer><div class="wrap">
@@ -337,6 +392,24 @@ footer a:hover{color:var(--maroon)}
   if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px'});
   els.forEach(function(e){io.observe(e)});
+})();
+</script>
+<script>
+(function(){
+  var f=document.getElementById('req'); if(!f) return;
+  try{var saved=JSON.parse(localStorage.getItem('wtw-req')||'{}');Object.keys(saved).forEach(function(k){if(f[k])f[k].value=saved[k]});}catch(e){}
+  function pick(k,v){ if(f[k]){ f[k].value=v; f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } }
+  document.querySelectorAll('[data-theme]').forEach(function(a){a.addEventListener('click',function(){pick('theme',a.dataset.theme)})});
+  document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){pick('plan',a.dataset.plan)})});
+  f.addEventListener('input',function(){var o={};['bride','groom','date','city','theme','plan','fns','phone'].forEach(function(k){o[k]=f[k].value});try{localStorage.setItem('wtw-req',JSON.stringify(o))}catch(e){}});
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); var err=f.querySelector('.req-err');
+    if(!f.bride.value.trim()||!f.groom.value.trim()){err.textContent='Please add both names so we can make your preview.';(f.bride.value.trim()?f.groom:f.bride).focus();return;}
+    err.textContent='';
+    var t=f.theme.options[f.theme.selectedIndex].text;
+    var body='Names: '+f.bride.value.trim()+' & '+f.groom.value.trim()+'\nWedding date: '+(f.date.value||'-')+'\nCity: '+(f.city.value||'-')+'\nTheme: '+t+'\nPlan: '+f.plan.value+'\nFunctions: '+(f.fns.value||'-')+'\nWhatsApp: '+(f.phone.value||'-');
+    location.href='mailto:hello@welcometo.wedding?subject='+encodeURIComponent('Preview request: '+f.bride.value.trim()+' & '+f.groom.value.trim())+'&body='+encodeURIComponent(body);
+  });
 })();
 </script>
 </body>

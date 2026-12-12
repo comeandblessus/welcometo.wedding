@@ -96,10 +96,10 @@
 
   function countUp(el) {
     var txt = el.textContent, m = txt.match(/[\d,]+/); if (!m) return;
-    var to = +m[0].replace(/,/g, ''), t0 = performance.now(), dur = 1300;
+    var to = +m[0].replace(/,/g, ''), t0 = performance.now(), dur = 1100;
     (function step(now) {
       var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = txt.replace(m[0], Math.round(to * e).toLocaleString('en-IN'));
+      el.textContent = txt.replace(m[0], (e > .985 ? to : Math.ceil(to * e / 10) * 10 - (to % 10 === 9 ? 1 : 0)).toLocaleString('en-IN'));
       if (k < 1) requestAnimationFrame(step); else el.textContent = txt;
     })(t0);
   }

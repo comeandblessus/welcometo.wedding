@@ -97,7 +97,7 @@
   var CSS = [
     'body[data-theme=temple] .temple-crest.tlv-host::before,body[data-theme=temple] .temple-crest.tlv-host::after{display:none}',
     '.tlv-host{display:flex;justify-content:center;cursor:default;margin:0 auto .4rem}',
-    '.tlv{--h:min(clamp(250px,44vh,420px),calc(74vw / var(--ar)));--lit:-16;--p:0;--wave:0;--beat:0;position:relative;height:var(--h);width:calc(var(--h) * var(--ar));perspective:1000px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}',
+    '.tlv{--h:min(clamp(220px,37vh,420px),calc(74vw / var(--ar)));--lit:-16;--p:0;--wave:0;--beat:0;position:relative;height:var(--h);width:calc(var(--h) * var(--ar));perspective:1000px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}',
     '.tlv[data-wide]{--h:min(clamp(230px,40vh,400px),calc(88vw / var(--ar)))}',
     '.tlv[data-wide] .tlv-prop:not(.drum){right:1%;top:-6%}',
     '.tlv-tilt{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}',
