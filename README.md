@@ -51,3 +51,17 @@
 - `livestream: { url }`: a "Watch it live" card that pulses LIVE while a function is on
 - Blessings wall: `wishes: [...]` samples plus RSVP messages approved in the sheet (tick **Show on wall**)
 - `cardImage: 'card.jpg'` adds a "Save invitation card" button for elders
+
+## Website builder (`/create/`)
+
+Couples design their own site at https://welcometo.wedding/create/ :
+
+1. **Theme**: Royal, Marigold, Ivory or Sacred Temple (with the 7 temples), and music.
+2. **Couple**: names, parents, date and muhurat time, city, blessing line, optional Hindi, portraits.
+3. **Functions**: one tap adds Mehendi, Haldi, Sangeet, Baraat, Pheras, Anand Karaj, Nikah, Muhurtham, Reception…, each with venue, map, dress-code colours and notes.
+4. **Story**: a few lines and up to 8 gallery photos (resized on the device and embedded).
+5. **Guests**: RSVP deadline, WhatsApp number or Google Sheet, family contacts, travel notes, livestream link.
+6. **Publish**: pick a domain (with suggestions), download a ZIP (`index.html`, `og.jpg` link preview, `CNAME`, `README.txt`) and follow the DNS steps for Netlify, GitHub Pages or Cloudflare Pages, or send it to us to host.
+
+The live preview is rendered from exactly the HTML that gets exported. Work is autosaved in the browser and can be saved/opened as a project file.
+Exported sites set `window.WTW_BASE = 'https://welcometo.wedding'` and load the engine, themes and artwork from here (GitHub Pages serves them with `Access-Control-Allow-Origin: *`, which the canvas effects need). Every engine asset path goes through that base.

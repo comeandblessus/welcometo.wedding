@@ -16,6 +16,7 @@
  */
 (function () {
   'use strict';
+  var AB = (window.WTW_BASE || '').replace(/\/$/, '');   // asset base: '' on welcometo.wedding, the full origin on a couple's own domain
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- words ---------- */
@@ -41,9 +42,9 @@
 
   /* ---------- scenes ---------- */
   var SCENES = {
-    royal: { kind: 'royal', base: '/assets/scenes/royal', ar: 1.4973, name: 'Palace', prop: { src: '/assets/scenes/lantern.webp', type: 'swing', sound: 'tinkle' }, fauna: 'pigeons', glow: '255,206,140' },
-    marigold: { kind: 'marigold', base: '/assets/scenes/marigold', ar: 0.8434, name: 'Haveli', prop: { src: '/assets/scenes/dhol.webp', type: 'drum' }, fauna: 'butterflies', glow: '255,190,90' },
-    ivory: { kind: 'ivory', base: '/assets/scenes/ivory', ar: 1.0026, name: 'Wedding arch', prop: { src: '/assets/scenes/chime.webp', type: 'swing', sound: 'chime' }, fauna: 'gulls', glow: '255,214,190' }
+    royal: { kind: 'royal', base: AB + '/assets/scenes/royal', ar: 1.4973, name: 'Palace', prop: { src: AB + '/assets/scenes/lantern.webp', type: 'swing', sound: 'tinkle' }, fauna: 'pigeons', glow: '255,206,140' },
+    marigold: { kind: 'marigold', base: AB + '/assets/scenes/marigold', ar: 0.8434, name: 'Haveli', prop: { src: AB + '/assets/scenes/dhol.webp', type: 'drum' }, fauna: 'butterflies', glow: '255,190,90' },
+    ivory: { kind: 'ivory', base: AB + '/assets/scenes/ivory', ar: 1.0026, name: 'Wedding arch', prop: { src: AB + '/assets/scenes/chime.webp', type: 'swing', sound: 'chime' }, fauna: 'gulls', glow: '255,214,190' }
   };
   function sceneCfg(theme) {
     var s = SCENES[theme]; if (!s) return null;
@@ -53,9 +54,9 @@
   function templeCfg(id) {
     var T = window.TEMPLES; if (!T || !T.list[id]) return null;
     // Harmandir Sahib is a gurdwara: no bell, no aarti; its ritual is lighting the deep mala (as on Bandi Chhor Divas)
-    if (id === 'golden') return { kind: 'gurdwara', base: '/assets/temples/golden', ar: (T.aspect && T.aspect.golden) || 1.2, name: T.list.golden.name.en, prop: null, fauna: 'pigeons', glow: '255,206,140' };
-    return { kind: 'temple', base: '/assets/temples/' + id, ar: (T.aspect && T.aspect[id]) || .66, name: T.list[id].name.en,
-      prop: { src: '/assets/temples/bell.webp', type: 'swing', sound: 'bell' }, fauna: 'birds', glow: '255,206,140' };
+    if (id === 'golden') return { kind: 'gurdwara', base: AB + '/assets/temples/golden', ar: (T.aspect && T.aspect.golden) || 1.2, name: T.list.golden.name.en, prop: null, fauna: 'pigeons', glow: '255,206,140' };
+    return { kind: 'temple', base: AB + '/assets/temples/' + id, ar: (T.aspect && T.aspect[id]) || .66, name: T.list[id].name.en,
+      prop: { src: AB + '/assets/temples/bell.webp', type: 'swing', sound: 'bell' }, fauna: 'birds', glow: '255,206,140' };
   }
 
   /* ---------- sound (WebAudio, synthesised) ---------- */
@@ -195,7 +196,7 @@
           '<div class="tlv-m tlv-wave"></div><div class="tlv-m tlv-shine"></div><div class="tlv-m tlv-ripples"></div>' +
         '</div>' +
         '<canvas class="tlv-fx" aria-hidden="true"></canvas>' +
-        (k === 'temple' ? '<img class="tlv-thali out" src="/assets/temples/thali.webp" alt="" draggable="false">' : '') +
+        (k === 'temple' ? '<img class="tlv-thali out" src="' + AB + '/assets/temples/thali.webp" alt="" draggable="false">' : '') +
       '</div></div>' +
       (cfg.prop ? '<button class="tlv-prop' + (drum ? ' drum' : '') + '" type="button" aria-label="' + S.prop + '"><img src="' + cfg.prop.src + '" alt="" draggable="false"></button>' : '');
     host.innerHTML = ''; host.appendChild(el);
@@ -219,7 +220,7 @@
     }
     size();
     if (window.ResizeObserver) new ResizeObserver(size).observe(el);
-    var probe = new Image(); probe.src = base + '.webp';
+    var probe = new Image(); probe.crossOrigin = 'anonymous'; probe.src = base + '.webp';
     probe.onload = function () {
       var c = document.createElement('canvas'), w = 60, h = Math.round(60 / ar); c.width = w; c.height = h;
       var x = c.getContext('2d'); x.drawImage(probe, 0, 0, w, h);
@@ -293,8 +294,8 @@
     var ritual = {};
     if (k === 'temple') ritual = aartiRitual();
     else if (k === 'gurdwara') ritual = countRitual(null, 'mala');
-    else if (k === 'royal') ritual = countRitual('/assets/scenes/skylantern.webp', 'lantern');
-    else if (k === 'ivory') ritual = countRitual('/assets/scenes/floatdiya.webp', 'diya');
+    else if (k === 'royal') ritual = countRitual(AB + '/assets/scenes/skylantern.webp', 'lantern');
+    else if (k === 'ivory') ritual = countRitual(AB + '/assets/scenes/floatdiya.webp', 'diya');
     else if (k === 'marigold') ritual = dholRitual();
     aBtn.onclick = function () { ritual.go(); };
 

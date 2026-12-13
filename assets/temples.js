@@ -4,6 +4,7 @@
  */
 (function () {
   'use strict';
+  var AB = (window.WTW_BASE || '').replace(/\/$/, '');   // asset base: '' on welcometo.wedding, the full origin on a couple's own domain
   var F = ' fill="currentColor" fill-opacity=".16"', F2 = ' fill="currentColor" fill-opacity=".26"';
   function p(d, extra) { return '<path d="' + d + '"' + (extra || '') + '/>'; }
   // curved Nagara spire
@@ -165,7 +166,7 @@
   // composed kirtan-style raag (a Hindu bhajan recording would not suit a gurdwara).
   var TRACKS = {
     south: {
-      src: '/assets/music/kaligiyunte-veena.m4a',
+      src: AB + '/assets/music/kaligiyunte-veena.m4a',
       title: { en: 'Kaligiyunte · Tyagaraja', hi: 'कलिगियुंटे · त्यागराज' },
       by: { en: 'Telugu kriti to Lord Rama · veena by Smt. Pushpa Srivatsan', hi: 'भगवान राम को समर्पित तेलुगु कृति · वीणा: श्रीमती पुष्पा श्रीवत्सन' },
       credit: '“Kaligiyunte” (Tyagaraja, raga Kiravani), veena by Smt. Pushpa Srivatsan',
@@ -173,7 +174,7 @@
       source: 'https://archive.org/details/9.KaligiyundeKiravani'
     },
     north: {
-      src: '/assets/music/santoor-assi-ghat.m4a',
+      src: AB + '/assets/music/santoor-assi-ghat.m4a',
       title: { en: 'Santoor & tabla · Assi Ghat, Kashi', hi: 'संतूर और तबला · अस्सी घाट, काशी' },
       by: { en: 'A morning offering on the Ganga ghats', hi: 'गंगा घाट पर प्रातः की संगीत सेवा' },
       credit: '“Santoor and Tabla at Assi Ghat, Varanasi” by Samuel Corwin (excerpt)',
@@ -194,7 +195,7 @@
     svg: function (id, cls, night) {
       if (!A[id]) id = 'meenakshi';
       var n = LIST[id].name.en.replace(/"/g, '');
-      return '<img class="' + (cls || 'temple-art') + '" data-temple="' + id + '" src="/assets/temples/' + id + (night ? '-night' : '') + '.webp" alt="' + n + '" decoding="async" draggable="false">';
+      return '<img class="' + (cls || 'temple-art') + '" data-temple="' + id + '" src="' + AB + '/assets/temples/' + id + (night ? '-night' : '') + '.webp" alt="' + n + '" decoding="async" draggable="false">';
     },
     // the original line drawing, kept as a lightweight fallback
     line: function (id, cls) {

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create your wedding website · Welcome To Wedding</title>
+<meta name="description" content="Design your wedding website: pick a theme, add your functions, photos and RSVP, and publish it on your own domain.">
+<meta name="theme-color" content="#4a0d16">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400;500&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{--maroon:#4a0d16;--maroon2:#6b1622;--gold:#c99a3b;--gold2:#f0d58c;--ink:#2a1a16;--muted:#76655c;--bg:#fbf7f1;--bg2:#f3ebdf;--line:#e7dccb;--card:#fff;--ok:#2f7d4a;
+  --display:'Cormorant Garamond',Georgia,serif;--script:'Great Vibes',cursive;--sans:'Jost',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);font-weight:300;font-size:16px;line-height:1.55;color:var(--ink);background:var(--bg)}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:1rem;padding:calc(.7rem + env(safe-area-inset-top,0px)) max(16px,1.25rem) .7rem;background:rgba(251,247,241,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;flex:none}
+.logo img{width:32px;height:32px}
+.logo b{font-family:var(--display);font-weight:600;font-size:1.2rem;color:var(--maroon);white-space:nowrap}
+.logo b i{font-family:var(--script);font-weight:400;font-style:normal;color:var(--gold);font-size:1.2em;padding:0 .08em}
+.steps{display:flex;gap:.25rem;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.steps button{border:0;background:none;padding:.5rem .7rem;border-radius:99px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap;min-height:40px}
+.steps button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:.7rem;margin-right:.35rem;font-weight:500}
+.steps button[aria-current=step]{background:var(--maroon);color:#fbefd9}
+.steps button.done b{background:var(--gold);border-color:var(--gold);color:#fff}
+.app{display:grid;grid-template-columns:minmax(380px,520px) 1fr;min-height:calc(100% - 64px)}
+.panel{padding:1.6rem max(16px,1.6rem) 7rem;border-right:1px solid var(--line);background:var(--bg)}
+.step{display:none;animation:in .4s ease}
+.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.kicker{font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gold)}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1}
+.step h2{font-size:2.1rem;color:var(--maroon);margin:.3rem 0 .4rem}
+.step h2 em{font-family:var(--script);font-style:normal;color:var(--gold);font-size:1.12em}
+.step>p.lead{color:var(--muted);margin-bottom:1.4rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.f{display:grid;gap:.3rem;margin-bottom:.9rem}
+.f>span{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.f>span small{text-transform:none;letter-spacing:0;font-size:.78rem;opacity:.8}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:.65rem .8rem;min-height:44px;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:90px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,154,59,.18)}
+input[type=color]{padding:3px;width:44px;min-height:40px;height:40px;border-radius:10px}
+.hi-toggle{font-size:.82rem;color:var(--maroon);background:none;border:0;cursor:pointer;padding:.3rem 0;margin:-.4rem 0 .8rem}
+.hi-fields{display:none;padding:.8rem;border-radius:14px;background:var(--bg2);margin-bottom:1rem}
+.hi-fields.on{display:block}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;border:1px solid var(--maroon);background:var(--maroon);color:#fbefd9;border-radius:99px;padding:.7rem 1.3rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;text-decoration:none;min-height:44px;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--maroon)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2a1206}
+.btn.sm{padding:.45rem .9rem;font-size:.7rem;min-height:36px}
+.linkbtn{background:none;border:0;color:var(--maroon);cursor:pointer;font-size:.85rem;padding:.4rem 0;text-decoration:underline;text-underline-offset:3px}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-top:1.6rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+/* theme picker */
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem}
+.tcard{position:relative;border:1.5px solid var(--line);border-radius:18px;background:var(--card);padding:.8rem .8rem .9rem;cursor:pointer;text-align:center;transition:border-color .2s,transform .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-2px)}
+.tcard[aria-checked=true]{border-color:var(--maroon);box-shadow:0 14px 30px -18px rgba(74,13,22,.55)}
+.tcard[aria-checked=true]::after{content:"✓";position:absolute;top:.5rem;right:.6rem;width:24px;height:24px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-size:.8rem}
+.tcard .art{height:96px;display:flex;align-items:flex-end;justify-content:center;border-radius:12px;margin-bottom:.5rem}
+.tcard .art img{max-height:100%;max-width:100%;object-fit:contain}
+.tcard b{display:block;font-family:var(--display);font-size:1.2rem;font-weight:600;color:var(--maroon)}
+.tcard small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35}
+.temples{display:none;grid-template-columns:repeat(4,1fr);gap:.5rem;margin:-.4rem 0 1.2rem}
+.temples.on{display:grid}
+.temples button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:.4rem .3rem .5rem;cursor:pointer;font-size:.72rem;line-height:1.2;color:var(--ink)}
+.temples button img{height:48px;display:block;margin:0 auto .25rem;object-fit:contain}
+.temples button[aria-checked=true]{border-color:var(--maroon);background:#fff6ea}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
+.chips button{border:1px dashed var(--gold);background:#fffaf0;color:var(--maroon);border-radius:99px;padding:.35rem .75rem;font-size:.8rem;cursor:pointer;min-height:34px}
+/* list items */
+.item{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:1rem 1rem .3rem;margin-bottom:.9rem;position:relative}
+.item-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.item-h b{font-family:var(--display);font-size:1.25rem;color:var(--maroon)}
+.item-tools{display:flex;gap:.2rem}
+.item-tools button{border:0;background:var(--bg2);width:34px;height:34px;border-radius:10px;cursor:pointer;color:var(--muted)}
+.item-tools button:hover{color:var(--maroon)}
+.colors{display:flex;align-items:center;gap:.5rem}
+/* photos */
+.photo{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem}
+.photo .thumb{width:64px;height:84px;border-radius:40px 40px 10px 10px;background:var(--bg2) center/cover;border:1px solid var(--line);flex:none}
+.photo label{cursor:pointer}
+.photo input[type=file]{display:none}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem;margin-bottom:.8rem}
+.gal .g{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.gal .g div{aspect-ratio:4/5;background:var(--bg2) center/cover}
+.gal .g input{border:0;border-top:1px solid var(--line);border-radius:0;font-size:.85rem;min-height:38px}
+.gal .g button{width:100%;border:0;border-top:1px solid var(--line);background:none;padding:.35rem;font-size:.75rem;color:var(--muted);cursor:pointer}
+.drop{border:1.5px dashed var(--gold);border-radius:14px;padding:1rem;text-align:center;color:var(--maroon);background:#fffaf0;cursor:pointer;margin-bottom:1rem}
+.drop input{display:none}
+.note{font-size:.85rem;color:var(--muted);background:var(--bg2);border-radius:12px;padding:.7rem .9rem;margin-bottom:1rem}
+/* publish */
+.check{list-style:none;margin:0 0 1.2rem;display:grid;gap:.35rem}
+.check li{display:flex;gap:.5rem;align-items:baseline;font-size:.95rem}
+.check li::before{content:"○";color:var(--muted)}
+.check li.ok::before{content:"✓";color:var(--ok);font-weight:600}
+.domain-row{display:flex;gap:.5rem}
+.domain-row input{flex:1}
+.sugg{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 1rem}
+.sugg button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.3rem .7rem;font-size:.8rem;cursor:pointer;min-height:32px}
+.tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin:1rem 0 .8rem}
+.tabs button{border:0;background:none;padding:.55rem .8rem;font-size:.85rem;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted)}
+.tabs button[aria-selected=true]{color:var(--maroon);border-color:var(--maroon)}
+.host{display:none}.host.on{display:block}
+.host ol{padding-left:1.2rem;display:grid;gap:.45rem;font-size:.93rem;margin-bottom:.9rem}
+table.dns{width:100%;border-collapse:collapse;font-size:.85rem;margin:.4rem 0 1rem;background:var(--card);border-radius:12px;overflow:hidden}
+table.dns th,table.dns td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
+table.dns th{font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg2)}
+table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-break:break-all}
+.dl{display:grid;gap:.6rem;margin:1.2rem 0}
+.box{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:1rem 1.1rem;margin-bottom:1rem}
+.box h3{font-size:1.35rem;color:var(--maroon);margin-bottom:.3rem}
+/* preview */
+.stage{position:sticky;top:64px;height:calc(100vh - 64px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;padding:1.2rem;background:radial-gradient(circle at 50% 30%,#f6ead6,#efe2cc 60%,#e8d8bd)}
+.stage-tools{display:flex;gap:.4rem;align-items:center}
+.seg{display:inline-flex;border:1px solid rgba(74,13,22,.25);border-radius:99px;padding:3px;background:rgba(255,255,255,.6)}
+.seg button{border:0;background:none;padding:.4rem .8rem;border-radius:99px;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;color:var(--maroon);min-height:34px}
+.seg button[aria-pressed=true]{background:var(--maroon);color:#fbefd9}
+.device{position:relative;width:390px;height:min(760px,calc(100vh - 190px));border-radius:42px;padding:11px;background:#1b1210;box-shadow:0 40px 80px -30px rgba(74,13,22,.55);transition:width .4s,height .4s,border-radius .4s}
+.device.desk{width:min(1100px,100%);height:calc(100vh - 190px);border-radius:16px;padding:8px}
+.device iframe{position:absolute;inset:11px;width:calc(100% - 22px);height:calc(100% - 22px);border:0;border-radius:32px;background:#fff;display:block;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.device iframe.front{opacity:1;pointer-events:auto}
+.device.desk iframe{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.device.desk iframe{border-radius:10px}
+.saved{font-size:.75rem;color:var(--muted);min-width:5rem;text-align:right}
+.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,150%);background:var(--maroon);color:#fbefd9;padding:.7rem 1.2rem;border-radius:99px;font-size:.9rem;z-index:60;transition:transform .4s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0)}
+.mob-prev{display:none}
+@media (max-width:980px){
+  .app{grid-template-columns:1fr}
+  .panel{border-right:0}
+  .stage{position:fixed;inset:0;top:0;height:100%;z-index:40;transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);padding-top:calc(1rem + env(safe-area-inset-top,0px))}
+  .stage.open{transform:none}
+  .device{width:min(390px,92vw);height:calc(100% - 120px)}
+  .mob-prev{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45}
+  .stage .close{display:inline-flex!important}
+  .seg.dev{display:none}
+}
+.stage .close{display:none}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}.logo b{display:none}.temples{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="/"><img src="/assets/brand/logo.svg" alt="" width="32" height="32"><b>Welcome <i>To</i> Wedding</b></a>
+  <nav class="steps" id="steps" aria-label="Steps"></nav>
+</header>
+
+<div class="app">
+  <main class="panel" id="panel">
+
+    <section class="step" data-step="theme">
+      <p class="kicker">Step 1 of 6</p>
+      <h2>Choose your <em>look</em></h2>
+      <p class="lead">Every theme opens with an animated invitation and a painted scene your guests can play with. You can change it any time.</p>
+      <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
+      <div class="temples" id="temples" role="radiogroup" aria-label="Temple"></div>
+      <label class="f"><span>Music</span>
+        <select data-k="music"><option value="theme">Theme music (recommended)</option><option value="none">No music</option><option value="url">My own song (MP3 link)</option></select></label>
+      <label class="f" id="music-url" hidden><span>Link to your MP3</span><input data-k="musicUrl" type="url" placeholder="https://…/our-song.mp3"></label>
+      <div class="nav-row"><span></span><button class="btn" data-go="+1">Next: the couple →</button></div>
+    </section>
+
+    <section class="step" data-step="couple">
+      <p class="kicker">Step 2 of 6</p>
+      <h2>The <em>couple</em></h2>
+      <p class="lead">Names, families and the main ceremony. Everything is in English; add Hindi if your family would like it.</p>
+      <div class="grid2">
+        <label class="f"><span>Bride's name</span><input data-k="bride.name" autocomplete="off"></label>
+        <label class="f"><span>Groom's name</span><input data-k="groom.name" autocomplete="off"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>Bride's parents <small>(optional)</small></span><input data-k="bride.parents" placeholder="Mrs. Sunita & Mr. Rajesh Mehta"></label>
+        <label class="f"><span>Groom's parents <small>(optional)</small></span><input data-k="groom.parents" placeholder="Mrs. Kavita & Mr. Vikram Rathore"></label>
+      </div>
+      <div class="grid2">
+        <label class="f"><span>Wedding date</span><input data-k="date" type="date"></label>
+        <label class="f"><span>Muhurat time <small>(IST)</small></span><input data-k="time" type="time"></label>
+      </div>
+      <label class="f"><span>City</span><input data-k="city" placeholder="Udaipur, Rajasthan"></label>
+      <div class="grid2">
+        <label class="f"><span>Blessing at the top</span>
+          <select data-k="blessing"><option value="ganesh">|| Shri Ganeshaya Namah ||</option><option value="shubh">|| Shubh Vivah ||</option><option value="ikonkar">ੴ Ik Onkar</option><option value="bismillah">Bismillah</option><option value="none">No blessing</option><option value="custom">Write my own…</option></select></label>
+        <label class="f"><span>Hashtag <small>(optional)</small></span><input data-k="hashtag" placeholder="#RiyaWedsArjun"></label>
+      </div>
+      <label class="f" id="blessing-custom" hidden><span>Your blessing line</span><input data-k="blessingText"></label>
+      <button class="hi-toggle" type="button" data-hi="couple-hi">+ Add Hindi (optional)</button>
+      <div class="hi-fields" id="couple-hi">
+        <div class="grid2">
+          <label class="f"><span>वधू का नाम</span><input data-k="bride.nameHi" lang="hi"></label>
+          <label class="f"><span>वर का नाम</span><input data-k="groom.nameHi" lang="hi"></label>
+        </div>
+        <div class="grid2">
+          <label class="f"><span>वधू के माता-पिता</span><input data-k="bride.parentsHi" lang="hi"></label>
+          <label class="f"><span>वर के माता-पिता</span><input data-k="groom.parentsHi" lang="hi"></label>
+        </div>
+        <label class="f"><span>शहर</span><input data-k="cityHi" lang="hi"></label>
+      </div>
+      <h3 style="font-size:1.4rem;color:var(--maroon);margin:.4rem 0 .6rem">Photos <small style="font-family:var(--sans);font-size:.8rem;color:var(--muted)">(optional)</small></h3>
+      <div class="grid2">
+        <div class="photo"><div class="thumb" data-thumb="bride.photo"></div><div><label class="btn ghost sm">Bride's photo<input type="file" accept="image/*" data-photo="bride.photo"></label><button class="linkbtn" type="button" data-clear="bride.photo">Remove</button></div></div>
+        <div class="photo"><div class="thumb" data-thumb="groom.photo"></div><div><label class="btn ghost sm">Groom's photo<input type="file" accept="image/*" data-photo="groom.photo"></label><button class="linkbtn" type="button" data-clear="groom.photo">Remove</button></div></div>
+      </div>
+      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: functions →</button></div>
+    </section>
+
+    <section class="step" data-step="events">
+      <p class="kicker">Step 3 of 6</p>
+      <h2>Your <em>functions</em></h2>
+      <p class="lead">Each one gets its own card with time, venue, map, dress code and RSVP. Tap to add:</p>
+      <div class="chips" id="ev-chips"></div>
+      <div id="events"></div>
+      <button class="btn ghost sm" type="button" id="add-event">+ Add a function</button>
+      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: story & photos →</button></div>
+    </section>
+
+    <section class="step" data-step="story">
+      <p class="kicker">Step 4 of 6</p>
+      <h2>Your <em>story</em></h2>
+      <p class="lead">A few lines about how you met, and a handful of photos.</p>
+      <label class="f"><span>Your story</span><textarea data-k="story" rows="4" placeholder="We met over a delayed train at Jaipur Junction…"></textarea></label>
+      <button class="hi-toggle" type="button" data-hi="story-hi">+ Add Hindi (optional)</button>
+      <div class="hi-fields" id="story-hi"><label class="f"><span>आपकी कहानी</span><textarea data-k="storyHi" lang="hi" rows="4"></textarea></label></div>
+      <label class="drop">+ Add photos for the gallery <small style="display:block;color:var(--muted)">Up to 8. They are resized on your device.</small><input type="file" accept="image/*" multiple id="gal-in"></label>
+      <div class="gal" id="gallery"></div>
+      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: guests →</button></div>
+    </section>
+
+    <section class="step" data-step="extras">
+      <p class="kicker">Step 5 of 6</p>
+      <h2>For your <em>guests</em></h2>
+      <p class="lead">How guests reply, who to call, and travel tips.</p>
+      <div class="box">
+        <h3>RSVP</h3>
+        <div class="grid2">
+          <label class="f"><span>Reply by</span><input data-k="rsvp.deadline" type="date"></label>
+          <label class="f"><span>WhatsApp for replies <small>(optional)</small></span><input data-k="rsvp.whatsapp" type="tel" inputmode="tel" placeholder="91 98000 00001"></label>
+        </div>
+        <label class="f"><span>Google Sheet link <small>(optional, collects every reply)</small></span><input data-k="rsvp.endpoint" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+        <p class="note" style="margin:0">Without these, replies are still saved on each guest's phone and a WhatsApp message can be sent to you. Setting up the Google Sheet takes 5 minutes: see <a href="https://github.com/comeandblessus/welcometo.wedding/blob/main/tools/rsvp-sheet.gs" target="_blank" rel="noopener">the guide</a>.</p>
+      </div>
+      <div class="box">
+        <h3>Family to call</h3>
+        <div id="contacts"></div>
+        <button class="btn ghost sm" type="button" id="add-contact">+ Add a contact</button>
+      </div>
+      <div class="box">
+        <h3>Travel & stay</h3>
+        <div id="travel"></div>
+        <button class="btn ghost sm" type="button" id="add-travel">+ Add a note</button>
+      </div>
+      <label class="f"><span>Livestream link <small>(optional; it shows as LIVE during the ceremony)</small></span><input data-k="livestream" type="url" placeholder="https://youtube.com/live/…"></label>
+      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: publish →</button></div>
+    </section>
+
+    <section class="step" data-step="publish">
+      <p class="kicker">Step 6 of 6</p>
+      <h2>Publish on your <em>own domain</em></h2>
+      <p class="lead">Your site is a single, fast page. Put it on a domain like <b>riyawedsarjun.com</b> and share one link with every family.</p>
+      <ul class="check" id="checklist"></ul>
+      <label class="f"><span>Your domain</span>
+        <div class="domain-row"><input data-k="domain" id="domain" placeholder="riyawedsarjun.com" autocapitalize="off" spellcheck="false"><a class="btn ghost sm" id="find" target="_blank" rel="noopener" href="#">Check</a></div></label>
+      <div class="sugg" id="sugg"></div>
+      <div class="dl">
+        <button class="btn gold" type="button" id="dl-zip">⬇ Download your site (ZIP)</button>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="dl-html">Only index.html</button><button class="btn ghost sm" type="button" id="dl-json">Save project</button><label class="btn ghost sm">Open project<input type="file" accept=".json,application/json" id="open-json" hidden></label></div>
+      </div>
+      <p class="note">The ZIP has <b>index.html</b>, a WhatsApp preview image (<b>og.jpg</b>), a <b>CNAME</b> file with your domain and these steps in <b>README.txt</b>. Your site loads its themes and artwork from welcometo.wedding, so it stays light and gets our improvements automatically.</p>
+      <h3 style="font-size:1.5rem;color:var(--maroon)">Put it online</h3>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-host="netlify">Netlify</button><button role="tab" aria-selected="false" data-host="github">GitHub Pages</button><button role="tab" aria-selected="false" data-host="cloudflare">Cloudflare</button><button role="tab" aria-selected="false" data-host="us">Host with us</button></div>
+      <div id="hosts"></div>
+      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
+    </section>
+  </main>
+
+  <aside class="stage" id="stage" aria-label="Live preview">
+    <div class="stage-tools">
+      <button class="btn ghost sm close" type="button" id="close-prev">✕ Close</button>
+      <span class="seg dev"><button type="button" data-dev="phone" aria-pressed="true">Phone</button><button type="button" data-dev="desk" aria-pressed="false">Desktop</button></span>
+      <button class="btn ghost sm" type="button" id="replay">▶ Play the opening</button>
+      <span class="saved" id="saved"></span>
+    </div>
+    <div class="device" id="device"><iframe class="pv front" title="Live preview of your wedding website"></iframe><iframe class="pv" title="Live preview (loading)" aria-hidden="true" tabindex="-1"></iframe></div>
+  </aside>
+</div>
+<button class="btn mob-prev" type="button" id="open-prev">👁 Preview</button>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="/assets/temples.js"></script>
+<script>
+(function () {
+  'use strict';
+  var ORIGIN = 'https://welcometo.wedding';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var STEPS = [['theme', 'Theme'], ['couple', 'Couple'], ['events', 'Functions'], ['story', 'Story'], ['extras', 'Guests'], ['publish', 'Publish']];
+  var THEMES = [
+    { id: 'royal', name: 'Royal Rajputana', art: '/assets/scenes/royal-sm.webp', blurb: 'Palace, sky lanterns', bg: '#4a0d16', ink: '#f6e7c8', acc: '#d8a846' },
+    { id: 'marigold', name: 'Marigold Mela', art: '/assets/scenes/marigold-sm.webp', blurb: 'Haveli, dhol & bhangra', bg: '#fff7e6', ink: '#4a1d0f', acc: '#d96a00' },
+    { id: 'ivory', name: 'Ivory Bloom', art: '/assets/scenes/ivory-sm.webp', blurb: 'Beach arch, floating diyas', bg: '#f8f4ee', ink: '#2f2a26', acc: '#9b7a5a' },
+    { id: 'temple', name: 'Sacred Temple', art: '/assets/temples/meenakshi-sm.webp', blurb: '7 temples, aarti & bells', bg: '#fbf3e2', ink: '#3b1408', acc: '#b3261e' }
+  ];
+  var BLESS = { ganesh: { en: '|| Shri Ganeshaya Namah ||', hi: '|| श्री गणेशाय नमः ||' }, shubh: { en: '|| Shubh Vivah ||', hi: '|| शुभ विवाह ||' }, ikonkar: { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' }, bismillah: { en: 'Bismillah', hi: 'बिस्मिल्लाह' } };
+  var FN = [
+    ['Roka', 'रोका', '#c2185b', '#f4c430'], ['Engagement', 'सगाई', '#7b5cd6', '#d8a846'], ['Mehendi', 'मेहंदी', '#3f7d3a', '#e75a8a'], ['Haldi', 'हल्दी', '#f4c430', '#ffffff'],
+    ['Sangeet', 'संगीत', '#7b5cd6', '#1d1d3a'], ['Tilak', 'तिलक', '#d96a00', '#b3261e'], ['Baraat', 'बारात', '#b3261e', '#d8a846'], ['Wedding', 'विवाह', '#c0392b', '#d8a846'],
+    ['Pheras', 'फेरे', '#b3261e', '#f4c430'], ['Anand Karaj', 'आनंद कारज', '#d96a00', '#f4c430'], ['Nikah', 'निकाह', '#2f6b4f', '#d8a846'], ['Muhurtham', 'मुहूर्तम', '#b3261e', '#c8962e'], ['Reception', 'स्वागत समारोह', '#d8a846', '#111111']
+  ];
+
+  /* ---------- state ---------- */
+  var KEY = 'wtw-builder-v1';
+  function sample() {
+    var d = new Date(); d.setMonth(d.getMonth() + 4); var iso = function (x) { return x.toISOString().slice(0, 10); };
+    var day = function (n) { var x = new Date(d); x.setDate(x.getDate() + n); return iso(x); };
+    return {
+      theme: 'royal', temple: 'meenakshi', music: 'theme', musicUrl: '',
+      bride: { name: 'Riya', nameHi: '', parents: '', parentsHi: '', photo: '' }, groom: { name: 'Arjun', nameHi: '', parents: '', parentsHi: '', photo: '' },
+      date: day(0), time: '19:30', city: 'Udaipur, Rajasthan', cityHi: '', blessing: 'ganesh', blessingText: '', hashtag: '',
+      story: 'We met over a delayed train and argued about chai for three hours. Six years later, we are ready to begin forever, and we would love you there.', storyHi: '',
+      events: [
+        { name: 'Mehendi', nameHi: 'मेहंदी', date: day(-1), start: '15:00', end: '19:00', venue: 'The Courtyard', address: 'Lal Ghat, Udaipur', map: '', dress: 'Greens & pinks', c1: '#3f7d3a', c2: '#e75a8a', note: '' },
+        { name: 'Wedding', nameHi: 'विवाह', date: day(0), start: '19:30', end: '23:30', venue: 'Lakeside Mandap', address: 'Lake Pichola, Udaipur', map: '', dress: 'Traditional Indian formal', c1: '#c0392b', c2: '#d8a846', note: '' }
+      ],
+      gallery: [], travel: [], contacts: [], rsvp: { deadline: '', whatsapp: '', endpoint: '' }, livestream: '', domain: ''
+    };
+  }
+  var S;
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!S || !S.events) S = sample();
+  var qp = new URLSearchParams(location.search);
+  if (qp.get('theme') && THEMES.some(function (t) { return t.id === qp.get('theme'); })) S.theme = qp.get('theme');
+  if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); }
+
+  function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, S); }
+  function set(path, v) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; changed(); }
+  var saveT, prevT;
+  function changed(now) {
+    clearTimeout(saveT); saveT = setTimeout(function () {
+      try { localStorage.setItem(KEY, JSON.stringify(S)); $('#saved').textContent = 'Saved'; } catch (e) { $('#saved').textContent = 'Not saved (too many photos?)'; }
+    }, 300);
+    clearTimeout(prevT); prevT = setTimeout(preview, now ? 0 : 650);
+    checklist();
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el.t); el.t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
+  function slugify(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-'); }
+
+  /* ---------- the wedding config the engine reads ---------- */
+  function bi(en, hi) { en = (en || '').trim(); hi = (hi || '').trim(); return hi ? { en: en, hi: hi } : en; }
+  function toWedding(o) {
+    var b = o.bride.name.trim() || 'Bride', g = o.groom.name.trim() || 'Groom';
+    var cfg = {
+      slug: slugify(b + '-' + g) || 'our-wedding',
+      theme: o.theme,
+      date: (o.date || new Date().toISOString().slice(0, 10)) + 'T' + (o.time || '19:00') + ':00+05:30',
+      city: bi(o.city, o.cityHi),
+      couple: {
+        bride: { name: bi(b, o.bride.nameHi), parents: bi(o.bride.parents, o.bride.parentsHi), photo: o.bride.photo || '' },
+        groom: { name: bi(g, o.groom.nameHi), parents: bi(o.groom.parents, o.groom.parentsHi), photo: o.groom.photo || '' }
+      },
+      story: bi(o.story, o.storyHi),
+      events: o.events.filter(function (e) { return e.name && e.date; }).map(function (e, i) {
+        var ev = { id: slugify(e.name) + '-' + (i + 1), name: bi(e.name, e.nameHi), start: e.date + 'T' + (e.start || '18:00') + ':00+05:30',
+          venue: e.venue || '', address: e.address || '', color: e.c1 || '#c0392b' };
+        if (e.end) ev.end = e.date + 'T' + e.end + ':00+05:30';
+        ev.map = e.map || (e.venue || e.address ? 'https://maps.google.com/?q=' + encodeURIComponent([e.venue, e.address].filter(Boolean).join(', ')) : '');
+        if (e.dress) { ev.dress = e.dress; ev.dressColors = [e.c1, e.c2].filter(Boolean); }
+        if (e.note) ev.note = e.note;
+        return ev;
+      }),
+      rsvp: { deadline: o.rsvp.deadline || '', whatsapp: (o.rsvp.whatsapp || '').replace(/[^\d]/g, ''), endpoint: o.rsvp.endpoint || '' }
+    };
+    if (o.theme === 'temple') cfg.temple = o.temple;
+    if (o.music === 'theme') cfg.music = 'raag'; else if (o.music === 'url' && o.musicUrl) cfg.music = o.musicUrl;
+    var bl = o.blessing === 'custom' ? (o.blessingText || '').trim() : BLESS[o.blessing];
+    if (bl) cfg.blessing = bl;
+    if (o.hashtag) cfg.hashtag = o.hashtag.trim();
+    if (o.gallery.length) cfg.gallery = o.gallery.map(function (p) { return { src: p.src, caption: p.caption || '' }; });
+    var tv = o.travel.filter(function (x) { return x.title || x.text; }); if (tv.length) cfg.travel = tv.map(function (x) { return { title: x.title, text: x.text }; });
+    var ct = o.contacts.filter(function (x) { return x.name && x.phone; }); if (ct.length) cfg.contacts = ct.map(function (x) { return { name: x.name, role: x.role || '', phone: x.phone }; });
+    if (o.livestream) cfg.livestream = { url: o.livestream };
+    var dom = cleanDomain(o.domain); if (dom) cfg.domain = dom;
+    return cfg;
+  }
+  function cleanDomain(d) { return String(d || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''); }
+
+  /* ---------- the page we publish (also exactly what the preview shows) ---------- */
+  function buildHtml(cfg, opt) {
+    opt = opt || {};
+    var base = opt.base == null ? ORIGIN : opt.base, dom = cfg.domain;
+    var names = (typeof cfg.couple.bride.name === 'object' ? cfg.couple.bride.name.en : cfg.couple.bride.name) + ' & ' + (typeof cfg.couple.groom.name === 'object' ? cfg.couple.groom.name.en : cfg.couple.groom.name);
+    var when = new Date(cfg.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+    var city = typeof cfg.city === 'object' ? cfg.city.en : cfg.city;
+    var title = names + ' · ' + when, desc = names.replace(' & ', ' and ') + ' invite you to celebrate their wedding' + (city ? ' in ' + city.split(',')[0] : '') + '.';
+    var url = dom ? 'https://' + dom + '/' : '', img = dom ? url + 'og.jpg' : 'og.jpg';
+    var theme = THEMES.filter(function (t) { return t.id === cfg.theme; })[0] || THEMES[0];
+    var scripts = (cfg.theme === 'temple' ? ['temples.js', 'temple-fx.js'] : []).concat(['live-scene.js', 'raag.js', 'wedding.js', 'motion.js']);
+    var json = JSON.stringify(cfg, null, 2).replace(/<\//g, '<\\/').replace(/\u2028|\u2029/g, '');
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
+      '<title>' + esc(title) + '</title>\n<meta name="description" content="' + esc(desc) + '">\n<meta name="robots" content="noindex, nofollow">\n' +
+      '<meta name="theme-color" content="' + theme.bg + '">\n' +
+      '<meta property="og:title" content="' + esc(title) + '">\n<meta property="og:description" content="' + esc(desc) + '">\n<meta property="og:type" content="website">\n' +
+      (url ? '<meta property="og:url" content="' + url + '">\n' : '') + '<meta property="og:image" content="' + img + '">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n' +
+      '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
+      '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
+      '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
+      '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+  }
+
+  /* ---------- live preview ---------- */
+  // two stacked frames: the next version loads out of sight, then crossfades in, so typing never flashes
+  var gen = 0;
+  function preview(intro) {
+    var front = $('.pv.front'), back = $$('.pv').filter(function (f) { return f !== front; })[0], my = ++gen, y = 0;
+    try { y = front.contentWindow ? front.contentWindow.scrollY : 0; } catch (e) {}
+    back.onload = function () {
+      if (my !== gen) return;
+      try { if (!intro && y) back.contentWindow.scrollTo(0, y); } catch (e) {}
+      setTimeout(function () {
+        if (my !== gen) return;
+        try { if (!intro && y) back.contentWindow.scrollTo(0, y); } catch (e) {}
+        back.classList.add('front'); back.removeAttribute('aria-hidden'); back.removeAttribute('tabindex');
+        front.classList.remove('front'); front.setAttribute('aria-hidden', 'true'); front.setAttribute('tabindex', '-1');
+      }, intro ? 50 : 700);
+    };
+    back.srcdoc = buildHtml(toWedding(S), { base: '', preview: true, intro: intro === true });
+  }
+  $('#replay').onclick = function () { preview(true); };
+  $$('[data-dev]').forEach(function (b) { b.onclick = function () { $$('[data-dev]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#device').classList.toggle('desk', b.dataset.dev === 'desk'); }; });
+  $('#open-prev').onclick = function () { $('#stage').classList.add('open'); };
+  $('#close-prev').onclick = function () { $('#stage').classList.remove('open'); };
+
+  /* ---------- steps ---------- */
+  var cur = 0;
+  function go(i) {
+    cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
+    $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
+    $('#panel').scrollTop = 0; scrollTo({ top: 0, behavior: 'smooth' });
+    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); }
+  }
+  $('#steps').innerHTML = STEPS.map(function (s, i) { return '<button type="button"><b>' + (i + 1) + '</b>' + s[1] + '</button>'; }).join('');
+  $$('#steps button').forEach(function (b, i) { b.onclick = function () { go(i); }; });
+  $$('[data-go]').forEach(function (b) { b.onclick = function () { go(cur + (+b.dataset.go)); }; });
+
+  /* ---------- simple fields ---------- */
+  function bindFields(root) {
+    $$('[data-k]', root).forEach(function (el) {
+      var v = get(el.dataset.k); if (v != null) el.value = v;
+      el.addEventListener('input', function () { set(el.dataset.k, el.value); side(el.dataset.k); });
+      el.addEventListener('change', function () { side(el.dataset.k); });
+    });
+  }
+  function side(k) {
+    if (k === 'music') $('#music-url').hidden = S.music !== 'url';
+    if (k === 'blessing') $('#blessing-custom').hidden = S.blessing !== 'custom';
+    if (k === 'domain' || k === 'bride.name' || k === 'groom.name') { suggestions(); hosts(); }
+  }
+  bindFields(document);
+  side('music'); side('blessing');
+  $$('[data-hi]').forEach(function (b) { b.onclick = function () { var el = document.getElementById(b.dataset.hi); el.classList.toggle('on'); b.textContent = el.classList.contains('on') ? '− Hide Hindi' : '+ Add Hindi (optional)'; }; });
+
+  /* ---------- theme ---------- */
+  function themes() {
+    $('#themes').innerHTML = THEMES.map(function (t) {
+      return '<div class="tcard" role="radio" tabindex="0" data-theme="' + t.id + '" aria-checked="' + (S.theme === t.id) + '"><div class="art" style="background:' + t.bg + '"><img src="' + t.art + '" alt=""></div><b>' + t.name + '</b><small>' + t.blurb + '</small></div>';
+    }).join('');
+    $$('.tcard').forEach(function (c) {
+      var pick = function () { S.theme = c.dataset.theme; themes(); changed(true); };
+      c.onclick = pick; c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+    });
+    var tp = $('#temples'); tp.classList.toggle('on', S.theme === 'temple');
+    if (window.TEMPLES) tp.innerHTML = TEMPLES.order.map(function (id) {
+      return '<button type="button" role="radio" data-t="' + id + '" aria-checked="' + (S.temple === id) + '"><img src="/assets/temples/' + id + '-sm.webp" alt="">' + TEMPLES.list[id].name.en.replace(/ Temple| \(Golden Temple\)/, '') + '</button>';
+    }).join('');
+    $$('#temples button').forEach(function (b) { b.onclick = function () { S.temple = b.dataset.t; themes(); changed(true); }; });
+  }
+
+  /* ---------- photos (resized on the device, embedded in the page) ---------- */
+  function readPhoto(file, max, cb) {
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        var url = c.toDataURL('image/webp', .78); if (url.indexOf('image/webp') < 0) url = c.toDataURL('image/jpeg', .8);
+        cb(url);
+      };
+      im.src = r.result;
+    };
+    r.readAsDataURL(file);
+  }
+  function thumbs() { $$('[data-thumb]').forEach(function (t) { var v = get(t.dataset.thumb); t.style.backgroundImage = v ? 'url(' + v + ')' : ''; }); }
+  $$('[data-photo]').forEach(function (inp) { inp.onchange = function () { if (inp.files[0]) readPhoto(inp.files[0], 900, function (u) { set(inp.dataset.photo, u); thumbs(); }); inp.value = ''; }; });
+  $$('[data-clear]').forEach(function (b) { b.onclick = function () { set(b.dataset.clear, ''); thumbs(); }; });
+  function gallery() {
+    $('#gallery').innerHTML = S.gallery.map(function (p, i) {
+      return '<div class="g"><div style="background-image:url(' + p.src + ')"></div><input data-i="' + i + '" placeholder="Caption" value="' + esc(p.caption) + '"><button type="button" data-del="' + i + '">Remove</button></div>';
+    }).join('');
+    $$('#gallery input').forEach(function (inp) { inp.oninput = function () { S.gallery[+inp.dataset.i].caption = inp.value; changed(); }; });
+    $$('#gallery [data-del]').forEach(function (b) { b.onclick = function () { S.gallery.splice(+b.dataset.del, 1); gallery(); changed(); }; });
+  }
+  $('#gal-in').onchange = function () {
+    var files = [].slice.call(this.files).slice(0, Math.max(0, 8 - S.gallery.length));
+    files.forEach(function (f) { readPhoto(f, 1000, function (u) { S.gallery.push({ src: u, caption: '' }); gallery(); changed(); }); });
+    if (this.files.length > files.length) toast('Up to 8 photos in the gallery');
+    this.value = '';
+  };
+
+  /* ---------- lists: functions, contacts, travel ---------- */
+  function listUI(name, el, fields, title) {
+    el.innerHTML = S[name].map(function (it, i) {
+      return '<div class="item"><div class="item-h"><b>' + esc(title(it, i)) + '</b><div class="item-tools">' +
+        (i ? '<button type="button" data-up="' + i + '" aria-label="Move up">↑</button>' : '') +
+        '<button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></div></div>' + fields(it, i) + '</div>';
+    }).join('');
+    $$('[data-k]', el).forEach(function (inp) {
+      inp.addEventListener('input', function () { set(inp.dataset.k, inp.value); var h = inp.closest('.item').querySelector('.item-h b'); var i = +inp.dataset.k.split('.')[1]; h.textContent = title(S[name][i], i); });
+    });
+    $$('[data-rm]', el).forEach(function (b) { b.onclick = function () { S[name].splice(+b.dataset.rm, 1); render(name); changed(); }; });
+    $$('[data-up]', el).forEach(function (b) { b.onclick = function () { var i = +b.dataset.up, x = S[name].splice(i, 1)[0]; S[name].splice(i - 1, 0, x); render(name); changed(); }; });
+  }
+  function inp(k, label, type, extra) { return '<label class="f"><span>' + label + '</span><input data-k="' + k + '" type="' + (type || 'text') + '" value="' + esc(get(k) || '') + '"' + (extra || '') + '></label>'; }
+  function render(name) {
+    if (name === 'events') listUI('events', $('#events'), function (e, i) {
+      var p = 'events.' + i + '.';
+      return '<div class="grid2">' + inp(p + 'name', 'Function') + inp(p + 'nameHi', 'हिंदी नाम <small>(optional)</small>', 'text', ' lang="hi"') + '</div>' +
+        '<div class="grid2">' + inp(p + 'date', 'Date', 'date') + '<div class="grid2">' + inp(p + 'start', 'Starts', 'time') + inp(p + 'end', 'Ends', 'time') + '</div></div>' +
+        inp(p + 'venue', 'Venue', 'text', ' placeholder="Jagmandir Haveli"') + inp(p + 'address', 'Address <small>(for the map)</small>', 'text', ' placeholder="Lal Ghat, Udaipur"') +
+        '<div class="grid2">' + inp(p + 'dress', 'Dress code <small>(optional)</small>', 'text', ' placeholder="Greens & pinks"') +
+        '<label class="f"><span>Colours</span><span class="colors"><input data-k="' + p + 'c1" type="color" value="' + esc(e.c1 || '#c0392b') + '"><input data-k="' + p + 'c2" type="color" value="' + esc(e.c2 || '#d8a846') + '"></span></label></div>' +
+        inp(p + 'note', 'Note for guests <small>(optional)</small>', 'text', ' placeholder="Baraat leaves at 6:30 pm"') + inp(p + 'map', 'Map link <small>(optional; we make one from the address)</small>', 'url');
+    }, function (e, i) { return (e.name || 'Function ' + (i + 1)) + (e.date ? ' · ' + new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''); });
+    if (name === 'contacts') listUI('contacts', $('#contacts'), function (c, i) {
+      var p = 'contacts.' + i + '.';
+      return '<div class="grid2">' + inp(p + 'name', 'Name') + inp(p + 'phone', 'Phone', 'tel', ' inputmode="tel"') + '</div>' + inp(p + 'role', 'Role <small>(e.g. Bride\'s brother · stay & travel)</small>');
+    }, function (c, i) { return c.name || 'Contact ' + (i + 1); });
+    if (name === 'travel') listUI('travel', $('#travel'), function (c, i) {
+      var p = 'travel.' + i + '.';
+      return inp(p + 'title', 'Title', 'text', ' placeholder="Getting here"') + '<label class="f"><span>Details</span><textarea data-k="' + p + 'text" rows="2">' + esc(c.text || '') + '</textarea></label>';
+    }, function (c, i) { return c.title || 'Note ' + (i + 1); });
+  }
+  function addEvent(f) {
+    var last = S.events[S.events.length - 1], d = last ? last.date : S.date;
+    S.events.push({ name: f ? f[0] : '', nameHi: f ? f[1] : '', date: d, start: '18:00', end: '', venue: '', address: S.city || '', map: '', dress: '', c1: f ? f[2] : '#c0392b', c2: f ? f[3] : '#d8a846', note: '' });
+    render('events'); changed();
+    var items = $$('#events .item'); if (items.length) items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('#ev-chips').innerHTML = FN.map(function (f, i) { return '<button type="button" data-fn="' + i + '">+ ' + f[0] + '</button>'; }).join('');
+  $$('#ev-chips button').forEach(function (b) { b.onclick = function () { addEvent(FN[+b.dataset.fn]); }; });
+  $('#add-event').onclick = function () { addEvent(null); };
+  $('#add-contact').onclick = function () { S.contacts.push({ name: '', role: '', phone: '' }); render('contacts'); changed(); };
+  $('#add-travel').onclick = function () { S.travel.push({ title: '', text: '' }); render('travel'); changed(); };
+
+  /* ---------- publish ---------- */
+  function checklist() {
+    var cfg = toWedding(S), dom = cleanDomain(S.domain);
+    var items = [
+      [S.bride.name && S.groom.name, 'Both names added'],
+      [S.date, 'Wedding date set'],
+      [cfg.events.length, cfg.events.length + ' function' + (cfg.events.length === 1 ? '' : 's') + ' with date and time'],
+      [cfg.events.every(function (e) { return e.venue; }), 'Every function has a venue'],
+      [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
+      [/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom), dom ? 'Domain: ' + dom : 'Domain chosen']
+    ];
+    $('#checklist').innerHTML = items.map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '">' + esc(x[1]) + '</li>'; }).join('');
+  }
+  function suggestions() {
+    var b = slugify(S.bride.name).replace(/-/g, ''), g = slugify(S.groom.name).replace(/-/g, '');
+    if (!b || !g) { $('#sugg').innerHTML = ''; return; }
+    var list = [b + 'weds' + g + '.com', b + 'and' + g + '.in', g + b + '.wedding', b + '-' + g + '.com', 'the' + g + b + 'wedding.com'];
+    $('#sugg').innerHTML = '<span style="font-size:.8rem;color:var(--muted);align-self:center">Ideas:</span>' + list.map(function (d) { return '<button type="button">' + d + '</button>'; }).join('');
+    $$('#sugg button').forEach(function (x) { x.onclick = function () { $('#domain').value = x.textContent; set('domain', x.textContent); side('domain'); }; });
+    var dom = cleanDomain(S.domain) || list[0];
+    $('#find').href = 'https://www.namecheap.com/domains/registration/results/?domain=' + encodeURIComponent(dom);
+  }
+  var host = 'netlify';
+  function hosts() {
+    var dom = cleanDomain(S.domain) || 'yourdomain.com', slug = toWedding(S).slug;
+    var T = {
+      netlify: '<ol><li>Download your site (ZIP) above and unzip it.</li><li>Open <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> and drag the folder in. Your site is live in seconds at a <i>something.netlify.app</i> address.</li><li>In <b>Domain management</b>, add <b>' + esc(dom) + '</b>.</li><li>At the company you bought the domain from, add these DNS records:</li></ol>' +
+        dns([['A', '@', '75.2.60.5'], ['CNAME', 'www', '<your-site>.netlify.app']]) + '<p class="note">HTTPS is switched on for you once the domain connects (usually within an hour).</p>',
+      github: '<ol><li>Create a free <a href="https://github.com/new" target="_blank" rel="noopener">GitHub repository</a> and upload the unzipped files (keep the <b>CNAME</b> file).</li><li>In <b>Settings → Pages</b>, choose <b>Deploy from a branch</b> → <b>main</b>.</li><li>The custom domain reads <b>' + esc(dom) + '</b> from the CNAME file.</li><li>Add these DNS records at your domain company:</li></ol>' +
+        dns([['A', '@', '185.199.108.153'], ['A', '@', '185.199.109.153'], ['A', '@', '185.199.110.153'], ['A', '@', '185.199.111.153'], ['CNAME', 'www', '<your-username>.github.io']]) + '<p class="note">Then tick <b>Enforce HTTPS</b> in Settings → Pages.</p>',
+      cloudflare: '<ol><li>In the Cloudflare dashboard, open <b>Workers & Pages → Create → Pages → Upload assets</b> and upload the unzipped folder.</li><li>Open <b>Custom domains</b> and add <b>' + esc(dom) + '</b>.</li><li>If your domain already uses Cloudflare DNS, the records are added for you. Otherwise add:</li></ol>' +
+        dns([['CNAME', 'www', '<your-project>.pages.dev']]) + '<p class="note">For the bare domain (without www), Cloudflare asks you to move the domain\'s nameservers to Cloudflare. It is free.</p>',
+      us: '<ol><li>Download your site (ZIP) above.</li><li>Email it to <b>hello@welcometo.wedding</b>. We publish it at <b>welcometo.wedding/' + esc(slug) + '/</b>, or connect your own domain for you.</li></ol>' +
+        '<a class="btn ghost sm" href="mailto:hello@welcometo.wedding?subject=' + encodeURIComponent('Please host our site: ' + slug) + '&body=' + encodeURIComponent('Hi! Our site ZIP is attached.\nDomain we would like: ' + (cleanDomain(S.domain) || 'welcometo.wedding/' + slug + '/') + '\n') + '">Open email</a>'
+    };
+    $('#hosts').innerHTML = '<div class="host on">' + T[host] + '</div>';
+  }
+  function dns(rows) { return '<table class="dns"><tr><th>Type</th><th>Name</th><th>Value</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + esc(r[1]) + '</code></td><td><code>' + esc(r[2]) + '</code></td></tr>'; }).join('') + '</table>'; }
+  $$('[data-host]').forEach(function (b) { b.onclick = function () { host = b.dataset.host; $$('[data-host]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); hosts(); }; });
+
+  // link preview image (1200x630) for WhatsApp, drawn from the theme's artwork
+  function ogImage(cfg) {
+    return new Promise(function (resolve) {
+      var t = THEMES.filter(function (x) { return x.id === cfg.theme; })[0] || THEMES[0];
+      var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
+      var art = cfg.theme === 'temple' ? '/assets/temples/' + (cfg.temple || 'meenakshi') + '.webp' : '/assets/scenes/' + cfg.theme + '.webp';
+      var im = new Image();
+      var draw = function (ok) {
+        g.fillStyle = t.bg; g.fillRect(0, 0, 1200, 630);
+        var gr = g.createRadialGradient(330, 380, 20, 330, 380, 420); gr.addColorStop(0, 'rgba(255,214,140,.35)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1200, 630);
+        if (ok) { var h = 470, w = h * im.width / im.height; if (w > 540) { w = 540; h = w * im.height / im.width; } g.drawImage(im, 330 - w / 2, 580 - h, w, h); }
+        g.strokeStyle = t.acc; g.lineWidth = 2; g.strokeRect(24, 24, 1152, 582);
+        var nm = function (v) { return typeof v === 'object' ? v.en : v; };
+        g.textAlign = 'center'; var x = 880;
+        g.fillStyle = t.acc; g.font = '500 22px Jost, sans-serif'; g.fillText('YOU’RE INVITED', x, 190);
+        g.fillStyle = t.ink; g.font = '84px "Great Vibes", cursive'; g.fillText(nm(cfg.couple.bride.name), x, 290); g.font = '54px "Great Vibes", cursive'; g.fillStyle = t.acc; g.fillText('&', x, 350); g.fillStyle = t.ink; g.font = '84px "Great Vibes", cursive'; g.fillText(nm(cfg.couple.groom.name), x, 430);
+        g.font = '600 34px "Cormorant Garamond", serif'; g.fillText(new Date(cfg.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }), x, 495);
+        g.fillStyle = t.acc; g.font = '22px Jost, sans-serif'; g.fillText(String(nm(cfg.city) || '').toUpperCase(), x, 540);
+        c.toBlob(resolve, 'image/jpeg', .88);
+      };
+      im.onload = function () { draw(true); }; im.onerror = function () { draw(false); };
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { im.src = art; });
+    });
+  }
+  function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+  function readme(cfg) {
+    var d = cfg.domain || 'yourdomain.com';
+    return 'Your wedding website: ' + (cfg.domain ? 'https://' + d + '/' : '') + '\n\nFiles\n  index.html  your site (open it in a browser to check it)\n  og.jpg      the picture WhatsApp shows when you share the link\n  CNAME       your domain, for GitHub Pages\n\nPut it online (pick one)\n  Netlify:  drag this folder onto https://app.netlify.com/drop, then add ' + d + ' under Domain management.\n            DNS: A @ 75.2.60.5   and   CNAME www <your-site>.netlify.app\n  GitHub Pages: upload these files to a repository, Settings > Pages > Deploy from branch (main).\n            DNS: A @ 185.199.108.153 / .109.153 / .110.153 / .111.153   and   CNAME www <you>.github.io\n  Cloudflare Pages: Workers & Pages > Create > Pages > Upload assets, then Custom domains > ' + d + '\n\nTo change details later, open https://welcometo.wedding/create/ and use "Open project" with your saved project file,\nor edit the WEDDING section near the top of index.html.\n';
+  }
+  function ready() { if (!S.bride.name || !S.groom.name) { toast('Add both names first'); go(1); return false; } if (!toWedding(S).events.length) { toast('Add at least one function'); go(2); return false; } return true; }
+  $('#dl-zip').onclick = function () {
+    if (!ready()) return;
+    if (!window.JSZip) { toast('Could not load the ZIP tool. Use "Only index.html".'); return; }
+    var cfg = toWedding(S), z = new JSZip(), btn = this; btn.disabled = true; btn.textContent = 'Preparing…';
+    z.file('index.html', buildHtml(cfg)); if (cfg.domain) z.file('CNAME', cfg.domain + '\n'); z.file('README.txt', readme(cfg));
+    ogImage(cfg).then(function (og) { if (og) z.file('og.jpg', og); return z.generateAsync({ type: 'blob' }); }).then(function (b) {
+      save(b, cfg.slug + '-wedding-site.zip'); btn.disabled = false; btn.textContent = '⬇ Download your site (ZIP)'; toast('Downloaded. Next: put it online, below.');
+    });
+  };
+  $('#dl-html').onclick = function () { if (!ready()) return; var cfg = toWedding(S); save(new Blob([buildHtml(cfg)], { type: 'text/html' }), 'index.html'); };
+  $('#dl-json').onclick = function () { save(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), toWedding(S).slug + '-project.json'); toast('Project saved. Open it here any time to edit.'); };
+  $('#open-json').onchange = function () {
+    var f = this.files[0]; if (!f) return; var r = new FileReader();
+    r.onload = function () { try { var o = JSON.parse(r.result); if (!o.events) throw 0; S = o; init(); changed(true); toast('Project opened'); } catch (e) { toast('That file is not a Welcome To Wedding project'); } };
+    r.readAsText(f); this.value = '';
+  };
+  $('#reset').onclick = function () {
+    if (this.dataset.sure) { S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; init(); changed(true); this.textContent = 'Start over'; delete this.dataset.sure; toast('Cleared'); return; }
+    this.dataset.sure = '1'; this.textContent = 'Tap again to clear everything'; var b = this; setTimeout(function () { b.textContent = 'Start over'; delete b.dataset.sure; }, 3500);
+  };
+
+  function init() {
+    $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
+    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist();
+  }
+  init(); go(qp.get('step') ? +qp.get('step') : 0); preview();
+})();
+</script>
+</body>
+</html>

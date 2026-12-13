@@ -9,6 +9,7 @@
   if (!W) return;
 
   var TZ = 'Asia/Kolkata';
+  var AB = (window.WTW_BASE || '').replace(/\/$/, '');   // asset base ('' here, the full origin on a couple's own domain)
   var params = new URLSearchParams(location.search);
   var guest = (params.get('to') || '').trim().slice(0, 60);
   var lang = params.get('lang') || get('lang') || W.defaultLang || 'en';
@@ -245,7 +246,7 @@
   function galleryHtml() {
     if (!W.gallery || !W.gallery.length) return '';
     // until the couple adds photos, each frame shows a slowly panning close-up of the theme's painted scene
-    var art = W.theme === 'temple' && T ? '/assets/temples/' + templeId : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base : '');
+    var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base : '');
     var views = W.theme === 'ivory' ? [['18% 10%', 2.6], ['84% 88%', 2.8], ['55% 4%', 2.4], ['12% 90%', 2.7]] : [['30% 40%', 2.4], ['70% 30%', 2.8], ['50% 70%', 2.2], ['20% 75%', 2.6], ['80% 65%', 2.5]];
     var figs = W.gallery.map(function (g, i) {
       var v = views[i % views.length];
@@ -352,7 +353,7 @@
       '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
-      '<p class="made">' + u('made') + ' <a href="/"><img class="made-logo" src="/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>';
+      '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>';
   }
 
   /* ---------- behaviour ---------- */
@@ -629,7 +630,7 @@
   function seen() { try { return sessionStorage.getItem(seenKey) === '1'; } catch (e) { return false; } }
   function markSeen() { try { sessionStorage.setItem(seenKey, '1'); } catch (e) {} }
   function intro() {
-    if (params.has('skip') || (seen() && !params.has('intro'))) return start();
+    if (W.skipIntro || params.has('skip') || (seen() && !params.has('intro'))) return start();
     if (FX && T) {
       var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
       return FX.intro({
@@ -686,7 +687,7 @@
     var c = document.createElement('canvas'), W2 = 1080, H2 = 1350; c.width = W2; c.height = H2;
     var g = c.getContext('2d'), cs = getComputedStyle(document.body), v = function (k, d) { return (cs.getPropertyValue(k) || d).trim() || d; };
     var bg = v('--bg', '#f8f4ee'), ink = v('--ink', '#2f2a26'), acc = v('--accent', '#9b7a5a'), muted = v('--muted', '#7c7067');
-    var art = W.theme === 'temple' && T ? '/assets/temples/' + templeId + '.webp' : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base + '.webp' : '');
+    var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId + '.webp' : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base + '.webp' : '');
     var chosen = W.events.filter(function (e) { return (p.events || []).indexOf(e.id) > -1; });
     btn.disabled = true;
     function draw(img) {
@@ -720,7 +721,7 @@
     }
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       if (!art) return draw(null);
-      var im = new Image(); im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = art;
+      var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = art;
     });
   }
 
