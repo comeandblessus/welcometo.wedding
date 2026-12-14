@@ -183,7 +183,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   <nav class="steps" id="steps" aria-label="Steps"></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
-<dialog class="sites gate" id="gate" aria-labelledby="gate-h"><div class="sites-in"><div class="sites-top"><h2 id="gate-h">Sign in to create your site</h2><button class="linkbtn" type="button" id="gate-x" aria-label="Close">✕</button></div><p style="margin:0">Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.</p><div id="gate-btn" style="min-height:44px;display:flex;justify-content:center;margin:.4rem 0"></div><p class="note" style="margin:0;font-size:.78rem">We only receive your name, email and photo from Google. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p></div></dialog>
+<dialog class="sites gate" id="gate" aria-labelledby="gate-h"><div class="sites-in"><div class="sites-top"><h2 id="gate-h">Create your free account</h2><button class="linkbtn" type="button" id="gate-x" aria-label="Close">✕</button></div><p style="margin:0" id="gate-p">Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.</p><div id="gate-btn" style="min-height:44px;display:flex;justify-content:center;margin:.4rem 0"></div><p class="note" style="margin:0;font-size:.78rem">We only receive your name, email and photo from Google. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p><button class="linkbtn" type="button" id="gate-later" style="justify-self:center">Look around first, sign up later</button></div></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">My sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
 <div class="app">
@@ -788,11 +788,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var pending = null;
   function needsSignIn() { return !!GOOGLE_CLIENT_ID && !acct; }
   // creating a site (publish / download) needs an account; trying the builder does not
-  function needAuth(then) {
+  function needAuth(then, signup) {
     if (!needsSignIn()) return false;
     pending = then;
+    $('#gate-h').textContent = signup ? 'Create your free account' : 'Sign in to create your site';
+    $('#gate-p').textContent = signup ? 'Sign up with Google to start your wedding website. Everything you make is saved to your account, so only you can change it and you can keep editing from any phone or laptop.' : 'Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.';
+    $('#gate-later').hidden = !signup;
     var g = $('#gate'); if (!g.open) g.showModal();
-    if (window.google && google.accounts) { $('#gate-btn').innerHTML = ''; google.accounts.id.renderButton($('#gate-btn'), { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 280 }); }
+    if (window.google && google.accounts) { $('#gate-btn').innerHTML = ''; google.accounts.id.renderButton($('#gate-btn'), { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: signup ? 'signup_with' : 'continue_with', width: 280 }); }
     else $('#gate-btn').innerHTML = '<p class="note" style="margin:0">Loading Google sign-in… If it does not appear, check your connection and try again.</p>';
     return true;
   }
@@ -883,6 +886,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   $('#sites-x').onclick = function () { $('#sites').close(); };
   $('#gate-x').onclick = function () { pending = null; $('#gate').close(); };
+  $('#gate-later').onclick = function () { pending = null; $('#gate').close(); };
   $('#gate').addEventListener('click', function (e) { if (e.target === this) { pending = null; this.close(); } });
   $('#sites').addEventListener('click', function (e) { if (e.target === this) this.close(); });
   $('#sites-here').onclick = function () { delete S.pid; $('#sites').close(); cloudSave().then(function () { toast('Saved as a new site in your account'); }); };
@@ -890,9 +894,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted;
     $('#sites').close(); init(); changed(true); go(0); toast('New site started');
   };
+  var signupOnArrival = qp.get('signup') === '1' && !acct;
+  if (qp.has('signup')) { try { var cu = new URL(location.href); cu.searchParams.delete('signup'); history.replaceState(null, '', cu.pathname + cu.search + cu.hash); } catch (e) {} }
   if (GOOGLE_CLIENT_ID) {
     var gs = document.createElement('script'); gs.src = 'https://accounts.google.com/gsi/client'; gs.async = true;
-    gs.onload = function () { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' }); renderAcct(); };
+    gs.onload = function () { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' }); renderAcct(); if (signupOnArrival) needAuth(function () { toast('Welcome! Start with a theme.'); }, true); };
     document.head.appendChild(gs);
     renderAcct();
     if (acct) authed('projects').catch(function () {});
