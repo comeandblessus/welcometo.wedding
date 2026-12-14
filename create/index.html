@@ -32,6 +32,25 @@ button,input,select,textarea{font:inherit;color:inherit}
 .steps button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:.7rem;margin-right:.35rem;font-weight:500}
 .steps button[aria-current=step]{background:var(--maroon);color:#fbefd9}
 .steps button.done b{background:var(--gold);border-color:var(--gold);color:#fff}
+.acct{flex:none;display:flex;align-items:center;margin-left:.4rem;min-height:40px}
+.acct .who{display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.2rem .7rem .2rem .2rem;cursor:pointer;font-size:.82rem;min-height:40px;max-width:220px}
+.acct .who img,.acct .who .av{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:500}
+.acct .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu{position:absolute;right:max(16px,1.25rem);top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px -18px rgba(60,20,10,.35);padding:.5rem;display:grid;min-width:220px;z-index:30}
+.acct-menu small{padding:.4rem .6rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis}
+.acct-menu button{border:0;background:none;text-align:left;padding:.6rem;border-radius:10px;cursor:pointer;min-height:40px}
+.acct-menu button:hover{background:var(--bg2)}
+dialog.sites{margin:auto;border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 48px));background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -30px rgba(40,10,5,.5)}
+dialog.sites::backdrop{background:rgba(40,16,10,.45)}
+.sites-in{padding:1.3rem;display:grid;gap:.8rem}
+.sites-top{display:flex;justify-content:space-between;align-items:center}.sites-top h2{margin:0;font-size:1.6rem}
+.site-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem}
+.site-row.cur{border-color:var(--gold)}
+.site-row b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.site-row small{color:var(--muted);font-size:.78rem}
+.site-row .acts{display:flex;gap:.3rem;align-items:center}
+.sites-act{display:flex;gap:.5rem;flex-wrap:wrap}
+@media (max-width:520px){.acct .who span{display:none}.acct .who{padding:.2rem}}
 .app{display:grid;grid-template-columns:minmax(380px,520px) 1fr;min-height:calc(100% - 64px)}
 .panel{padding:1.6rem max(16px,1.6rem) 7rem;border-right:1px solid var(--line);background:var(--bg)}
 .step{display:none;animation:in .4s ease}
@@ -162,7 +181,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <header class="top">
   <a class="logo" href="/"><img src="/assets/brand/logo.svg" alt="" width="32" height="32"><b>Welcome <i>To</i> Wedding</b></a>
   <nav class="steps" id="steps" aria-label="Steps"></nav>
+  <div class="acct" id="acct" hidden></div>
 </header>
+<dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">My sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
 <div class="app">
   <main class="panel" id="panel">
@@ -359,6 +380,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function changed(now) {
     clearTimeout(saveT); saveT = setTimeout(function () {
       try { localStorage.setItem(KEY, JSON.stringify(S)); $('#saved').textContent = 'Saved'; } catch (e) { $('#saved').textContent = 'Not saved (too many photos?)'; }
+      if (window.cloudLater) cloudLater();
     }, 300);
     clearTimeout(prevT); prevT = setTimeout(preview, now ? 0 : 650);
     checklist();
@@ -757,6 +779,108 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
     themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist();
   }
+  /* ---------- accounts: Sign in with Google, progress saved to your account ---------- */
+  var GOOGLE_CLIENT_ID = '879549743334-eudj3pcs13v55mkkaq7mjl390kesh369.apps.googleusercontent.com';
+  var SK = 'wtw-session', acct = null, cloudT = 0, cloudBusy = false, cloudAgain = false;
+  try { acct = JSON.parse(localStorage.getItem(SK)); } catch (e) {}
+  function title() { var b = S.bride.name.trim(), g = S.groom.name.trim(); return b || g ? (b || '…') + ' & ' + (g || '…') : 'Untitled site'; }
+  function signedOut(msg) { acct = null; try { localStorage.removeItem(SK); } catch (e) {} renderAcct(); if (msg) toast(msg); }
+  function authed(path, body) {
+    body = body || {}; body.session = acct && acct.session;
+    return call(path, body).catch(function (e) { if (/sign in again/i.test(e.message)) signedOut('Please sign in again to keep saving to your account.'); throw e; });
+  }
+  window.cloudLater = function () { if (!acct) return; clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 2500); $('#saved').textContent = 'Saving…'; };
+  function cloudSave() {
+    if (!acct) return Promise.resolve();
+    if (cloudBusy) { cloudAgain = true; return Promise.resolve(); }
+    cloudBusy = true;
+    var h = S.hosted || {};
+    return authed('project/save', { id: S.pid || null, title: title(), slug: h.slug || '', live: !!h.live }).then(function (d) {
+      if (!S.pid) { S.pid = d.id; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+      return upload(d.upload, new Blob([JSON.stringify(S)], { type: 'application/json' }));
+    }).then(function () { $('#saved').textContent = 'Saved to your account'; })
+      .catch(function (e) { $('#saved').textContent = 'Saved on this device (account save failed)'; })
+      .then(function () { cloudBusy = false; if (cloudAgain) { cloudAgain = false; cloudSave(); } });
+  }
+  function renderAcct() {
+    var el = $('#acct'); if (!GOOGLE_CLIENT_ID) { el.hidden = true; return; }
+    el.hidden = false;
+    if (acct) {
+      var u = acct.user || {};
+      el.innerHTML = '<button class="who" type="button" id="who" aria-haspopup="true" aria-expanded="false">' + (u.picture ? '<img src="' + esc(u.picture) + '" alt="" referrerpolicy="no-referrer">' : '<i class="av">' + esc((u.name || '?')[0]) + '</i>') + '<span>' + esc(u.name || u.email) + '</span></button>';
+      $('#who').onclick = function (e) {
+        e.stopPropagation(); var m = $('.acct-menu');
+        if (m) { m.remove(); this.setAttribute('aria-expanded', 'false'); return; }
+        this.setAttribute('aria-expanded', 'true');
+        var menu = document.createElement('div'); menu.className = 'acct-menu';
+        menu.innerHTML = '<small>' + esc(u.email) + '</small><button type="button" data-a="sites">My sites</button><button type="button" data-a="out">Sign out</button>';
+        $('.top').appendChild(menu);
+        menu.onclick = function (ev) { var a = ev.target.dataset.a; menu.remove(); if (a === 'sites') openSites(); if (a === 'out') signOut(); };
+      };
+      return;
+    }
+    el.innerHTML = '<div id="gbtn"></div>';
+    if (window.google && google.accounts) google.accounts.id.renderButton($('#gbtn'), { type: innerWidth < 520 ? 'icon' : 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'signin', logo_alignment: 'left' });
+  }
+  document.addEventListener('click', function () { var m = $('.acct-menu'); if (m) m.remove(); });
+  function onGoogle(r) {
+    call('auth/google', { credential: r.credential }).then(function (d) {
+      acct = { session: d.session, user: d.user }; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {}
+      renderAcct(); toast('Signed in as ' + (d.user.name || d.user.email));
+      return authed('projects').then(function (p) {
+        var mine = p.projects.some(function (x) { return x.id === S.pid; });
+        if (mine) return cloudSave();
+        if (!p.projects.length) { delete S.pid; return cloudSave().then(function () { toast('Your site is saved to your account'); }); }
+        openSites(p.projects, true);
+      });
+    }).catch(function (e) { toast(e.message); });
+  }
+  function signOut() {
+    var sess = acct && acct.session; signedOut('Signed out. Your work stays on this device.');
+    if (sess) call('auth/logout', { session: sess }).catch(function () {});
+    if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
+  }
+  function when(iso) { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
+  function openSites(list, fresh) {
+    var dlg = $('#sites');
+    var show = function (projects) {
+      $('#sites-note').hidden = !fresh; $('#sites-note').textContent = 'Your account already has saved sites. Open one, or keep what is on screen as a new site.';
+      $('#sites-here').hidden = !fresh;
+      $('#sites-list').innerHTML = projects.length ? projects.map(function (p) {
+        return '<div class="site-row' + (p.id === S.pid ? ' cur' : '') + '"><div><b>' + esc(p.title) + '</b><small>' + (p.live && p.slug ? esc(p.slug + '.' + ZONE) + ' · live · ' : '') + 'saved ' + esc(when(p.updated)) + (p.id === S.pid ? ' · open now' : '') + '</small></div><div class="acts">' +
+          (p.id === S.pid ? '' : '<button class="btn ghost sm" type="button" data-open="' + esc(p.id) + '">Open</button>') + '<button class="linkbtn" type="button" data-del="' + esc(p.id) + '" aria-label="Delete ' + esc(p.title) + '">Delete</button></div></div>';
+      }).join('') : '<p class="note" style="margin:0">No saved sites yet. Everything you make is saved here automatically.</p>';
+      $$('#sites-list [data-open]').forEach(function (b) { b.onclick = function () { openProject(b.dataset.open); }; });
+      $$('#sites-list [data-del]').forEach(function (b) { b.onclick = function () {
+        if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again to delete'; return; }
+        authed('project/delete', { id: b.dataset.del }).then(function () { if (S.pid === b.dataset.del) delete S.pid; toast('Deleted from your account'); return authed('projects'); }).then(function (p) { show(p.projects); }).catch(function (e) { toast(e.message); });
+      }; });
+      if (!dlg.open) dlg.showModal();
+    };
+    if (list) show(list); else authed('projects').then(function (p) { show(p.projects); }).catch(function (e) { toast(e.message); });
+  }
+  function openProject(id) {
+    $('#sites-list').innerHTML = '<p class="note" style="margin:0">Opening…</p>';
+    authed('project/load', { id: id }).then(function (d) { return fetch(d.url); }).then(function (r) { if (!r.ok) throw new Error('Could not open that site.'); return r.json(); }).then(function (o) {
+      if (!o || !o.events) throw new Error('That saved site could not be read.');
+      S = o; S.pid = id; $('#sites').close(); init(); changed(true); toast('Opened ' + title());
+    }).catch(function (e) { toast(e.message); openSites(); });
+  }
+  $('#sites-x').onclick = function () { $('#sites').close(); };
+  $('#sites').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  $('#sites-here').onclick = function () { delete S.pid; $('#sites').close(); cloudSave().then(function () { toast('Saved as a new site in your account'); }); };
+  $('#sites-new').onclick = function () {
+    S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted;
+    $('#sites').close(); init(); changed(true); go(0); toast('New site started');
+  };
+  if (GOOGLE_CLIENT_ID) {
+    var gs = document.createElement('script'); gs.src = 'https://accounts.google.com/gsi/client'; gs.async = true;
+    gs.onload = function () { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' }); renderAcct(); };
+    document.head.appendChild(gs);
+    renderAcct();
+    if (acct) authed('projects').catch(function () {});
+  }
+
   init(); go(qp.get('step') ? +qp.get('step') : 0); preview();
 })();
 </script>

@@ -21,6 +21,10 @@ Parameters:
   Salt:
     Type: String
     NoEcho: true
+  GoogleClientId:
+    Type: String
+    Default: ''
+    Description: OAuth web client ID for Sign in with Google (public value)
     Description: secret mixed into the daily visitor hash
 
 Resources:
@@ -34,7 +38,7 @@ Resources:
       BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
       CorsConfiguration:
         CorsRules:
-          - AllowedMethods: [POST]
+          - AllowedMethods: [POST, GET]
             AllowedOrigins: [!Sub 'https://${Zone}', 'http://127.0.0.1:8765', 'http://localhost:8765']
             AllowedHeaders: ['*']
             MaxAge: 3600
@@ -131,8 +135,8 @@ Resources:
           PolicyDocument:
             Version: '2012-10-17'
             Statement:
-              - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query], Resource: !GetAtt Table.Arn }
-              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject, s3:DeleteObject], Resource: !Sub '${Sites.Arn}/sites/*' }
+              - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query, dynamodb:DeleteItem], Resource: !GetAtt Table.Arn }
+              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject, s3:DeleteObject], Resource: [!Sub '${Sites.Arn}/sites/*', !Sub '${Sites.Arn}/users/*'] }
               - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt Sites.Arn }
               - { Effect: Allow, Action: cloudfront:CreateInvalidation, Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CDN}' }
 
@@ -153,7 +157,7 @@ Resources:
       Role: !GetAtt ApiRole.Arn
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }
       Environment:
-        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt }
+        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId }
 
   ApiUrl:
     Type: AWS::Lambda::Url

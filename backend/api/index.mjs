@@ -10,14 +10,20 @@
 //   POST /approve {slug, token, id, show}  show / hide a blessing on the wall
 //   POST /m  (text/plain)                  privacy-friendly metrics beacon from every page (see assets/metrics.js)
 //   POST /stats {key, h?, days?}           owner dashboard data (admin key); without h: list of sites
+//   POST /auth/google {credential}         Sign in with Google: verifies Google's ID token, returns a session
+//   POST /auth/logout {session}
+//   POST /projects {session}               the signed-in user's saved builder projects
+//   POST /project/save {session, id?, title, slug?, live?}   upsert; returns an S3 upload form for the project JSON
+//   POST /project/load {session, id}       returns a short-lived download link for the project JSON
+//   POST /project/delete {session, id}
 //
 // The owner token is created on first publish and returned once; only its SHA-256 is stored.
 import crypto from 'node:crypto';
-import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand, QueryCommand } from '@aws-sdk/client-dynamodb';
+import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand, QueryCommand, DeleteItemCommand } from '@aws-sdk/client-dynamodb';
 import { S3Client, HeadObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
 import { CloudFrontClient, CreateInvalidationCommand } from '@aws-sdk/client-cloudfront';
 
-const { TABLE, BUCKET, DIST_ID, ZONE = 'welcometo.wedding', ADMIN_KEY = '', SALT = '' } = process.env;
+const { TABLE, BUCKET, DIST_ID, ZONE = 'welcometo.wedding', ADMIN_KEY = '', SALT = '', GOOGLE_CLIENT_ID = '' } = process.env;
 const REGION = process.env.AWS_REGION;
 const ddb = new DynamoDBClient({});
 const s3 = new S3Client({});
@@ -54,6 +60,22 @@ function owns(item, token) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+const hmac = (k, d) => crypto.createHmac('sha256', k).update(d).digest();
+const signingKey = (day) => hmac(hmac(hmac(hmac('AWS4' + process.env.AWS_SECRET_ACCESS_KEY, day), REGION), 's3'), 'aws4_request');
+
+// Short-lived download link (SigV4 query string) for a private object.
+function signedGet(key, ttl = 300) {
+  const amz = new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), day = amz.slice(0, 8), host = `${BUCKET}.s3.${REGION}.amazonaws.com`;
+  const enc = (v) => encodeURIComponent(v).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  const q = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Credential': `${process.env.AWS_ACCESS_KEY_ID}/${day}/${REGION}/s3/aws4_request`, 'X-Amz-Date': amz, 'X-Amz-Expires': String(ttl), 'X-Amz-SignedHeaders': 'host' };
+  if (process.env.AWS_SESSION_TOKEN) q['X-Amz-Security-Token'] = process.env.AWS_SESSION_TOKEN;
+  const qs = Object.keys(q).sort().map((k) => enc(k) + '=' + enc(q[k])).join('&');
+  const path = '/' + key.split('/').map(enc).join('/');
+  const canon = ['GET', path, qs, `host:${host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
+  const sts = ['AWS4-HMAC-SHA256', amz, `${day}/${REGION}/s3/aws4_request`, sha(canon)].join('\n');
+  return `https://${host}${path}?${qs}&X-Amz-Signature=${hmac(signingKey(day), sts).toString('hex')}`;
+}
+
 // Browser upload form straight to S3 (SigV4 POST policy), so big pages never pass through Lambda.
 function uploadForm(key, f) {
   const amz = new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), day = amz.slice(0, 8);
@@ -69,8 +91,7 @@ function uploadForm(key, f) {
     conditions: [{ bucket: BUCKET }, ...Object.entries(fields).map(([k, v]) => ({ [k]: v })), ['content-length-range', 1, f.max]]
   };
   const p64 = Buffer.from(JSON.stringify(policy)).toString('base64');
-  const h = (k, d) => crypto.createHmac('sha256', k).update(d).digest();
-  const kSig = h(h(h(h('AWS4' + process.env.AWS_SECRET_ACCESS_KEY, day), REGION), 's3'), 'aws4_request');
+  const kSig = signingKey(day);
   return { url: `https://${BUCKET}.s3.${REGION}.amazonaws.com/`, fields: { ...fields, Policy: p64, 'x-amz-signature': crypto.createHmac('sha256', kSig).update(p64).digest('hex') } };
 }
 
@@ -261,6 +282,82 @@ async function stats(b) {
     errors: errs.Items.map((i) => ({ at: i.sk.S.slice(0, 19), p: i.p?.S, m: i.m?.S, src: i.src?.S, ln: i.ln?.S, ua: i.ua?.S })) });
 }
 
+/* ---------------- accounts: Sign in with Google + saved projects ---------------- */
+let jwks = null, jwksAt = 0;
+async function googleKeys(force) {
+  if (force || !jwks || Date.now() - jwksAt > 3600e3) { jwks = (await (await fetch('https://www.googleapis.com/oauth2/v3/certs')).json()).keys; jwksAt = Date.now(); }
+  return jwks;
+}
+async function verifyGoogle(cred) {
+  const parts = String(cred || '').split('.');
+  if (parts.length !== 3) throw new Error('bad token');
+  const head = JSON.parse(Buffer.from(parts[0], 'base64url')), body = JSON.parse(Buffer.from(parts[1], 'base64url'));
+  if (head.alg !== 'RS256') throw new Error('bad alg');
+  let jwk = (await googleKeys()).find((k) => k.kid === head.kid);
+  if (!jwk) jwk = (await googleKeys(true)).find((k) => k.kid === head.kid);
+  if (!jwk) throw new Error('unknown key');
+  const ok = crypto.verify('RSA-SHA256', Buffer.from(parts[0] + '.' + parts[1]), crypto.createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(parts[2], 'base64url'));
+  if (!ok) throw new Error('bad signature');
+  if (!['accounts.google.com', 'https://accounts.google.com'].includes(body.iss)) throw new Error('bad issuer');
+  if (!GOOGLE_CLIENT_ID || body.aud !== GOOGLE_CLIENT_ID) throw new Error('bad audience');
+  if (!(body.exp * 1000 > Date.now() - 60e3)) throw new Error('expired');
+  if (!body.sub || !body.email_verified) throw new Error('email not verified');
+  return body;
+}
+const SESSION_DAYS = 60;
+async function signIn(b) {
+  let g; try { g = await verifyGoogle(b.credential); } catch (e) { console.warn('google sign-in rejected:', e.message); return out(401, { error: 'Google sign-in failed. Please try again.' }); }
+  const now = new Date().toISOString();
+  await ddb.send(new UpdateItemCommand({
+    TableName: TABLE, Key: { pk: S('USER#' + g.sub), sk: S('META') },
+    UpdateExpression: 'SET email = :e, #n = :n, pic = :p, lastLogin = :t, created = if_not_exists(created, :t)', ExpressionAttributeNames: { '#n': 'name' },
+    ExpressionAttributeValues: { ':e': S(clip(g.email, 200)), ':n': S(clip(g.name || g.email, 120)), ':p': S(clip(g.picture, 500)), ':t': S(now) }
+  }));
+  const session = crypto.randomBytes(32).toString('base64url');
+  await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: S('SESS#' + sha(session)), sk: S('META'), sub: S(g.sub), ttl: { N: String(Math.floor(Date.now() / 1e3) + SESSION_DAYS * 86400) } } }));
+  return out(200, { session, user: { email: g.email, name: g.name || g.email, picture: g.picture || '' } });
+}
+async function who(session) {
+  if (!session || String(session).length > 100) return null;
+  const r = await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('SESS#' + sha(session)), sk: S('META') } }));
+  if (!r.Item || +r.Item.ttl.N * 1000 < Date.now()) return null;
+  return r.Item.sub.S;
+}
+const PID = /^[A-Za-z0-9_-]{8,32}$/;
+const projKey = (sub, id) => `users/${sub}/${id}.json`;
+async function account(path, b) {
+  if (path === '/auth/logout') { if (b.session) await ddb.send(new DeleteItemCommand({ TableName: TABLE, Key: { pk: S('SESS#' + sha(b.session)), sk: S('META') } })); return out(200, { ok: true }); }
+  const sub = await who(b.session);
+  if (!sub) return out(401, { error: 'Please sign in again.' });
+  const pk = S('USER#' + sub);
+  if (path === '/projects') {
+    const r = await ddb.send(new QueryCommand({ TableName: TABLE, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk, ':s': S('PROJ#') } }));
+    return out(200, { projects: r.Items.map((i) => ({ id: i.sk.S.slice(5), title: i.title?.S || 'Untitled', updated: i.updated?.S, slug: i.slug?.S || '', live: !!i.live?.BOOL })).sort((a, c) => (c.updated || '').localeCompare(a.updated || '')) });
+  }
+  const id = b.id == null ? '' : String(b.id);
+  if (path === '/project/save') {
+    const pid = id || crypto.randomBytes(9).toString('base64url');
+    if (!PID.test(pid)) return out(400, { error: 'bad project' });
+    const q = await ddb.send(new QueryCommand({ TableName: TABLE, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk, ':s': S('PROJ#') }, Select: 'COUNT' }));
+    if (!id && q.Count >= 50) return out(400, { error: 'You have 50 saved sites. Delete one to save another.' });
+    await ddb.send(new UpdateItemCommand({
+      TableName: TABLE, Key: { pk, sk: S('PROJ#' + pid) }, UpdateExpression: 'SET title = :t, updated = :u, slug = :s, live = :l',
+      ExpressionAttributeValues: { ':t': S(clip(b.title, 120) || 'Untitled'), ':u': S(new Date().toISOString()), ':s': S(clip(b.slug, 40)), ':l': { BOOL: !!b.live } }
+    }));
+    return out(200, { id: pid, upload: uploadForm(projKey(sub, pid), { type: 'application/json', max: 15e6, cache: 'no-store' }) });
+  }
+  if (!PID.test(id)) return out(400, { error: 'bad project' });
+  const item = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk, sk: S('PROJ#' + id) } }))).Item;
+  if (!item) return out(404, { error: 'That site is not in your account.' });
+  if (path === '/project/load') return out(200, { id, url: signedGet(projKey(sub, id)) });
+  if (path === '/project/delete') {
+    await s3.send(new DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: [{ Key: projKey(sub, id) }] } }));
+    await ddb.send(new DeleteItemCommand({ TableName: TABLE, Key: { pk, sk: S('PROJ#' + id) } }));
+    return out(200, { ok: true });
+  }
+  return out(404, { error: 'not found' });
+}
+
 export async function handler(event) {
   const method = event.requestContext?.http?.method || 'GET', path = (event.rawPath || '/').replace(/\/+$/, '') || '/';
   const q = event.queryStringParameters || {};
@@ -282,6 +379,8 @@ export async function handler(event) {
     if (method === 'POST' && path === '/replies') return await replies(b);
     if (method === 'POST' && path === '/approve') return await approve(b);
     if (method === 'POST' && path === '/stats') return await stats(b);
+    if (method === 'POST' && path === '/auth/google') return await signIn(b);
+    if (method === 'POST' && (path.startsWith('/auth/') || path === '/projects' || path.startsWith('/project/'))) return await account(path, b);
     if (path === '/rsvp') {
       const slug = String(q.site || '').toLowerCase();
       if (method === 'GET') return await wishes(slug);
