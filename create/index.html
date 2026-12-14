@@ -183,6 +183,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   <nav class="steps" id="steps" aria-label="Steps"></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
+<dialog class="sites gate" id="gate" aria-labelledby="gate-h"><div class="sites-in"><div class="sites-top"><h2 id="gate-h">Sign in to create your site</h2><button class="linkbtn" type="button" id="gate-x" aria-label="Close">✕</button></div><p style="margin:0">Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.</p><div id="gate-btn" style="min-height:44px;display:flex;justify-content:center;margin:.4rem 0"></div><p class="note" style="margin:0;font-size:.78rem">We only receive your name, email and photo from Google. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p></div></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">My sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
 <div class="app">
@@ -660,7 +661,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. Your edit key is saved in this browser and in <b>Save project</b>: keep that file to edit from another device.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your free address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
-      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">Publish now, free</button>' +
+      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : 'Publish now, free') + '</button>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>. Want your own domain instead? Download the ZIP and use the other tabs.</p>';
   }
   var subT;
@@ -677,10 +678,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     }, 350);
   }
   function publishSite() {
-    if (!ready()) return;
+    if (!ready() || needAuth(publishSite)) return;
     var h = S.hosted || {}, slug = h.slug || hostSlug($('#sub').value), btn = $('#publish'), label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Publishing…';
-    call('publish', { slug: slug, token: h.token }).then(function (d) {
+    authed('publish', { slug: slug, token: h.token }).then(function (d) {
       if (d.token) { S.hosted = { slug: slug, token: d.token }; changed(true); }
       var cfg = toWedding(S);
       if (!cfg.domain) cfg.domain = slug + '.' + ZONE;
@@ -755,7 +756,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function ready() { if (!S.bride.name || !S.groom.name) { toast('Add both names first'); go(1); return false; } if (!toWedding(S).events.length) { toast('Add at least one function'); go(2); return false; } return true; }
   $('#dl-zip').onclick = function () {
-    if (!ready()) return;
+    if (!ready() || needAuth(function () { $('#dl-zip').click(); })) return;
     if (!window.JSZip) { toast('Could not load the ZIP tool. Use "Only index.html".'); return; }
     var cfg = toWedding(S), z = new JSZip(), btn = this; btn.disabled = true; btn.textContent = 'Preparing…';
     z.file('index.html', buildHtml(cfg)); if (cfg.domain) z.file('CNAME', cfg.domain + '\n'); z.file('README.txt', readme(cfg));
@@ -763,7 +764,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       save(b, cfg.slug + '-wedding-site.zip'); btn.disabled = false; btn.textContent = '⬇ Download your site (ZIP)'; toast('Downloaded. Next: put it online, below.');
     });
   };
-  $('#dl-html').onclick = function () { if (!ready()) return; var cfg = toWedding(S); save(new Blob([buildHtml(cfg)], { type: 'text/html' }), 'index.html'); };
+  $('#dl-html').onclick = function () { if (!ready() || needAuth(function () { $('#dl-html').click(); })) return; var cfg = toWedding(S); save(new Blob([buildHtml(cfg)], { type: 'text/html' }), 'index.html'); };
   $('#dl-json').onclick = function () { save(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), toWedding(S).slug + '-project.json'); toast('Project saved. Open it here any time to edit.'); };
   $('#open-json').onchange = function () {
     var f = this.files[0]; if (!f) return; var r = new FileReader();
@@ -784,6 +785,17 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var SK = 'wtw-session', acct = null, cloudT = 0, cloudBusy = false, cloudAgain = false;
   try { acct = JSON.parse(localStorage.getItem(SK)); } catch (e) {}
   function title() { var b = S.bride.name.trim(), g = S.groom.name.trim(); return b || g ? (b || '…') + ' & ' + (g || '…') : 'Untitled site'; }
+  var pending = null;
+  function needsSignIn() { return !!GOOGLE_CLIENT_ID && !acct; }
+  // creating a site (publish / download) needs an account; trying the builder does not
+  function needAuth(then) {
+    if (!needsSignIn()) return false;
+    pending = then;
+    var g = $('#gate'); if (!g.open) g.showModal();
+    if (window.google && google.accounts) { $('#gate-btn').innerHTML = ''; google.accounts.id.renderButton($('#gate-btn'), { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 280 }); }
+    else $('#gate-btn').innerHTML = '<p class="note" style="margin:0">Loading Google sign-in… If it does not appear, check your connection and try again.</p>';
+    return true;
+  }
   function signedOut(msg) { acct = null; try { localStorage.removeItem(SK); } catch (e) {} renderAcct(); if (msg) toast(msg); }
   function authed(path, body) {
     body = body || {}; body.session = acct && acct.session;
@@ -804,6 +816,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function renderAcct() {
     var el = $('#acct'); if (!GOOGLE_CLIENT_ID) { el.hidden = true; return; }
+    if (STEPS[cur][0] === 'publish') hosts();
     el.hidden = false;
     if (acct) {
       var u = acct.user || {};
@@ -827,8 +840,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     call('auth/google', { credential: r.credential }).then(function (d) {
       acct = { session: d.session, user: d.user }; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {}
       renderAcct(); toast('Signed in as ' + (d.user.name || d.user.email));
+      var then = pending; pending = null; if ($('#gate').open) $('#gate').close();
       return authed('projects').then(function (p) {
         var mine = p.projects.some(function (x) { return x.id === S.pid; });
+        if (then) { if (!mine) delete S.pid; return cloudSave().then(function () { hosts(); then(); }); }
         if (mine) return cloudSave();
         if (!p.projects.length) { delete S.pid; return cloudSave().then(function () { toast('Your site is saved to your account'); }); }
         openSites(p.projects, true);
@@ -867,6 +882,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     }).catch(function (e) { toast(e.message); openSites(); });
   }
   $('#sites-x').onclick = function () { $('#sites').close(); };
+  $('#gate-x').onclick = function () { pending = null; $('#gate').close(); };
+  $('#gate').addEventListener('click', function (e) { if (e.target === this) { pending = null; this.close(); } });
   $('#sites').addEventListener('click', function (e) { if (e.target === this) this.close(); });
   $('#sites-here').onclick = function () { delete S.pid; $('#sites').close(); cloudSave().then(function () { toast('Saved as a new site in your account'); }); };
   $('#sites-new').onclick = function () {

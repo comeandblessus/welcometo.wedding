@@ -1,7 +1,7 @@
 // Welcome To Wedding hosting API (AWS Lambda, Node 22, function URL).
 //
 //   GET  /check?slug=riya-arjun            is this free address available?
-//   POST /publish {slug, token?}           claim the address (first time) or prove ownership; returns S3 upload forms
+//   POST /publish {session, slug, token?}  signed-in only: claim the address or prove ownership; returns S3 upload forms
 //   POST /done    {slug, token}            after uploading: refresh the CDN, mark the site live
 //   POST /unpublish {slug, token}          take the site down (files removed, address kept for the owner)
 //   POST /rsvp?site=slug   (text/plain)    a guest's reply, sent by the wedding page (same body as the Google Sheet script)
@@ -105,17 +105,20 @@ const refresh = (slug) => cf.send(new CreateInvalidationCommand({
 async function publish(b) {
   const slug = String(b.slug || '').toLowerCase(), bad = okSlug(slug);
   if (bad) return out(400, { error: bad });
+  const sub = await who(b.session);
+  if (!sub) return out(401, { error: 'Please sign in again.' });
   const now = new Date().toISOString();
   const item = await site(slug);
   if (item) {
-    if (!owns(item, b.token)) return out(409, { error: 'That address is taken. Try another.' });
+    if (item.owner?.S !== sub && !owns(item, b.token)) return out(409, { error: 'That address is taken. Try another.' });
+    if (!item.owner) await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET #o = :o', ExpressionAttributeNames: { '#o': 'owner' }, ExpressionAttributeValues: { ':o': S(sub) } }));
     return out(200, { slug, url: live(slug), uploads: forms(slug) });
   }
   const token = crypto.randomBytes(24).toString('base64url');
   try {
     await ddb.send(new PutItemCommand({
       TableName: TABLE, ConditionExpression: 'attribute_not_exists(pk)',
-      Item: { pk: pk(slug), sk: S('META'), tokenHash: S(sha(token)), created: S(now), status: S('draft') }
+      Item: { pk: pk(slug), sk: S('META'), tokenHash: S(sha(token)), owner: S(sub), created: S(now), status: S('draft') }
     }));
   } catch (e) {
     if (e.name === 'ConditionalCheckFailedException') return out(409, { error: 'That address was just taken. Try another.' });
