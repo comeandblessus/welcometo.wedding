@@ -468,7 +468,7 @@
       if (!p.name) { err.textContent = u('needName'); f.name.focus(); return; }
       if (!declined && !p.events.length) { err.textContent = u('needFn'); return; }
       var btn = f.querySelector('[type=submit]'); btn.disabled = true; btn.textContent = u('sending');
-      var r = W.rsvp || {}, finish = function () { p.done = true; set('rsvp', JSON.stringify(p)); showRsvp('thanks', p); if (p.message && !r.endpoint) refreshWishes(); if (!declined) { petals(60, false); var bx = document.getElementById('rsvp-box').getBoundingClientRect(); sparks(bx.left + bx.width / 2, bx.top + 60, 30); } };
+      var r = W.rsvp || {}, finish = function () { if (window.wtwTrack) wtwTrack(declined ? 'rsvp_no' : 'rsvp_yes'); p.done = true; set('rsvp', JSON.stringify(p)); showRsvp('thanks', p); if (p.message && !r.endpoint) refreshWishes(); if (!declined) { petals(60, false); var bx = document.getElementById('rsvp-box').getBoundingClientRect(); sparks(bx.left + bx.width / 2, bx.top + 60, 30); } };
       if (r.endpoint) {
         // Google Apps Script / Formspree style endpoint. no-cors: we can't read the reply, so assume delivered.
         fetch(r.endpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })

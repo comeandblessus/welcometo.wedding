@@ -115,6 +115,15 @@ input[type=color]{padding:3px;width:44px;min-height:40px;height:40px;border-radi
 table.dns{width:100%;border-collapse:collapse;font-size:.85rem;margin:.4rem 0 1rem;background:var(--card);border-radius:12px;overflow:hidden}
 table.dns th,table.dns td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
 table.dns th{font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg2)}
+.sub-row .suffix{align-self:center;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.pub-msg{font-size:.82rem;margin:-.6rem 0 .9rem;min-height:1.1em;color:var(--muted)}.pub-msg.ok{color:#2e7d4f}.pub-msg.bad{color:#b3261e}
+.live{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin:.2rem 0 1rem;display:grid;gap:.6rem}
+.live a.url{font-size:1.05rem;color:var(--maroon);word-break:break-all;font-weight:500}
+.live .row{display:flex;gap:.5rem;flex-wrap:wrap}
+.rep-sum{display:flex;gap:1rem;flex-wrap:wrap;font-size:.9rem;margin:.6rem 0}.rep-sum b{font-size:1.3rem;color:var(--maroon);display:block}
+.rep-wrap{overflow-x:auto}table.rep{width:100%;border-collapse:collapse;font-size:.82rem;background:var(--card)}
+table.rep th,table.rep td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+table.rep th{font-weight:500;color:var(--muted);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;background:var(--bg2)}
 table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-break:break-all}
 .dl{display:grid;gap:.6rem;margin:1.2rem 0}
 .box{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:1rem 1.1rem;margin-bottom:1rem}
@@ -264,20 +273,22 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 
     <section class="step" data-step="publish">
       <p class="kicker">Step 6 of 6</p>
-      <h2>Publish on your <em>own domain</em></h2>
-      <p class="lead">Your site is a single, fast page. Put it on a domain like <b>riyawedsarjun.com</b> and share one link with every family.</p>
+      <h2>Publish your <em>site</em></h2>
+      <p class="lead">Get a free address like <b>riya-arjun.welcometo.wedding</b> in one tap, or download your site and put it on a domain like <b>riyawedsarjun.com</b>. Either way you share one link with every family.</p>
       <ul class="check" id="checklist"></ul>
+      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-host="us">Publish with us</button><button role="tab" aria-selected="false" data-host="netlify">Netlify</button><button role="tab" aria-selected="false" data-host="github">GitHub Pages</button><button role="tab" aria-selected="false" data-host="cloudflare">Cloudflare</button></div>
+      <div id="hosts"></div>
+      <div id="own" hidden>
       <label class="f"><span>Your domain</span>
         <div class="domain-row"><input data-k="domain" id="domain" placeholder="riyawedsarjun.com" autocapitalize="off" spellcheck="false"><a class="btn ghost sm" id="find" target="_blank" rel="noopener" href="#">Check</a></div></label>
       <div class="sugg" id="sugg"></div>
       <div class="dl">
         <button class="btn gold" type="button" id="dl-zip">⬇ Download your site (ZIP)</button>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="dl-html">Only index.html</button><button class="btn ghost sm" type="button" id="dl-json">Save project</button><label class="btn ghost sm">Open project<input type="file" accept=".json,application/json" id="open-json" hidden></label></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="dl-html">Only index.html</button></div>
       </div>
       <p class="note">The ZIP has <b>index.html</b>, a WhatsApp preview image (<b>og.jpg</b>), a <b>CNAME</b> file with your domain and these steps in <b>README.txt</b>. Your site loads its themes and artwork from welcometo.wedding, so it stays light and gets our improvements automatically.</p>
-      <h3 style="font-size:1.5rem;color:var(--maroon)">Put it online</h3>
-      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-host="netlify">Netlify</button><button role="tab" aria-selected="false" data-host="github">GitHub Pages</button><button role="tab" aria-selected="false" data-host="cloudflare">Cloudflare</button><button role="tab" aria-selected="false" data-host="us">Host with us</button></div>
-      <div id="hosts"></div>
+            </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem"><button class="btn ghost sm" type="button" id="dl-json">Save project</button><label class="btn ghost sm">Open project<input type="file" accept=".json,application/json" id="open-json" hidden></label></div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
   </main>
@@ -297,6 +308,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/assets/temples.js"></script>
+<script src="/assets/metrics.js" defer></script>
 <script>
 (function () {
   'use strict';
@@ -339,7 +351,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   if (!S || !S.events) S = sample();
   var qp = new URLSearchParams(location.search);
   if (qp.get('theme') && THEMES.some(function (t) { return t.id === qp.get('theme'); })) S.theme = qp.get('theme');
-  if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); }
+  if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); if (S.temple === 'golden' && S.blessing === 'ganesh') S.blessing = 'ikonkar'; }
 
   function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, S); }
   function set(path, v) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; changed(); }
@@ -488,7 +500,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (window.TEMPLES) tp.innerHTML = TEMPLES.order.map(function (id) {
       return '<button type="button" role="radio" data-t="' + id + '" aria-checked="' + (S.temple === id) + '"><img src="/assets/temples/' + id + '-sm.webp" alt="">' + TEMPLES.list[id].name.en.replace(/ Temple| \(Golden Temple\)/, '') + '</button>';
     }).join('');
-    $$('#temples button').forEach(function (b) { b.onclick = function () { S.temple = b.dataset.t; themes(); changed(true); }; });
+    $$('#temples button').forEach(function (b) { b.onclick = function () { S.temple = b.dataset.t; if (S.temple === 'golden' && S.blessing === 'ganesh') { S.blessing = 'ikonkar'; var bs = $('[data-k=blessing]'); if (bs) bs.value = 'ikonkar'; } themes(); changed(true); }; });
   }
 
   /* ---------- photos (resized on the device, embedded in the page) ---------- */
@@ -576,10 +588,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       [S.date, 'Wedding date set'],
       [cfg.events.length, cfg.events.length + ' function' + (cfg.events.length === 1 ? '' : 's') + ' with date and time'],
       [cfg.events.every(function (e) { return e.venue; }), 'Every function has a venue'],
-      [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
-      [/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom), dom ? 'Domain: ' + dom : 'Domain chosen']
+      host === 'us' ? [S.hosted && S.hosted.live, S.hosted && S.hosted.live ? 'Live at ' + S.hosted.slug + '.welcometo.wedding (replies come to you here)' : 'Published (replies then come to you here)'] : [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
+      host === 'us' ? null : [/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom), dom ? 'Domain: ' + dom : 'Domain chosen']
     ];
-    $('#checklist').innerHTML = items.map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '">' + esc(x[1]) + '</li>'; }).join('');
+    $('#checklist').innerHTML = items.filter(Boolean).map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '">' + esc(x[1]) + '</li>'; }).join('');
   }
   function suggestions() {
     var b = slugify(S.bride.name).replace(/-/g, ''), g = slugify(S.groom.name).replace(/-/g, '');
@@ -590,20 +602,102 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var dom = cleanDomain(S.domain) || list[0];
     $('#find').href = 'https://www.namecheap.com/domains/registration/results/?domain=' + encodeURIComponent(dom);
   }
-  var host = 'netlify';
+  var host = 'us';
   function hosts() {
     var dom = cleanDomain(S.domain) || 'yourdomain.com', slug = toWedding(S).slug;
     var T = {
-      netlify: '<ol><li>Download your site (ZIP) above and unzip it.</li><li>Open <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> and drag the folder in. Your site is live in seconds at a <i>something.netlify.app</i> address.</li><li>In <b>Domain management</b>, add <b>' + esc(dom) + '</b>.</li><li>At the company you bought the domain from, add these DNS records:</li></ol>' +
+      netlify: '<ol><li>Download your site (ZIP) below and unzip it.</li><li>Open <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">app.netlify.com/drop</a> and drag the folder in. Your site is live in seconds at a <i>something.netlify.app</i> address.</li><li>In <b>Domain management</b>, add <b>' + esc(dom) + '</b>.</li><li>At the company you bought the domain from, add these DNS records:</li></ol>' +
         dns([['A', '@', '75.2.60.5'], ['CNAME', 'www', '<your-site>.netlify.app']]) + '<p class="note">HTTPS is switched on for you once the domain connects (usually within an hour).</p>',
       github: '<ol><li>Create a free <a href="https://github.com/new" target="_blank" rel="noopener">GitHub repository</a> and upload the unzipped files (keep the <b>CNAME</b> file).</li><li>In <b>Settings → Pages</b>, choose <b>Deploy from a branch</b> → <b>main</b>.</li><li>The custom domain reads <b>' + esc(dom) + '</b> from the CNAME file.</li><li>Add these DNS records at your domain company:</li></ol>' +
         dns([['A', '@', '185.199.108.153'], ['A', '@', '185.199.109.153'], ['A', '@', '185.199.110.153'], ['A', '@', '185.199.111.153'], ['CNAME', 'www', '<your-username>.github.io']]) + '<p class="note">Then tick <b>Enforce HTTPS</b> in Settings → Pages.</p>',
       cloudflare: '<ol><li>In the Cloudflare dashboard, open <b>Workers & Pages → Create → Pages → Upload assets</b> and upload the unzipped folder.</li><li>Open <b>Custom domains</b> and add <b>' + esc(dom) + '</b>.</li><li>If your domain already uses Cloudflare DNS, the records are added for you. Otherwise add:</li></ol>' +
         dns([['CNAME', 'www', '<your-project>.pages.dev']]) + '<p class="note">For the bare domain (without www), Cloudflare asks you to move the domain\'s nameservers to Cloudflare. It is free.</p>',
-      us: '<ol><li>Download your site (ZIP) above.</li><li>Email it to <b>hello@welcometo.wedding</b>. We publish it at <b>welcometo.wedding/' + esc(slug) + '/</b>, or connect your own domain for you.</li></ol>' +
-        '<a class="btn ghost sm" href="mailto:hello@welcometo.wedding?subject=' + encodeURIComponent('Please host our site: ' + slug) + '&body=' + encodeURIComponent('Hi! Our site ZIP is attached.\nDomain we would like: ' + (cleanDomain(S.domain) || 'welcometo.wedding/' + slug + '/') + '\n') + '">Open email</a>'
+      us: API ? pubHtml() : '<ol><li>Download your site (ZIP) above.</li><li>Email it to <b>hello@welcometo.wedding</b> and we will put it online for you.</li></ol>'
     };
     $('#hosts').innerHTML = '<div class="host on">' + T[host] + '</div>';
+    $('#own').hidden = host === 'us'; checklist();
+    if (host === 'us' && API) bindPub();
+  }
+  /* ---------- publish with us: <slug>.welcometo.wedding (AWS backend, see /backend) ---------- */
+  var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
+  var ZONE = 'welcometo.wedding';
+  function hostSlug(v) { return slugify(v).replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function call(path, body) {
+    return fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.'); return d; }); });
+  }
+  function upload(form, blob) {
+    var fd = new FormData(); Object.keys(form.fields).forEach(function (k) { fd.append(k, form.fields[k]); }); fd.append('file', blob);
+    return fetch(form.url, { method: 'POST', body: fd }).then(function (r) { if (!r.ok) throw new Error('Upload failed. Check your connection and try again.'); });
+  }
+  function pubHtml() {
+    var h = S.hosted || {}, slug = h.slug || hostSlug(toWedding(S).slug), url = 'https://' + slug + '.' + ZONE + '/';
+    if (h.slug && h.live) return '<div class="live"><span style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Your site is live</span>' +
+      '<a class="url" href="' + url + '" target="_blank" rel="noopener">' + esc(slug + '.' + ZONE) + '</a>' +
+      '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
+      '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
+      '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. Your edit key is saved in this browser and in <b>Save project</b>: keep that file to edit from another device.</p></div><div id="replies"></div>';
+    return '<label class="f"><span>Your free address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
+      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">Publish now, free</button>' +
+      '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>. Want your own domain instead? Download the ZIP and use the other tabs.</p>';
+  }
+  var subT;
+  function checkSub() {
+    var el = $('#sub'), msg = $('#sub-msg'); if (!el || el.disabled) return;
+    var v = hostSlug(el.value); clearTimeout(subT);
+    if (v.length < 3) { msg.className = 'pub-msg bad'; msg.textContent = 'Use at least 3 letters or numbers.'; return; }
+    msg.className = 'pub-msg'; msg.textContent = 'Checking ' + v + '.' + ZONE + '…';
+    subT = setTimeout(function () {
+      call('check?slug=' + encodeURIComponent(v)).then(function (d) {
+        if (hostSlug($('#sub') && $('#sub').value) !== v) return;
+        msg.className = 'pub-msg ' + (d.free ? 'ok' : 'bad'); msg.textContent = d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
+      }).catch(function () { msg.textContent = ''; });
+    }, 350);
+  }
+  function publishSite() {
+    if (!ready()) return;
+    var h = S.hosted || {}, slug = h.slug || hostSlug($('#sub').value), btn = $('#publish'), label = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Publishing…';
+    call('publish', { slug: slug, token: h.token }).then(function (d) {
+      if (d.token) { S.hosted = { slug: slug, token: d.token }; changed(true); }
+      var cfg = toWedding(S);
+      if (!cfg.domain) cfg.domain = slug + '.' + ZONE;
+      if (!cfg.rsvp.endpoint) cfg.rsvp.endpoint = API + 'rsvp?site=' + slug;
+      return ogImage(cfg).then(function (og) {
+        return Promise.all([upload(d.uploads['index.html'], new Blob([buildHtml(cfg)], { type: 'text/html' })), og ? upload(d.uploads['og.jpg'], og) : null]);
+      });
+    }).then(function () { return call('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
+      S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast('Live at ' + slug + '.' + ZONE);
+    }).catch(function (e) { btn.disabled = false; btn.textContent = label; toast(e.message); var m = $('#sub-msg'); if (m) { m.className = 'pub-msg bad'; m.textContent = e.message; } });
+  }
+  function showReplies() {
+    var box = $('#replies'), h = S.hosted; box.innerHTML = '<p class="note">Loading replies…</p>';
+    call('replies', { slug: h.slug, token: h.token }).then(function (d) {
+      var r = d.replies || [], yes = r.filter(function (x) { return !x.declined; }), guests = yes.reduce(function (n, x) { return n + (x.party || 1); }, 0);
+      var vis = d.visits && d.visits.visitors ? '<span><b>' + d.visits.visitors + '</b>people visited</span>' : '';
+      if (!r.length) { box.innerHTML = (vis ? '<div class="rep-sum">' + vis + '</div>' : '') + '<p class="note">No replies yet. Share your link and they will appear here.</p>'; return; }
+      box.innerHTML = '<div class="rep-sum">' + vis + '<span><b>' + yes.length + '</b>coming</span><span><b>' + guests + '</b>guests in all</span><span><b>' + (r.length - yes.length) + '</b>can’t make it</span></div>' +
+        '<div class="rep-wrap"><table class="rep"><tr><th>Name</th><th>Coming</th><th>Guests</th><th>Functions</th><th>Message</th><th>On wall</th></tr>' + r.map(function (x) {
+          return '<tr><td>' + esc(x.name) + (x.phone ? '<br><small>' + esc(x.phone) + '</small>' : '') + '</td><td>' + (x.declined ? 'No' : 'Yes') + '</td><td>' + (x.party || '') + '</td><td>' + esc(x.events) + '</td><td>' + esc(x.message) + '</td><td>' +
+            (x.message ? '<input type="checkbox" data-wall="' + esc(x.id) + '"' + (x.show ? ' checked' : '') + ' aria-label="Show this blessing on the site">' : '') + '</td></tr>';
+        }).join('') + '</table></div><p style="margin-top:.6rem"><button class="btn ghost sm" type="button" id="csv">Download as spreadsheet (CSV)</button></p>';
+      $$('[data-wall]').forEach(function (c) { c.onchange = function () { call('approve', { slug: h.slug, token: h.token, id: c.dataset.wall, show: c.checked }).then(function () { toast(c.checked ? 'Shown on your blessings wall' : 'Hidden from the wall'); }).catch(function (e) { c.checked = !c.checked; toast(e.message); }); }; });
+      $('#csv').onclick = function () {
+        var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+        var rows = [['Received', 'Name', 'Phone', 'Coming', 'Guests', 'Functions', 'Message']].concat(r.map(function (x) { return [x.at, x.name, x.phone, x.declined ? 'No' : 'Yes', x.party, x.events, x.message]; }));
+        save(new Blob(['﻿' + rows.map(function (row) { return row.map(q).join(','); }).join('\r\n')], { type: 'text/csv' }), h.slug + '-replies.csv');
+      };
+    }).catch(function (e) { box.innerHTML = '<p class="note">' + esc(e.message) + '</p>'; });
+  }
+  function bindPub() {
+    var sub = $('#sub'); if (sub) { sub.oninput = checkSub; checkSub(); }
+    $('#publish').onclick = publishSite;
+    var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
+    var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;
+    var off = $('#offline'); if (off) off.onclick = function () {
+      if (!off.dataset.sure) { off.dataset.sure = '1'; off.textContent = 'Tap again to take your site offline'; setTimeout(function () { if (off.isConnected) { off.textContent = 'Take offline'; delete off.dataset.sure; } }, 3500); return; }
+      call('unpublish', { slug: S.hosted.slug, token: S.hosted.token }).then(function () { S.hosted.live = false; changed(true); hosts(); toast('Your site is offline. Publish again any time.'); }).catch(function (e) { toast(e.message); });
+    };
   }
   function dns(rows) { return '<table class="dns"><tr><th>Type</th><th>Name</th><th>Value</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + esc(r[1]) + '</code></td><td><code>' + esc(r[2]) + '</code></td></tr>'; }).join('') + '</table>'; }
   $$('[data-host]').forEach(function (b) { b.onclick = function () { host = b.dataset.host; $$('[data-host]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); hosts(); }; });
@@ -656,7 +750,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   };
   $('#reset').onclick = function () {
     if (this.dataset.sure) { S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; init(); changed(true); this.textContent = 'Start over'; delete this.dataset.sure; toast('Cleared'); return; }
-    this.dataset.sure = '1'; this.textContent = 'Tap again to clear everything'; var b = this; setTimeout(function () { b.textContent = 'Start over'; delete b.dataset.sure; }, 3500);
+    this.dataset.sure = '1'; this.textContent = S.hosted && S.hosted.live ? 'Tap again to clear (save your project first: it holds your site’s edit key)' : 'Tap again to clear everything'; var b = this; setTimeout(function () { b.textContent = 'Start over'; delete b.dataset.sure; }, 3500);
   };
 
   function init() {

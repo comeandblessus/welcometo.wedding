@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site stats · Welcome To Wedding</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf6ee;--card:#fffdf9;--bg2:#f4ead9;--ink:#2e1a14;--muted:#7a6457;--line:#eadcc6;--maroon:#7a1f2b;--gold:#b8892f;
+  --s1:#7a1f2b;--s2:#c9a25a;--good:#2e7d4f;--warn:#b7791f;--bad:#b3261e;--grid:#efe4d2}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif;padding:0 16px 48px}
+.wrap{max-width:1160px;margin:0 auto}
+header{display:flex;align-items:center;gap:.7rem;padding-block:1.1rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem;flex-wrap:wrap}
+header img{width:34px;height:34px}
+h1{font:500 1.7rem/1 'Cormorant Garamond',serif;margin:0;color:var(--maroon)}
+h2{font:600 1.15rem/1.2 'Cormorant Garamond',serif;margin:0 0 .8rem;color:var(--ink)}
+header .sp{flex:1}
+button,select,input{font:inherit}
+.btn{border:1px solid var(--maroon);background:var(--maroon);color:#fff7e8;border-radius:99px;padding:.5rem 1.1rem;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--maroon)}
+.lock{max-width:420px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.6rem;display:grid;gap:.8rem}
+.lock input{border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;background:#fff;width:100%}
+.err{color:var(--bad);font-size:.85rem;min-height:1.2em}
+.bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
+.bar select{border:1px solid var(--line);border-radius:12px;padding:.5rem .7rem;background:var(--card);min-height:40px;max-width:100%}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:.45rem .9rem;cursor:pointer;color:var(--muted);min-height:38px}
+.seg button[aria-pressed=true]{background:var(--maroon);color:#fff7e8}
+.muted{color:var(--muted);font-size:.85rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-bottom:1rem}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:.9rem 1rem}
+.kpi .l{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font:600 2rem/1.15 'Cormorant Garamond',serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi .s{font-size:.78rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin-bottom:1rem;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.grid .card{margin:0}
+.legend{display:flex;gap:1rem;font-size:.8rem;color:var(--muted);margin:-.3rem 0 .4rem}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:.35rem}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:240px;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff7e8;border-radius:10px;padding:.45rem .6rem;font-size:.8rem;line-height:1.35;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+.tip b{font-weight:500}
+.rank{display:grid;gap:.35rem}
+.rank .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;position:relative;padding:.3rem .5rem;font-size:.86rem}
+.rank .row .fill{position:absolute;inset:0 auto 0 0;background:var(--bg2);border-radius:0 4px 4px 0;z-index:0}
+.rank .row span{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank .row b{position:relative;z-index:1;font-weight:500;font-variant-numeric:tabular-nums}
+.vit{display:grid;gap:.9rem}
+.vit .top{display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:.25rem}
+.vit .stack{display:flex;gap:2px;height:12px}
+.vit .stack i{display:block;height:100%}
+.vit .stack i:first-child{border-radius:4px 0 0 4px}.vit .stack i:last-child{border-radius:0 4px 4px 0}
+.vit .key{font-size:.74rem;color:var(--muted);margin-top:.2rem}
+.badge{font-size:.72rem;padding:.1rem .5rem;border-radius:99px;border:1px solid currentColor}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+th,td{text-align:left;padding:.45rem .5rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--muted);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;word-break:break-all}
+details summary{cursor:pointer;color:var(--maroon);font-size:.9rem}
+.empty{padding:2rem;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="/assets/brand/logo.svg" alt=""><h1>Site stats</h1><span class="sp"></span><button class="btn ghost" id="lock-btn" hidden>Lock</button></header>
+
+  <form class="lock" id="lock" hidden>
+    <h2>Enter your dashboard key</h2>
+    <p class="muted" style="margin:0">It is in <code>~/.config/wtw/secrets.env</code> on the computer that deployed the backend (the <code>ADMIN_KEY</code> line). It stays in this browser only.</p>
+    <input type="password" id="key" autocomplete="off" placeholder="Dashboard key" aria-label="Dashboard key">
+    <div class="err" id="key-err"></div>
+    <button class="btn" type="submit">Open stats</button>
+  </form>
+
+  <main id="dash" hidden>
+    <div class="bar">
+      <select id="site" aria-label="Site"></select>
+      <span class="seg" role="group" aria-label="Date range"><button type="button" data-d="7" aria-pressed="false">7 days</button><button type="button" data-d="30" aria-pressed="true">30 days</button><button type="button" data-d="90" aria-pressed="false">90 days</button></span>
+      <a class="muted" id="open" target="_blank" rel="noopener"></a>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <section class="card">
+      <h2>Visitors and page views per day</h2>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Visitors</span><span><i style="background:var(--s2)"></i>Page views</span></div>
+      <div class="chart" id="chart"></div>
+      <details style="margin-top:.6rem"><summary>Daily numbers</summary><div class="tbl" id="daily"></div></details>
+    </section>
+    <div class="grid">
+      <section class="card"><h2>Pages</h2><div class="rank" id="pages"></div></section>
+      <section class="card"><h2>Where visitors came from</h2><div class="rank" id="refs"></div></section>
+      <section class="card"><h2>Guest actions</h2><div class="rank" id="events"></div></section>
+      <section class="card"><h2>Devices</h2><div class="rank" id="devices"></div></section>
+      <section class="card"><h2>Regions <span class="muted">(from time zone)</span></h2><div class="rank" id="regions"></div></section>
+      <section class="card"><h2>How far they scrolled</h2><div class="rank" id="scroll"></div></section>
+      <section class="card"><h2>Speed (Core Web Vitals)</h2><div class="vit" id="vitals"></div></section>
+      <section class="card"><h2>Languages</h2><div class="rank" id="langs"></div></section>
+    </div>
+    <section class="card" style="margin-top:1rem"><h2>Recent errors</h2><div class="tbl" id="errors"></div></section>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
+  var $ = function (s) { return document.querySelector(s); }, $$ = function (s) { return [].slice.call(document.querySelectorAll(s)); };
+  var K = 'wtw-stats-key', key = '', days = 30, site = '';
+  try { key = localStorage.getItem(K) || ''; site = localStorage.getItem(K + '-site') || ''; } catch (e) {}
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-IN'); };
+  function call(body) {
+    body.key = key;
+    return fetch(API + 'stats', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || 'Could not load stats'); return d; }); });
+  }
+  function lock(msg) { $('#dash').hidden = true; $('#lock-btn').hidden = true; $('#lock').hidden = false; $('#key-err').textContent = msg || ''; $('#key').focus(); }
+  $('#lock').onsubmit = function (e) { e.preventDefault(); key = $('#key').value.trim(); start(); };
+  $('#lock-btn').onclick = function () { try { localStorage.removeItem(K); } catch (e) {} key = ''; lock(); };
+  $$('[data-d]').forEach(function (b) { b.onclick = function () { days = +b.dataset.d; $$('[data-d]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); load(); }; });
+  $('#site').onchange = function () { site = this.value; try { localStorage.setItem(K + '-site', site); } catch (e) {} load(); };
+
+  function start() {
+    if (!key) return lock();
+    call({}).then(function (d) {
+      try { localStorage.setItem(K, key); } catch (e) {}
+      $('#lock').hidden = true; $('#dash').hidden = false; $('#lock-btn').hidden = false;
+      var list = d.sites.length ? d.sites : [{ h: 'welcometo.wedding', views: 0 }];
+      if (!list.some(function (s) { return s.h === site; })) site = (list.filter(function (s) { return s.h === 'welcometo.wedding'; })[0] || list[0]).h;
+      $('#site').innerHTML = list.map(function (s) { return '<option value="' + esc(s.h) + '"' + (s.h === site ? ' selected' : '') + '>' + esc(s.h) + ' (' + fmt(s.views) + ' views)</option>'; }).join('');
+      load();
+    }).catch(function (e) { lock(e.message); });
+  }
+
+  var TZ = { 'Asia/Kolkata': 'India', 'Asia/Calcutta': 'India', 'Asia/Dubai': 'UAE', 'Europe/London': 'United Kingdom', 'America/New_York': 'US East', 'America/Chicago': 'US Central', 'America/Denver': 'US Mountain', 'America/Los_Angeles': 'US West', 'America/Toronto': 'Canada (East)', 'America/Vancouver': 'Canada (West)', 'Australia/Sydney': 'Australia (Sydney)', 'Australia/Melbourne': 'Australia (Melbourne)', 'Asia/Singapore': 'Singapore', 'Asia/Kathmandu': 'Nepal', 'Asia/Karachi': 'Pakistan', 'Asia/Dhaka': 'Bangladesh', 'Asia/Qatar': 'Qatar', 'Asia/Riyadh': 'Saudi Arabia', 'Europe/Berlin': 'Germany', 'Europe/Paris': 'France', 'Europe/Amsterdam': 'Netherlands', 'Pacific/Auckland': 'New Zealand' };
+  var EV = { ritual: 'Tapped a ritual', music: 'Played or paused music', calendar: 'Opened “Add to calendar”', directions: 'Got directions', keepsake: 'Made a keepsake card', call: 'Tapped a phone number', whatsapp: 'Opened WhatsApp', language: 'Switched language', rsvp_yes: 'RSVP: coming', rsvp_no: 'RSVP: can’t come', publish: 'Builder: pressed Publish', download_zip: 'Builder: downloaded ZIP', cta_create: 'Clicked “Create your site”', pricing: 'Clicked a pricing plan' };
+  var LANG = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', mr: 'Marathi', gu: 'Gujarati', pa: 'Punjabi', bn: 'Bengali', ur: 'Urdu' };
+
+  function load() {
+    $('#open').textContent = 'Open ' + site + ' ↗'; $('#open').href = 'https://' + site + '/';
+    call({ h: site, days: days }).then(render).catch(function (e) { if (/key/i.test(e.message)) lock(e.message); else $('#kpis').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; });
+  }
+
+  function render(d) {
+    // one entry per day in range, zero-filled
+    var byDay = {}; d.days.forEach(function (r) { byDay[r.day] = r; });
+    var seq = [], now = Date.now() + 5.5 * 3600e3;
+    for (var i = days - 1; i >= 0; i--) { var k = new Date(now - i * 86400e3).toISOString().slice(0, 10); seq.push(byDay[k] || { day: k }); }
+    var tot = {}; d.days.forEach(function (r) { for (var k in r) if (typeof r[k] === 'number') tot[k] = (tot[k] || 0) + r[k]; });
+    var g = function (k) { return tot[k] || 0; };
+    var group = function (pre) { return Object.keys(tot).filter(function (k) { return k.indexOf(pre) === 0; }).map(function (k) { return [k.slice(pre.length), tot[k]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
+    var avgT = g('t:n') ? g('t:sum') / g('t:n') : 0;
+    var rsvps = g('e:rsvp_yes') + g('e:rsvp_no');
+    $('#kpis').innerHTML = [
+      ['Visitors', fmt(g('visitors')), 'unique per day'],
+      ['Page views', fmt(g('views')), g('visitors') ? (g('views') / g('visitors')).toFixed(1) + ' per visitor' : ''],
+      ['Time on page', avgT ? (avgT >= 60 ? Math.floor(avgT / 60) + 'm ' + Math.round(avgT % 60) + 's' : Math.round(avgT) + 's') : '–', 'average, while visible'],
+      ['RSVPs sent', fmt(rsvps), rsvps ? fmt(g('e:rsvp_yes')) + ' coming' : ''],
+      ['Errors', fmt(g('errors')), g('views') ? (g('errors') / g('views') * 100).toFixed(1) + '% of views' : '']
+    ].map(function (x) { return '<div class="kpi"><div class="l">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="s">' + x[2] + '</div></div>'; }).join('');
+
+    chart(seq);
+    $('#daily').innerHTML = '<table><tr><th>Day</th><th class="n">Visitors</th><th class="n">Page views</th><th class="n">Errors</th></tr>' + seq.slice().reverse().map(function (r) { return '<tr><td>' + r.day + '</td><td class="n">' + fmt(r.visitors || 0) + '</td><td class="n">' + fmt(r.views || 0) + '</td><td class="n">' + fmt(r.errors || 0) + '</td></tr>'; }).join('') + '</table>';
+
+    rank('#pages', group('p:'), function (k) { return k; });
+    rank('#refs', group('r:'), function (k) { return k === 'direct' ? 'Direct / WhatsApp / apps' : k; }, 'First visit of the day only.');
+    rank('#events', group('e:'), function (k) { return EV[k] || k; });
+    rank('#devices', group('d:'), function (k) { return k[0].toUpperCase() + k.slice(1); });
+    var reg = {}; group('z:').forEach(function (x) { var n = TZ[x[0].replace(/(^|\/)([a-z])/g, function (m, a, c) { return a + c.toUpperCase(); }).replace(/_([a-z])/g, function (m, c) { return '_' + c.toUpperCase(); })] || x[0]; reg[n] = (reg[n] || 0) + x[1]; });
+    rank('#regions', Object.keys(reg).map(function (k) { return [k, reg[k]]; }).sort(function (a, b) { return b[1] - a[1]; }), function (k) { return k; });
+    var sc = group('s:'), scN = sc.reduce(function (n, x) { return n + x[1]; }, 0);
+    rank('#scroll', ['100', '75', '50', '25', '0'].map(function (b) { var f = sc.filter(function (x) { return x[0] === b; })[0]; return [b, f ? f[1] : 0]; }).filter(function (x) { return scN; }), function (k) { return k === '100' ? 'Reached the end' : k === '0' ? 'Less than a quarter' : k + '% or more'; }, '', true);
+    rank('#langs', group('l:'), function (k) { return LANG[k] || k; });
+    vitals(g);
+    $('#errors').innerHTML = d.errors.length ? '<table><tr><th>When (UTC)</th><th>Page</th><th>Error</th><th>Where</th></tr>' + d.errors.map(function (e) {
+      return '<tr><td style="white-space:nowrap">' + esc(e.at.replace('T', ' ')) + '</td><td>' + esc(e.p) + '</td><td>' + esc(e.m) + '<br><span class="muted">' + esc((e.ua || '').replace(/^Mozilla\/5\.0 /, '').slice(0, 90)) + '</span></td><td><code>' + esc(e.src) + (e.ln ? ':' + esc(e.ln) : '') + '</code></td></tr>';
+    }).join('') + '</table>' : '<p class="muted">No errors recorded. 🎉</p>';
+  }
+
+  function rank(sel, rows, label, note, keepOrder) {
+    var max = rows.reduce(function (m, x) { return Math.max(m, x[1]); }, 0), sum = rows.reduce(function (n, x) { return n + x[1]; }, 0);
+    $(sel).innerHTML = rows.length && sum ? rows.slice(0, 10).map(function (x) {
+      return '<div class="row" title="' + esc(label(x[0])) + ': ' + fmt(x[1]) + ' (' + Math.round(x[1] / sum * 100) + '%)"><i class="fill" style="width:' + (x[1] / max * 100).toFixed(1) + '%"></i><span>' + esc(label(x[0])) + '</span><b>' + fmt(x[1]) + '</b></div>';
+    }).join('') + (note ? '<p class="muted" style="margin:.3rem 0 0">' + note + '</p>' : '') : '<p class="muted">Nothing yet.</p>';
+  }
+
+  function vitals(g) {
+    var V = [['lcp', 'Largest paint (LCP)', 'ms', '≤ 2.5 s good'], ['inp', 'Response to taps (INP)', 'ms', '≤ 200 ms good'], ['cls', 'Layout shift (CLS)', '', '≤ 0.1 good'], ['fcp', 'First paint (FCP)', 'ms', '≤ 1.8 s good'], ['ttfb', 'Server response (TTFB)', 'ms', '≤ 0.8 s good']];
+    var any = false;
+    $('#vitals').innerHTML = V.map(function (v) {
+      var n = g('v:' + v[0] + ':n'); if (!n) return '';
+      any = true;
+      var gd = g('v:' + v[0] + ':good'), ni = g('v:' + v[0] + ':ni'), pr = g('v:' + v[0] + ':poor'), avg = g('v:' + v[0] + ':sum') / n;
+      var shown = v[0] === 'cls' ? (avg / 1000).toFixed(2) : avg >= 1000 ? (avg / 1000).toFixed(1) + ' s' : Math.round(avg) + ' ms';
+      var pct = function (x) { return Math.round(x / n * 100); };
+      var verdict = pct(gd) >= 75 ? ['Good', 'var(--good)'] : pct(pr) > 25 ? ['Poor', 'var(--bad)'] : ['Needs work', 'var(--warn)'];
+      return '<div><div class="top"><span>' + v[1] + '</span><span>avg <b>' + shown + '</b> <span class="badge" style="color:' + verdict[1] + '">' + verdict[0] + '</span></span></div>' +
+        '<div class="stack" role="img" aria-label="' + pct(gd) + '% good, ' + pct(ni) + '% needs improvement, ' + pct(pr) + '% poor">' +
+        (gd ? '<i style="width:' + pct(gd) + '%;background:var(--good)" title="Good: ' + gd + '"></i>' : '') + (ni ? '<i style="width:' + pct(ni) + '%;background:var(--warn)" title="Needs improvement: ' + ni + '"></i>' : '') + (pr ? '<i style="width:' + pct(pr) + '%;background:var(--bad)" title="Poor: ' + pr + '"></i>' : '') + '</div>' +
+        '<div class="key">' + pct(gd) + '% good · ' + pct(ni) + '% needs work · ' + pct(pr) + '% poor · ' + v[3] + ' · ' + fmt(n) + ' visits</div></div>';
+    }).join('');
+    if (!any) $('#vitals').innerHTML = '<p class="muted">Nothing yet.</p>';
+  }
+
+  function chart(seq) {
+    var el = $('#chart'), W = Math.max(320, el.clientWidth), H = 240, L = 40, R = 10, T = 12, B = 26;
+    var max = Math.max(4, seq.reduce(function (m, r) { return Math.max(m, r.views || 0, r.visitors || 0); }, 0));
+    var step = Math.pow(10, Math.floor(Math.log10(max))), nice = Math.ceil(max / step) * step; if (nice / step < 3) { step /= 2; nice = Math.ceil(max / step) * step; }
+    var x = function (i) { return L + (seq.length < 2 ? 0 : i * (W - L - R) / (seq.length - 1)); }, y = function (v) { return T + (H - T - B) * (1 - v / nice); };
+    var line = function (k) { return seq.map(function (r, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(r[k] || 0).toFixed(1); }).join(''); };
+    var grid = '', lab = '';
+    for (var v = 0; v <= nice + 1e-9; v += step) { grid += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--grid)"/>'; lab += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>'; }
+    var every = Math.ceil(seq.length / 7);
+    seq.forEach(function (r, i) { if (i % every === 0 || i === seq.length - 1) lab += '<text x="' + x(i) + '" y="' + (H - 6) + '" text-anchor="middle">' + new Date(r.day + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) + '</text>'; });
+    var area = line('visitors') + 'L' + x(seq.length - 1) + ' ' + y(0) + 'L' + x(0) + ' ' + y(0) + 'Z';
+    el.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Visitors and page views per day"><g font-size="11" fill="var(--muted)">' + grid + lab + '</g>' +
+      '<path d="' + area + '" fill="var(--s1)" opacity=".08"/><path d="' + line('views') + '" fill="none" stroke="var(--s2)" stroke-width="2" stroke-linejoin="round"/>' +
+      '<path d="' + line('visitors') + '" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round"/>' +
+      '<line id="xh" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--muted)" stroke-dasharray="3 3" opacity="0"/><circle id="d1" r="4.5" fill="var(--s1)" stroke="var(--card)" stroke-width="2" opacity="0"/><circle id="d2" r="4.5" fill="var(--s2)" stroke="var(--card)" stroke-width="2" opacity="0"/>' +
+      '<rect x="' + L + '" y="0" width="' + (W - L - R) + '" height="' + H + '" fill="transparent" id="hit"/></svg><div class="tip" id="tip"></div>';
+    var svg = el.querySelector('svg'), tip = $('#tip');
+    function at(cx) {
+      var r = svg.getBoundingClientRect(), px = (cx - r.left) * W / r.width, i = Math.round((px - L) / ((W - L - R) / Math.max(1, seq.length - 1)));
+      i = Math.max(0, Math.min(seq.length - 1, i)); var d = seq[i], X = x(i);
+      ['xh'].forEach(function (id) { var e = svg.getElementById(id); e.setAttribute('x1', X); e.setAttribute('x2', X); e.setAttribute('opacity', 1); });
+      var c1 = svg.getElementById('d1'), c2 = svg.getElementById('d2');
+      c1.setAttribute('cx', X); c1.setAttribute('cy', y(d.visitors || 0)); c1.setAttribute('opacity', 1); c2.setAttribute('cx', X); c2.setAttribute('cy', y(d.views || 0)); c2.setAttribute('opacity', 1);
+      tip.innerHTML = '<b>' + new Date(d.day + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + '</b><br>' + fmt(d.visitors || 0) + ' visitors · ' + fmt(d.views || 0) + ' page views';
+      tip.style.left = Math.min(r.width - 90, Math.max(90, X * r.width / W)) + 'px'; tip.style.top = (y(Math.max(d.views || 0, d.visitors || 0)) * r.height / H) + 'px'; tip.style.opacity = 1;
+    }
+    var hit = svg.getElementById('hit');
+    hit.addEventListener('pointermove', function (e) { at(e.clientX); });
+    hit.addEventListener('pointerdown', function (e) { at(e.clientX); });
+    hit.addEventListener('pointerleave', function () { tip.style.opacity = 0; ['xh', 'd1', 'd2'].forEach(function (id) { svg.getElementById(id).setAttribute('opacity', 0); }); });
+  }
+  var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!$('#dash').hidden) load(); }, 300); });
+  start();
+})();
+</script>
+</body>
+</html>

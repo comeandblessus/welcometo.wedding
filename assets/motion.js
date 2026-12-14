@@ -8,6 +8,8 @@
  */
 (function () {
   'use strict';
+  // metrics ride along with the motion layer, so every page (and every site already exported) gets them
+  try { var me = document.currentScript; if (me && me.src && !window.wtwTrack) { var ms = document.createElement('script'); ms.src = me.src.replace(/motion\.js(\?.*)?$/, 'metrics.js'); ms.defer = true; document.head.appendChild(ms); } } catch (e) {}
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
