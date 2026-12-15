@@ -85,6 +85,20 @@ window.WEDDING = {
   rsvp: { deadline: '2027-01-05', whatsapp: '', endpoint: '' },
   ambientPetals: 8
 };
+
+// Golden Temple preview (?temple=golden, used by the landing page's temple picker): a Sikh couple
+if (new URLSearchParams(location.search).get('temple') === 'golden') (function (W) {
+  W.couple.bride.name = { en: 'Simrat', hi: 'सिमरत' };
+  W.couple.groom.name = { en: 'Ranveer', hi: 'रणवीर' };
+  W.hashtag = '#SimratWedsRanveer';
+  W.blessing = { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' };
+  W.wishes = [
+    { name: 'Nani ji', text: 'Waheguru mehar kare. May your Anand Karaj bring a lifetime of laughter.' },
+    { name: 'Gill family', text: "Simrat and Ranveer, may your home always be full of langar and love." },
+    { name: 'College friends', text: "We're coming for the bhangra. Save us a spot near the dhol!" },
+    { name: 'Harpreet', text: 'Little sister, all grown up. Proud of you, and Ranveer, welcome to the family!' }
+  ];
+})(window.WEDDING);
 </script>
 <script src="/assets/temples.js"></script>
 <script src="/assets/temple-fx.js"></script>

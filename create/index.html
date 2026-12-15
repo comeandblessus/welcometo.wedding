@@ -373,7 +373,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   if (!S || !S.events) S = sample();
   var qp = new URLSearchParams(location.search);
   if (qp.get('theme') && THEMES.some(function (t) { return t.id === qp.get('theme'); })) S.theme = qp.get('theme');
-  if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); if (S.temple === 'golden' && S.blessing === 'ganesh') S.blessing = 'ikonkar'; }
+  if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); fitSample(); }
 
   function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, S); }
   function set(path, v) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; changed(); }
@@ -511,19 +511,31 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   $$('[data-hi]').forEach(function (b) { b.onclick = function () { var el = document.getElementById(b.dataset.hi); el.classList.toggle('on'); b.textContent = el.classList.contains('on') ? '− Hide Hindi' : '+ Add Hindi (optional)'; }; });
 
   /* ---------- theme ---------- */
+  // sample names follow the look: a Sikh couple for the Golden Temple, otherwise Riya & Arjun (only while untouched)
+  function fitSample() {
+    var SAMPLE_PAIRS = [['Riya', 'Arjun'], ['Simrat', 'Ranveer']];
+    var golden = S.theme === 'temple' && S.temple === 'golden', want = SAMPLE_PAIRS[golden ? 1 : 0];
+    var isSample = SAMPLE_PAIRS.some(function (p) { return S.bride.name === p[0] && S.groom.name === p[1]; });
+    if (isSample && (S.bride.name !== want[0] || S.groom.name !== want[1])) {
+      S.bride.name = want[0]; S.groom.name = want[1];
+      var bi = $('[data-k="bride.name"]'), gi = $('[data-k="groom.name"]'); if (bi) bi.value = want[0]; if (gi) gi.value = want[1];
+      if ($('#sugg')) suggestions();
+    }
+    if (golden && S.blessing === 'ganesh') { S.blessing = 'ikonkar'; var bs = $('[data-k=blessing]'); if (bs) bs.value = 'ikonkar'; }
+  }
   function themes() {
     $('#themes').innerHTML = THEMES.map(function (t) {
       return '<div class="tcard" role="radio" tabindex="0" data-theme="' + t.id + '" aria-checked="' + (S.theme === t.id) + '"><div class="art" style="background:' + t.bg + '"><img src="' + t.art + '" alt=""></div><b>' + t.name + '</b><small>' + t.blurb + '</small></div>';
     }).join('');
     $$('.tcard').forEach(function (c) {
-      var pick = function () { S.theme = c.dataset.theme; themes(); changed(true); };
+      var pick = function () { S.theme = c.dataset.theme; fitSample(); themes(); changed(true); };
       c.onclick = pick; c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
     });
     var tp = $('#temples'); tp.classList.toggle('on', S.theme === 'temple');
     if (window.TEMPLES) tp.innerHTML = TEMPLES.order.map(function (id) {
       return '<button type="button" role="radio" data-t="' + id + '" aria-checked="' + (S.temple === id) + '"><img src="/assets/temples/' + id + '-sm.webp" alt="">' + TEMPLES.list[id].name.en.replace(/ Temple| \(Golden Temple\)/, '') + '</button>';
     }).join('');
-    $$('#temples button').forEach(function (b) { b.onclick = function () { S.temple = b.dataset.t; if (S.temple === 'golden' && S.blessing === 'ganesh') { S.blessing = 'ikonkar'; var bs = $('[data-k=blessing]'); if (bs) bs.value = 'ikonkar'; } themes(); changed(true); }; });
+    $$('#temples button').forEach(function (b) { b.onclick = function () { S.temple = b.dataset.t; fitSample(); themes(); changed(true); }; });
   }
 
   /* ---------- photos (resized on the device, embedded in the page) ---------- */
