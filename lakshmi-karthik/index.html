@@ -86,12 +86,13 @@ window.WEDDING = {
   ambientPetals: 8
 };
 
-// Per-temple couple for the temple previews (?temple=kedarnath → Bhavi & Nishant, kashi → Ayana & Shiv, jagannath → Manyata & Ishaan, kamakhya → Anuradha & Priyank)
+// Per-temple couple for the temple previews (?temple=kedarnath → Bhavi & Nishant, kashi → Ayana & Shiv, jagannath → Manyata & Ishaan, kamakhya → Anuradha & Priyank, somnath → Snehil & Harshit)
 (function (W) {
   var c = {
     kedarnath: { bride: { en: 'Bhavi', hi: 'भावी' }, groom: { en: 'Nishant', hi: 'निशांत' } },
     kashi: { bride: { en: 'Ayana', hi: 'अयाना' }, groom: { en: 'Shiv', hi: 'शिव' } },
     jagannath: { bride: { en: 'Manyata', hi: 'मान्यता' }, groom: { en: 'Ishaan', hi: 'ईशान' } },
+    somnath: { bride: { en: 'Snehil', hi: 'स्नेहिल' }, groom: { en: 'Harshit', hi: 'हर्षित' } },
     kamakhya: { bride: { en: 'Anuradha', hi: 'अनुराधा' }, groom: { en: 'Priyank', hi: 'प्रियांक' } }
   }[new URLSearchParams(location.search).get('temple')];
   if (!c) return;
