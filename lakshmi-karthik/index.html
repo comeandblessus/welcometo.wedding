@@ -86,6 +86,14 @@ window.WEDDING = {
   ambientPetals: 8
 };
 
+// Per-temple bride for the temple previews (?temple=kedarnath → Bhavi, ?temple=kashi → Ayushi)
+(function (W) {
+  var bride = { kedarnath: { en: 'Bhavi', hi: 'भावी' }, kashi: { en: 'Ayushi', hi: 'आयुषी' } }[new URLSearchParams(location.search).get('temple')];
+  if (!bride) return;
+  W.couple.bride.name = bride;
+  W.hashtag = '#' + bride.en + 'WedsKarthik';
+  W.wishes = W.wishes.map(function (w) { return { name: w.name, text: w.text.replace(/Lakshmi/g, bride.en) }; });
+})(window.WEDDING);
 // Golden Temple preview (?temple=golden, used by the landing page's temple picker): a Sikh couple
 if (new URLSearchParams(location.search).get('temple') === 'golden') (function (W) {
   W.couple.bride.name = { en: 'Simrat', hi: 'सिमरत' };
