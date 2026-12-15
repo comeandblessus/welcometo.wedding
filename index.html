@@ -266,7 +266,7 @@ footer a:hover{color:var(--maroon)}
       <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🪷 Guests float flower diyas out over the waves</p><div class="theme-acts"><a class="btn ghost" href="/sakshi-dev/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=ivory&amp;signup=1">Use this theme →</a></div></div>
     </article>
     <article class="theme reveal" id="temple-card">
-      <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small>Shubha Vivaham</small><span class="n">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
+      <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small id="temple-bless">Shubha Vivaham</small><span class="n" id="temple-couple">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
       <div class="theme-body"><h3>Sacred Temple</h3><p>Opens like a darshan through carved temple doors, with temple music: a Telugu kriti on veena in the South, santoor &amp; tabla in the North.</p><p class="ritual" id="temple-ritual">🪔 Guests ring the bell and perform aarti</p><p class="pick-lbl">Choose from 7 temples:</p>
         <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
         <div class="temple-acts"><button class="btn ghost" type="button" id="temple-listen" aria-pressed="false">▶ Listen</button><a class="linkbtn use" id="temple-use" href="/create/?temple=meenakshi&amp;signup=1">Use this theme →</a><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div><p class="temple-raag" id="temple-raag"></p></div>
@@ -362,6 +362,9 @@ footer a:hover{color:var(--maroon)}
   function pick(id){
     document.getElementById('temple-crest').innerHTML=(T.svg(id,'x')+T.svg(id,'x n',true)).replace(/\.webp/g,'-sm.webp');
     document.getElementById('temple-name').textContent=T.list[id].name.en+', '+T.list[id].place.en.split(',')[0];
+    // same couple the live demo shows for this temple
+    document.getElementById('temple-couple').textContent={golden:'Simrat & Ranveer',kedarnath:'Bhavi & Karthik',kashi:'Ayushi & Karthik'}[id]||'Lakshmi & Karthik';
+    document.getElementById('temple-bless').textContent=id==='golden'?'ੴ Ik Onkar':'Shubha Vivaham';
     document.getElementById('temple-demo').href='/lakshmi-karthik/?to=Your%20Family&temple='+id;
     document.getElementById('temple-ritual').textContent=id==='golden'?'🪔 Guests light the deep mala around the sarovar and shower petals':'🪔 Guests ring the bell and perform aarti';
     var tu=document.getElementById('temple-use'); if(tu) tu.href='/create/?temple='+id+'&signup=1';
