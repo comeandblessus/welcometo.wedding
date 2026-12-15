@@ -363,7 +363,7 @@ footer a:hover{color:var(--maroon)}
     document.getElementById('temple-crest').innerHTML=(T.svg(id,'x')+T.svg(id,'x n',true)).replace(/\.webp/g,'-sm.webp');
     document.getElementById('temple-name').textContent=T.list[id].name.en+', '+T.list[id].place.en.split(',')[0];
     // same couple the live demo shows for this temple
-    document.getElementById('temple-couple').textContent={golden:'Simrat & Ranveer',kedarnath:'Bhavi & Nishant',kashi:'Ayushi & Karthik',jagannath:'Manyata & Ishaan',kamakhya:'Anuradha & Priyank'}[id]||'Lakshmi & Karthik';
+    document.getElementById('temple-couple').textContent={golden:'Simrat & Ranveer',kedarnath:'Bhavi & Nishant',kashi:'Ayana & Shiv',jagannath:'Manyata & Ishaan',kamakhya:'Anuradha & Priyank'}[id]||'Lakshmi & Karthik';
     document.getElementById('temple-bless').textContent=id==='golden'?'ੴ Ik Onkar':'Shubha Vivaham';
     document.getElementById('temple-demo').href='/lakshmi-karthik/?to=Your%20Family&temple='+id;
     document.getElementById('temple-ritual').textContent=id==='golden'?'🪔 Guests light the deep mala around the sarovar and shower petals':'🪔 Guests ring the bell and perform aarti';
