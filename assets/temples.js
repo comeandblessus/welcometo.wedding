@@ -1,6 +1,6 @@
 /* Welcome To Wedding — temple silhouettes for the Temple theme.
  * Line drawings in one 300×640 frame, ground at y=640. Meenakshi is drawn in detail after the South Gopuram.
- * window.TEMPLES.svg(id, className) → '<img …>' of the painted temple; TEMPLES.line(id, className) → the line-drawn '<svg …>'.  window.TEMPLES.order lists ids north → south.
+ * window.TEMPLES.svg(id, className) → '<img …>' of the painted temple; TEMPLES.line(id, className) → the line-drawn '<svg …>'.  window.TEMPLES.order is the display order in pickers.
  */
 (function () {
   'use strict';
@@ -185,7 +185,7 @@
   var REGION = { kedarnath: 'north', kashi: 'north', kamakhya: 'north', jagannath: 'north', somnath: 'north', meenakshi: 'south' };
 
   window.TEMPLES = {
-    order: ['kedarnath', 'golden', 'kashi', 'kamakhya', 'jagannath', 'somnath', 'meenakshi'],
+    order: ['kamakhya', 'golden', 'kedarnath', 'jagannath', 'kashi', 'somnath', 'meenakshi'],
     list: LIST,
     tracks: TRACKS,
     track: function (id) { return TRACKS[REGION[id]] || null; },
