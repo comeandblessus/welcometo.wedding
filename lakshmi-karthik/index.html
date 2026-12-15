@@ -86,13 +86,20 @@ window.WEDDING = {
   ambientPetals: 8
 };
 
-// Per-temple bride for the temple previews (?temple=kedarnath → Bhavi, ?temple=kashi → Ayushi, ?temple=jagannath → Manyata)
+// Per-temple couple for the temple previews (?temple=kedarnath → Bhavi & Nishant, kashi → Ayushi, jagannath → Manyata & Ishaan, kamakhya → Anuradha & Priyank)
 (function (W) {
-  var bride = { kedarnath: { en: 'Bhavi', hi: 'भावी' }, kashi: { en: 'Ayushi', hi: 'आयुषी' }, jagannath: { en: 'Manyata', hi: 'मान्यता' } }[new URLSearchParams(location.search).get('temple')];
-  if (!bride) return;
-  W.couple.bride.name = bride;
-  W.hashtag = '#' + bride.en + 'WedsKarthik';
-  W.wishes = W.wishes.map(function (w) { return { name: w.name, text: w.text.replace(/Lakshmi/g, bride.en) }; });
+  var c = {
+    kedarnath: { bride: { en: 'Bhavi', hi: 'भावी' }, groom: { en: 'Nishant', hi: 'निशांत' } },
+    kashi: { bride: { en: 'Ayushi', hi: 'आयुषी' } },
+    jagannath: { bride: { en: 'Manyata', hi: 'मान्यता' }, groom: { en: 'Ishaan', hi: 'ईशान' } },
+    kamakhya: { bride: { en: 'Anuradha', hi: 'अनुराधा' }, groom: { en: 'Priyank', hi: 'प्रियांक' } }
+  }[new URLSearchParams(location.search).get('temple')];
+  if (!c) return;
+  W.couple.bride.name = c.bride;
+  if (c.groom) W.couple.groom.name = c.groom;
+  var g = c.groom ? c.groom.en : 'Karthik';
+  W.hashtag = '#' + c.bride.en + 'Weds' + g;
+  W.wishes = W.wishes.map(function (w) { return { name: w.name, text: w.text.replace(/Lakshmi/g, c.bride.en).replace(/Karthik/g, g) }; });
 })(window.WEDDING);
 // Golden Temple preview (?temple=golden, used by the landing page's temple picker): a Sikh couple
 if (new URLSearchParams(location.search).get('temple') === 'golden') (function (W) {
