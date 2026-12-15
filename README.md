@@ -5,7 +5,7 @@
 | Path | What it is |
 |---|---|
 | `/` | Marketing page: themes, features, how it works, pricing, FAQ |
-| `/riya-arjun/` | Demo: **Royal** theme (Udaipur, 5 functions) |
+| `/riddhima-yash/` | Demo: **Royal** theme (Udaipur, 5 functions) |
 | `/ananya-kabir/` | Demo: **Marigold** theme (Amritsar, Punjabi) |
 | `/sakshi-dev/` | Demo: **Ivory** theme (Goa, intimate) |
 | `/lakshmi-karthik/` | Demo: **Sacred Temple** theme. Pick 1 of 7 temples with `temple:` in the config (preview any with `?temple=kedarnath` etc.) |
@@ -24,7 +24,7 @@
 
 ## Add a couple's site
 
-1. Copy a demo folder: `cp -r riya-arjun priya-rahul`.
+1. Copy a demo folder: `cp -r riddhima-yash priya-rahul`.
 2. Edit `window.WEDDING` in `priya-rahul/index.html`. Set `slug`, `theme` (`royal` | `marigold` | `ivory` | `temple`, plus `temple: 'kedarnath'` etc. and `<script>` tags for `temples.js` and `temple-fx.js` before `wedding.js`, as in the temple demo), the names, the functions and the contacts.
    Any text field can be a plain string or `{ en: '…', hi: '…' }`. Times are ISO strings with `+05:30`.
    Photos go in the folder and are referenced as `photo: 'bride.jpg'` or `gallery: [{ src: '1.jpg', caption: '…' }]`.

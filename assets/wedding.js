@@ -1,5 +1,5 @@
 /* welcometo.wedding — wedding site engine.
- * A wedding page sets window.WEDDING (see /riya-arjun/index.html for the full shape)
+ * A wedding page sets window.WEDDING (see /riddhima-yash/index.html for the full shape)
  * and loads this file. Text fields may be a plain string or {en:'…', hi:'…'}.
  * Guest links: ?to=Sharma%20Family greets the guest by name.  ?lang=hi opens in Hindi.
  */
@@ -701,7 +701,7 @@
       g.fillStyle = acc; g.font = '64px "Great Vibes", "Tiro Devanagari Hindi", cursive'; g.fillText(p.invitedAs || p.name, W2 / 2, y); y += 56;
       var forLine = function () { g.fillStyle = muted; g.font = 'italic 34px "Cormorant Garamond", "Tiro Devanagari Hindi", serif'; g.fillText(u('keepFor'), W2 / 2, y); };
       var names = function () { g.fillStyle = ink; g.font = '600 58px "Cormorant Garamond", "Tiro Devanagari Hindi", serif'; g.fillText(t(bride.name) + ' & ' + t(groom.name), W2 / 2, y); };
-      // English: "at the wedding of Riya & Arjun"; Hindi: "लक्ष्मी & कार्तिक के शुभ विवाह में"
+      // English: "at the wedding of Riddhima & Yash"; Hindi: "लक्ष्मी & कार्तिक के शुभ विवाह में"
       if (lang === 'hi') { y += 14; names(); y += 52; forLine(); y += 58; } else { forLine(); y += 70; names(); y += 60; }
       g.strokeStyle = acc; g.beginPath(); g.moveTo(W2 / 2 - 120, y); g.lineTo(W2 / 2 + 120, y); g.stroke(); y += 60;
       list.forEach(function (e) {

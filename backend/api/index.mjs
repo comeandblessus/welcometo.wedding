@@ -1,6 +1,6 @@
 // Welcome To Wedding hosting API (AWS Lambda, Node 22, function URL).
 //
-//   GET  /check?slug=riya-arjun            is this free address available?
+//   GET  /check?slug=riddhima-yash            is this free address available?
 //   POST /publish {session, slug, token?}  signed-in only: claim the address or prove ownership; returns S3 upload forms
 //   POST /done    {slug, token}            after uploading: refresh the CDN, mark the site live
 //   POST /unpublish {slug, token}          take the site down (files removed, address kept for the owner)
