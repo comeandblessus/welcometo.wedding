@@ -221,7 +221,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <div class="grid2">
         <label class="f"><span>Blessing at the top</span>
           <select data-k="blessing"><option value="ganesh">|| Shri Ganeshaya Namah ||</option><option value="shubh">|| Shubh Vivah ||</option><option value="ikonkar">ੴ Ik Onkar</option><option value="bismillah">Bismillah</option><option value="none">No blessing</option><option value="custom">Write my own…</option></select></label>
-        <label class="f"><span>Hashtag <small>(optional)</small></span><input data-k="hashtag" placeholder="#RiddhimaWedsYash"></label>
+        <label class="f"><span>Hashtag <small>(optional)</small></span><input data-k="hashtag" placeholder="#RiddhiWedsYash"></label>
       </div>
       <label class="f" id="blessing-custom" hidden><span>Your blessing line</span><input data-k="blessingText"></label>
       <button class="hi-toggle" type="button" data-hi="couple-hi">+ Add Hindi (optional)</button>
@@ -296,13 +296,13 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     <section class="step" data-step="publish">
       <p class="kicker">Step 6 of 6</p>
       <h2>Publish your <em>site</em></h2>
-      <p class="lead">Get a free address like <b>riddhima-yash.welcometo.wedding</b> in one tap, or download your site and put it on a domain like <b>riddhimawedsyash.com</b>. Either way you share one link with every family.</p>
+      <p class="lead">Get a free address like <b>riddhi-yash.welcometo.wedding</b> in one tap, or download your site and put it on a domain like <b>riddhiwedsyash.com</b>. Either way you share one link with every family.</p>
       <ul class="check" id="checklist"></ul>
       <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-host="us">Publish with us</button><button role="tab" aria-selected="false" data-host="netlify">Netlify</button><button role="tab" aria-selected="false" data-host="github">GitHub Pages</button><button role="tab" aria-selected="false" data-host="cloudflare">Cloudflare</button></div>
       <div id="hosts"></div>
       <div id="own" hidden>
       <label class="f"><span>Your domain</span>
-        <div class="domain-row"><input data-k="domain" id="domain" placeholder="riddhimawedsyash.com" autocapitalize="off" spellcheck="false"><a class="btn ghost sm" id="find" target="_blank" rel="noopener" href="#">Check</a></div></label>
+        <div class="domain-row"><input data-k="domain" id="domain" placeholder="riddhiwedsyash.com" autocapitalize="off" spellcheck="false"><a class="btn ghost sm" id="find" target="_blank" rel="noopener" href="#">Check</a></div></label>
       <div class="sugg" id="sugg"></div>
       <div class="dl">
         <button class="btn gold" type="button" id="dl-zip">⬇ Download your site (ZIP)</button>
@@ -358,7 +358,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var day = function (n) { var x = new Date(d); x.setDate(x.getDate() + n); return iso(x); };
     return {
       theme: 'royal', temple: 'meenakshi', music: 'theme', musicUrl: '',
-      bride: { name: 'Riddhima', nameHi: '', parents: '', parentsHi: '', photo: '' }, groom: { name: 'Yash', nameHi: '', parents: '', parentsHi: '', photo: '' },
+      bride: { name: 'Riddhi', nameHi: '', parents: '', parentsHi: '', photo: '' }, groom: { name: 'Yash', nameHi: '', parents: '', parentsHi: '', photo: '' },
       date: day(0), time: '19:30', city: 'Udaipur, Rajasthan', cityHi: '', blessing: 'ganesh', blessingText: '', hashtag: '',
       story: 'We met over a delayed train and argued about chai for three hours. Six years later, we are ready to begin forever, and we would love you there.', storyHi: '',
       events: [
@@ -511,9 +511,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   $$('[data-hi]').forEach(function (b) { b.onclick = function () { var el = document.getElementById(b.dataset.hi); el.classList.toggle('on'); b.textContent = el.classList.contains('on') ? '− Hide Hindi' : '+ Add Hindi (optional)'; }; });
 
   /* ---------- theme ---------- */
-  // sample names follow the look: a Sikh couple for the Golden Temple, otherwise Riddhima & Yash (only while untouched)
+  // sample names follow the look: a Sikh couple for the Golden Temple, otherwise Riddhi & Yash (only while untouched)
   function fitSample() {
-    var SAMPLE_PAIRS = [['Riddhima', 'Yash'], ['Simrat', 'Ranveer'], ['Riya', 'Arjun']];  // last = old sample, still saved in some browsers
+    var SAMPLE_PAIRS = [['Riddhi', 'Yash'], ['Simrat', 'Ranveer'], ['Riya', 'Arjun'], ['Riddhima', 'Yash']];  // last two = old samples, still saved in some browsers
     var golden = S.theme === 'temple' && S.temple === 'golden', want = SAMPLE_PAIRS[golden ? 1 : 0];
     var isSample = SAMPLE_PAIRS.some(function (p) { return S.bride.name === p[0] && S.groom.name === p[1]; });
     if (isSample && (S.bride.name !== want[0] || S.groom.name !== want[1])) {

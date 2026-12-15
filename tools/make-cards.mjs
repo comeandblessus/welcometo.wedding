@@ -2,7 +2,7 @@
 // for each wedding folder, by screenshotting the page in "card mode" with headless Chrome.
 //
 //   python3 -m http.server 8765            # in the repo root, in another terminal
-//   node tools/make-cards.mjs riddhima-yash sakshi-dev …
+//   node tools/make-cards.mjs riddhi-yash sakshi-dev …
 //
 // Needs Node 22+ (built-in WebSocket) and Google Chrome. Set CHROME=/path/to/chrome if it lives elsewhere.
 import { spawn } from 'node:child_process';

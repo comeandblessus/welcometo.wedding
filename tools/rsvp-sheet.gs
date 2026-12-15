@@ -34,7 +34,7 @@ function doPost(e) {
   }
 }
 
-// GET ?wishes=1&slug=riddhima-yash → approved blessings for the site's wall
+// GET ?wishes=1&slug=riddhi-yash → approved blessings for the site's wall
 function doGet(e) {
   var slug = String((e.parameter && e.parameter.slug) || '').replace(/[^\w-]/g, '').slice(0, 60);
   var sh = slug && SpreadsheetApp.getActiveSpreadsheet().getSheetByName(slug), wishes = [];
