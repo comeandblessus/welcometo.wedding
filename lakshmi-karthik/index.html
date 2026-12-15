@@ -86,9 +86,9 @@ window.WEDDING = {
   ambientPetals: 8
 };
 
-// Per-temple bride for the temple previews (?temple=kedarnath → Bhavi, ?temple=kashi → Ayushi)
+// Per-temple bride for the temple previews (?temple=kedarnath → Bhavi, ?temple=kashi → Ayushi, ?temple=jagannath → Manyata)
 (function (W) {
-  var bride = { kedarnath: { en: 'Bhavi', hi: 'भावी' }, kashi: { en: 'Ayushi', hi: 'आयुषी' } }[new URLSearchParams(location.search).get('temple')];
+  var bride = { kedarnath: { en: 'Bhavi', hi: 'भावी' }, kashi: { en: 'Ayushi', hi: 'आयुषी' }, jagannath: { en: 'Manyata', hi: 'मान्यता' } }[new URLSearchParams(location.search).get('temple')];
   if (!bride) return;
   W.couple.bride.name = bride;
   W.hashtag = '#' + bride.en + 'WedsKarthik';
