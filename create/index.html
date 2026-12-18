@@ -647,7 +647,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         dns([['A', '@', '185.199.108.153'], ['A', '@', '185.199.109.153'], ['A', '@', '185.199.110.153'], ['A', '@', '185.199.111.153'], ['CNAME', 'www', '<your-username>.github.io']]) + '<p class="note">Then tick <b>Enforce HTTPS</b> in Settings → Pages.</p>',
       cloudflare: '<ol><li>In the Cloudflare dashboard, open <b>Workers & Pages → Create → Pages → Upload assets</b> and upload the unzipped folder.</li><li>Open <b>Custom domains</b> and add <b>' + esc(dom) + '</b>.</li><li>If your domain already uses Cloudflare DNS, the records are added for you. Otherwise add:</li></ol>' +
         dns([['CNAME', 'www', '<your-project>.pages.dev']]) + '<p class="note">For the bare domain (without www), Cloudflare asks you to move the domain\'s nameservers to Cloudflare. It is free.</p>',
-      us: API ? pubHtml() : '<ol><li>Download your site (ZIP) above.</li><li>Email it to <b>hello@welcometo.wedding</b> and we will put it online for you.</li></ol>'
+      us: API ? pubHtml() : '<ol><li>Download your site (ZIP) above.</li><li>Email it to <b>comeandblessus@gmail.com</b> and we will put it online for you.</li></ol>'
     };
     $('#hosts').innerHTML = '<div class="host on">' + T[host] + '</div>';
     $('#own').hidden = host === 'us'; checklist();
