@@ -663,7 +663,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<a class="url" href="' + url + '" target="_blank" rel="noopener">' + esc(slug + '.' + ZONE) + '</a>' +
       '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
-      '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. Your edit key is saved in this browser and in <b>Save project</b>: keep that file to edit from another device.</p></div><div id="replies"></div>';
+      '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
       '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now, free') + '</button>' +
       '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
@@ -688,19 +688,20 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var h = S.hosted || {}, slug = h.slug || hostSlug($('#sub').value), btn = $('#publish'), label = btn.textContent;
     btn.disabled = true; btn.textContent = 'Publishing…';
     authed('publish', { slug: slug, token: h.token }).then(function (d) {
-      if (d.token) { S.hosted = { slug: slug, token: d.token }; changed(true); }
+      // remember the address (and its edit key when we get one); an owner signed in elsewhere has no key here, the account is enough
+      if (!S.hosted || S.hosted.slug !== slug) S.hosted = { slug: slug }; if (d.token) S.hosted.token = d.token; changed(true);
       var cfg = toWedding(S);
       if (!cfg.domain) cfg.domain = slug + '.' + ZONE;
       if (!cfg.rsvp.endpoint) cfg.rsvp.endpoint = API + 'rsvp?site=' + slug;
       return ogImage(cfg).then(function (og) {
         return Promise.all([upload(d.uploads['index.html'], new Blob([buildHtml(cfg)], { type: 'text/html' })), og ? upload(d.uploads['og.jpg'], og) : null]);
       });
-    }).then(function () { return call('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
+    }).then(function () { return authed('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
       S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast('Live at ' + slug + '.' + ZONE);
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = label;
       if (e.status === 402 && e.data && e.data.pay) {
-        if (e.data.token) { S.hosted = { slug: slug, token: e.data.token }; changed(true); }
+        if (!S.hosted || S.hosted.slug !== slug) S.hosted = { slug: slug }; if (e.data.token) S.hosted.token = e.data.token; changed(true);
         PRICE = e.data.amount || PRICE; WAS = e.data.was || WAS;
         return payFor(slug).then(function (ok) { if (ok) publishSite(); });
       }
@@ -735,19 +736,21 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function showReplies() {
     var box = $('#replies'), h = S.hosted; box.innerHTML = '<p class="note">Loading replies…</p>';
-    call('replies', { slug: h.slug, token: h.token }).then(function (d) {
+    authed('replies', { slug: h.slug, token: h.token }).then(function (d) {
+      var fnName = {}; toWedding(S).events.forEach(function (ev) { fnName[ev.id] = typeof ev.name === 'object' ? ev.name.en : ev.name; });
+      var fns = function (v) { return String(v || '').split(/,\s*/).filter(Boolean).map(function (id) { return fnName[id] || id; }).join(', '); };
       var r = d.replies || [], yes = r.filter(function (x) { return !x.declined; }), guests = yes.reduce(function (n, x) { return n + (x.party || 1); }, 0);
       var vis = d.visits && d.visits.visitors ? '<span><b>' + d.visits.visitors + '</b>people visited</span>' : '';
       if (!r.length) { box.innerHTML = (vis ? '<div class="rep-sum">' + vis + '</div>' : '') + '<p class="note">No replies yet. Share your link and they will appear here.</p>'; return; }
       box.innerHTML = '<div class="rep-sum">' + vis + '<span><b>' + yes.length + '</b>coming</span><span><b>' + guests + '</b>guests in all</span><span><b>' + (r.length - yes.length) + '</b>can’t make it</span></div>' +
         '<div class="rep-wrap"><table class="rep"><tr><th>Name</th><th>Coming</th><th>Guests</th><th>Functions</th><th>Message</th><th>On wall</th></tr>' + r.map(function (x) {
-          return '<tr><td>' + esc(x.name) + (x.phone ? '<br><small>' + esc(x.phone) + '</small>' : '') + '</td><td>' + (x.declined ? 'No' : 'Yes') + '</td><td>' + (x.party || '') + '</td><td>' + esc(x.events) + '</td><td>' + esc(x.message) + '</td><td>' +
+          return '<tr><td>' + esc(x.name) + (x.phone ? '<br><small>' + esc(x.phone) + '</small>' : '') + '</td><td>' + (x.declined ? 'No' : 'Yes') + '</td><td>' + (x.party || '') + '</td><td>' + esc(fns(x.events)) + '</td><td>' + esc(x.message) + '</td><td>' +
             (x.message ? '<input type="checkbox" data-wall="' + esc(x.id) + '"' + (x.show ? ' checked' : '') + ' aria-label="Show this blessing on the site">' : '') + '</td></tr>';
         }).join('') + '</table></div><p style="margin-top:.6rem"><button class="btn ghost sm" type="button" id="csv">Download as spreadsheet (CSV)</button></p>';
-      $$('[data-wall]').forEach(function (c) { c.onchange = function () { call('approve', { slug: h.slug, token: h.token, id: c.dataset.wall, show: c.checked }).then(function () { toast(c.checked ? 'Shown on your blessings wall' : 'Hidden from the wall'); }).catch(function (e) { c.checked = !c.checked; toast(e.message); }); }; });
+      $$('[data-wall]').forEach(function (c) { c.onchange = function () { authed('approve', { slug: h.slug, token: h.token, id: c.dataset.wall, show: c.checked }).then(function () { toast(c.checked ? 'Shown on your blessings wall' : 'Hidden from the wall'); }).catch(function (e) { c.checked = !c.checked; toast(e.message); }); }; });
       $('#csv').onclick = function () {
         var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-        var rows = [['Received', 'Name', 'Phone', 'Coming', 'Guests', 'Functions', 'Message']].concat(r.map(function (x) { return [x.at, x.name, x.phone, x.declined ? 'No' : 'Yes', x.party, x.events, x.message]; }));
+        var rows = [['Received', 'Name', 'Phone', 'Coming', 'Guests', 'Functions', 'Message']].concat(r.map(function (x) { return [x.at, x.name, x.phone, x.declined ? 'No' : 'Yes', x.party, fns(x.events), x.message]; }));
         save(new Blob(['﻿' + rows.map(function (row) { return row.map(q).join(','); }).join('\r\n')], { type: 'text/csv' }), h.slug + '-replies.csv');
       };
     }).catch(function (e) { box.innerHTML = '<p class="note">' + esc(e.message) + '</p>'; });
@@ -761,7 +764,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;
     var off = $('#offline'); if (off) off.onclick = function () {
       if (!off.dataset.sure) { off.dataset.sure = '1'; off.textContent = 'Tap again to take your site offline'; setTimeout(function () { if (off.isConnected) { off.textContent = 'Take offline'; delete off.dataset.sure; } }, 3500); return; }
-      call('unpublish', { slug: S.hosted.slug, token: S.hosted.token }).then(function () { S.hosted.live = false; changed(true); hosts(); toast('Your site is offline. Publish again any time.'); }).catch(function (e) { toast(e.message); });
+      authed('unpublish', { slug: S.hosted.slug, token: S.hosted.token }).then(function () { S.hosted.live = false; changed(true); hosts(); toast('Your site is offline. Publish again any time.'); }).catch(function (e) { toast(e.message); });
     };
   }
   function dns(rows) { return '<table class="dns"><tr><th>Type</th><th>Name</th><th>Value</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + esc(r[1]) + '</code></td><td><code>' + esc(r[2]) + '</code></td></tr>'; }).join('') + '</table>'; }

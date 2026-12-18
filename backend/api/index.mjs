@@ -62,6 +62,12 @@ async function site(slug) {
   return r.Item || null;
 }
 
+// owner = the site's edit key, or the signed-in Google account that claimed it
+async function mine(item, b) {
+  if (owns(item, b.token)) return true;
+  if (!item || !item.owner || !b.session) return false;
+  return (await who(b.session)) === item.owner.S;
+}
 function owns(item, token) {
   if (!item || !token) return false;
   const a = Buffer.from(item.tokenHash.S, 'hex'), b = Buffer.from(sha(token), 'hex');
@@ -200,7 +206,7 @@ async function payWebhook(event, raw) {
 
 async function done(b) {
   const slug = String(b.slug || ''), item = await site(slug);
-  if (!owns(item, b.token)) return out(403, { error: 'Not your site.' });
+  if (!(await mine(item, b))) return out(403, { error: 'Not your site.' });
   try { await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: `sites/${slug}/index.html` })); }
   catch { return out(400, { error: 'The page did not upload. Please try again.' }); }
   await ddb.send(new UpdateItemCommand({
@@ -214,7 +220,7 @@ async function done(b) {
 
 async function unpublish(b) {
   const slug = String(b.slug || ''), item = await site(slug);
-  if (!owns(item, b.token)) return out(403, { error: 'Not your site.' });
+  if (!(await mine(item, b))) return out(403, { error: 'Not your site.' });
   await s3.send(new DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: Object.keys(FILES).map((n) => ({ Key: `sites/${slug}/${n}` })) } }));
   await ddb.send(new UpdateItemCommand({
     TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET #s = :s', ExpressionAttributeNames: { '#s': 'status' }, ExpressionAttributeValues: { ':s': S('offline') }
@@ -264,7 +270,7 @@ async function wishes(slug) {
 
 async function replies(b) {
   const slug = String(b.slug || ''), item = await site(slug);
-  if (!owns(item, b.token)) return out(403, { error: 'Not your site.' });
+  if (!(await mine(item, b))) return out(403, { error: 'Not your site.' });
   const days = await statRows(`${slug}.${ZONE}`, 120);
   const sum = (k) => days.reduce((n, d) => n + (d[k] || 0), 0);
   return out(200, { slug, status: item.status?.S, replies: await rsvpRows(slug), visits: { views: sum('views'), visitors: sum('visitors') } });
@@ -272,7 +278,7 @@ async function replies(b) {
 
 async function approve(b) {
   const slug = String(b.slug || ''), item = await site(slug);
-  if (!owns(item, b.token)) return out(403, { error: 'Not your site.' });
+  if (!(await mine(item, b))) return out(403, { error: 'Not your site.' });
   try {
     await ddb.send(new UpdateItemCommand({
       TableName: TABLE, Key: { pk: pk(slug), sk: S('RSVP#' + String(b.id || '')) }, ConditionExpression: 'attribute_exists(pk)',
