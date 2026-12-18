@@ -669,6 +669,13 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>.</p>';
   }
+  function setPrice(p, was) {
+    p = p || 0; was = was || 0; if (p === PRICE && was === WAS) return;
+    PRICE = p; WAS = was;
+    var b = $('#publish'), n = $('#pay-note');
+    if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now';
+    if (n) { n.hidden = !PRICE; n.innerHTML = 'One-time ₹' + PRICE.toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.'; }
+  }
   var subT;
   function checkSub() {
     var el = $('#sub'), msg = $('#sub-msg'); if (!el || el.disabled) return;
@@ -679,7 +686,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       call('check?slug=' + encodeURIComponent(v)).then(function (d) {
         if (hostSlug($('#sub') && $('#sub').value) !== v) return;
         msg.className = 'pub-msg ' + (d.free ? 'ok' : 'bad'); msg.textContent = d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
-        if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; WAS = d.was || 0; var y = scrollY; hosts(); scrollTo(0, y); }
+        setPrice(d.price, d.was);
       }).catch(function () { msg.textContent = ''; });
     }, 350);
   }
@@ -758,7 +765,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function bindPub() {
     var sub = $('#sub'); if (sub) { sub.oninput = checkSub; checkSub(); }
     // a reserved address (input locked) still needs the current price for its button
-    if (sub && sub.disabled && !(S.hosted && S.hosted.live)) call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) { if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; WAS = d.was || 0; var y = scrollY; hosts(); scrollTo(0, y); } }).catch(function () {});
+    if (sub && sub.disabled && !(S.hosted && S.hosted.live)) call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) { setPrice(d.price, d.was); }).catch(function () {});
     $('#publish').onclick = publishSite;
     var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
     var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;
