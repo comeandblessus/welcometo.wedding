@@ -452,7 +452,8 @@ export async function handler(event) {
     if (method === 'GET' && path === '/check') {
       const slug = String(q.slug || '').toLowerCase(), bad = okSlug(slug);
       if (bad) return out(200, { slug, free: false, reason: bad, price: PAYMENTS ? PRICE : 0, was: PAYMENTS ? WAS : 0 });
-      return out(200, { slug, free: !(await site(slug)), price: PAYMENTS ? PRICE : 0, was: PAYMENTS ? WAS : 0 });
+      const item = await site(slug), due = PAYMENTS && !(item && isPaid(item));   // an address that is already paid publishes free
+      return out(200, { slug, free: !item, price: due ? PRICE : 0, was: due ? WAS : 0 });
     }
     if (method === 'POST' && path === '/publish') return await publish(b);
     if (method === 'POST' && path === '/done') return await done(b);

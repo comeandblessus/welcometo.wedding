@@ -180,7 +180,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 </head>
 <body>
 <header class="top">
-  <a class="logo" href="/"><img src="/assets/brand/logo.svg" alt="" width="32" height="32"><b>Welcome <i>To</i> Wedding</b></a>
+  <a class="logo" href="/" aria-label="Welcome To Wedding home"><img src="/assets/brand/logo.svg" alt="" width="32" height="32"><b>Welcome <i>To</i> Wedding</b></a>
   <nav class="steps" id="steps" aria-label="Steps"></nav>
   <div class="acct" id="acct" hidden></div>
 </header>
@@ -665,7 +665,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
-      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now, free') + '</button>' +
+      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now') + '</button>' +
       '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>.</p>';
   }
@@ -848,7 +848,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     body = body || {}; body.session = acct && acct.session;
     return call(path, body).catch(function (e) { if (/sign in again/i.test(e.message)) signedOut('Please sign in again to keep saving to your account.'); throw e; });
   }
-  window.cloudLater = function () { if (!acct) return; clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 2500); $('#saved').textContent = 'Saving…'; };
+  window.cloudLater = function () { if (!acct) return; if (!S.bride.name.trim() && !S.groom.name.trim() && !S.pid) return; /* nothing worth saving yet, e.g. right after Start over */ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 2500); $('#saved').textContent = 'Saving…'; };
   function cloudSave() {
     if (!acct) return Promise.resolve();
     if (cloudBusy) { cloudAgain = true; return Promise.resolve(); }
