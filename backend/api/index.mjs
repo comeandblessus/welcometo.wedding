@@ -30,6 +30,7 @@ const { TABLE, BUCKET, DIST_ID, ZONE = 'welcometo.wedding', ADMIN_KEY = '', SALT
 const { RAZORPAY_KEY_ID = '', RAZORPAY_KEY_SECRET = '', RAZORPAY_WEBHOOK_SECRET = '', PRICE_INR = '1999' } = process.env;
 const PAYMENTS = !!(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);   // off until keys are configured: publishing stays free
 const PRICE = Math.max(1, parseInt(PRICE_INR, 10) || 1999);
+const WAS = Math.max(PRICE, parseInt(process.env.LIST_PRICE_INR, 10) || PRICE);   // usual price, shown struck through
 const FREE_BEFORE = '2026-12-18T00:00:00Z';                     // addresses claimed before payments existed stay free
 const REGION = process.env.AWS_REGION;
 const ddb = new DynamoDBClient({});
@@ -138,7 +139,7 @@ async function publish(b) {
 
 /* ---------------- payments (Razorpay) ---------------- */
 function isPaid(item) { return !PAYMENTS || !!item.paid?.BOOL || (item.created?.S || '') < FREE_BEFORE; }
-function needPay(slug, token) { return out(402, { error: 'payment required', pay: true, amount: PRICE, currency: 'INR', slug, ...(token ? { token } : {}) }); }
+function needPay(slug, token) { return out(402, { error: 'payment required', pay: true, amount: PRICE, was: WAS, currency: 'INR', slug, ...(token ? { token } : {}) }); }
 const rzAuth = () => 'Basic ' + Buffer.from(RAZORPAY_KEY_ID + ':' + RAZORPAY_KEY_SECRET).toString('base64');
 async function rz(path, body) {
   let r;
@@ -444,8 +445,8 @@ export async function handler(event) {
   try {
     if (method === 'GET' && path === '/check') {
       const slug = String(q.slug || '').toLowerCase(), bad = okSlug(slug);
-      if (bad) return out(200, { slug, free: false, reason: bad, price: PAYMENTS ? PRICE : 0 });
-      return out(200, { slug, free: !(await site(slug)), price: PAYMENTS ? PRICE : 0 });
+      if (bad) return out(200, { slug, free: false, reason: bad, price: PAYMENTS ? PRICE : 0, was: PAYMENTS ? WAS : 0 });
+      return out(200, { slug, free: !(await site(slug)), price: PAYMENTS ? PRICE : 0, was: PAYMENTS ? WAS : 0 });
     }
     if (method === 'POST' && path === '/publish') return await publish(b);
     if (method === 'POST' && path === '/done') return await done(b);

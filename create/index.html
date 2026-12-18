@@ -135,7 +135,7 @@ table.dns{width:100%;border-collapse:collapse;font-size:.85rem;margin:.4rem 0 1r
 table.dns th,table.dns td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
 table.dns th{font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg2)}
 .sub-row .suffix{align-self:center;color:var(--muted);font-size:.9rem;white-space:nowrap}
-.pay-note{font-size:.8rem;color:var(--muted);margin:.5rem 0 0}
+.pay-note{font-size:.8rem;color:var(--muted);margin:.5rem 0 0}.pay-note s{opacity:.7}.pay-note .off{color:#2e7d4f;font-weight:500}
 .pub-msg{font-size:.82rem;margin:-.6rem 0 .9rem;min-height:1.1em;color:var(--muted)}.pub-msg.ok{color:#2e7d4f}.pub-msg.bad{color:#b3261e}
 .live{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin:.2rem 0 1rem;display:grid;gap:.6rem}
 .live a.url{font-size:1.05rem;color:var(--maroon);word-break:break-all;font-weight:500}
@@ -297,20 +297,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     <section class="step" data-step="publish">
       <p class="kicker">Step 6 of 6</p>
       <h2>Publish your <em>site</em></h2>
-      <p class="lead">Get a free address like <b>riddhi-yash.welcometo.wedding</b> in one tap, or download your site and put it on a domain like <b>riddhiwedsyash.com</b>. Either way you share one link with every family.</p>
+      <p class="lead">Pick your address, like <b>riddhi-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
       <ul class="check" id="checklist"></ul>
-      <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-host="us">Publish with us</button><button role="tab" aria-selected="false" data-host="netlify">Netlify</button><button role="tab" aria-selected="false" data-host="github">GitHub Pages</button><button role="tab" aria-selected="false" data-host="cloudflare">Cloudflare</button></div>
       <div id="hosts"></div>
-      <div id="own" hidden>
-      <label class="f"><span>Your domain</span>
-        <div class="domain-row"><input data-k="domain" id="domain" placeholder="riddhiwedsyash.com" autocapitalize="off" spellcheck="false"><a class="btn ghost sm" id="find" target="_blank" rel="noopener" href="#">Check</a></div></label>
-      <div class="sugg" id="sugg"></div>
-      <div class="dl">
-        <button class="btn gold" type="button" id="dl-zip">⬇ Download your site (ZIP)</button>
-        <div style="display:flex;gap:.5rem;flex-wrap:wrap"><button class="btn ghost sm" type="button" id="dl-html">Only index.html</button></div>
-      </div>
-      <p class="note">The ZIP has <b>index.html</b>, a WhatsApp preview image (<b>og.jpg</b>), a <b>CNAME</b> file with your domain and these steps in <b>README.txt</b>. Your site loads its themes and artwork from welcometo.wedding, so it stays light and gets our improvements automatically.</p>
-            </div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem"><button class="btn ghost sm" type="button" id="dl-json">Save project</button><label class="btn ghost sm">Open project<input type="file" accept=".json,application/json" id="open-json" hidden></label></div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
@@ -630,6 +619,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     $('#checklist').innerHTML = items.filter(Boolean).map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '">' + esc(x[1]) + '</li>'; }).join('');
   }
   function suggestions() {
+    if (!$('#sugg')) return;  // own-domain ideas: not shown any more (sites publish to welcometo.wedding)
     var b = slugify(S.bride.name).replace(/-/g, ''), g = slugify(S.groom.name).replace(/-/g, '');
     if (!b || !g) { $('#sugg').innerHTML = ''; return; }
     var list = [b + 'weds' + g + '.com', b + 'and' + g + '.in', g + b + '.wedding', b + '-' + g + '.com', 'the' + g + b + 'wedding.com'];
@@ -650,14 +640,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         dns([['CNAME', 'www', '<your-project>.pages.dev']]) + '<p class="note">For the bare domain (without www), Cloudflare asks you to move the domain\'s nameservers to Cloudflare. It is free.</p>',
       us: API ? pubHtml() : '<ol><li>Download your site (ZIP) above.</li><li>Email it to <b>comeandblessus@gmail.com</b> and we will put it online for you.</li></ol>'
     };
-    $('#hosts').innerHTML = '<div class="host on">' + T[host] + '</div>';
-    $('#own').hidden = host === 'us'; checklist();
-    if (host === 'us' && API) bindPub();
+    $('#hosts').innerHTML = '<div class="host on">' + T.us + '</div>';
+    checklist();
+    if (API) bindPub();
   }
   /* ---------- publish with us: <slug>.welcometo.wedding (AWS backend, see /backend) ---------- */
   var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
   var ZONE = 'welcometo.wedding';
-  var PRICE = 0;  // rupees to publish; the backend says (0 = free) via /check and the 402 reply
+  var PRICE = 0, WAS = 0;  // rupees to publish (0 = free) and the usual price before the discount; the backend says via /check
   function hostSlug(v) { return slugify(v).replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 40); }
   function call(path, body) {
     return fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
@@ -674,10 +664,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. Your edit key is saved in this browser and in <b>Save project</b>: keep that file to edit from another device.</p></div><div id="replies"></div>';
-    return '<label class="f"><span>Your free address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
+    return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
       '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now, free') + '</button>' +
-      '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
-      '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>. Want your own domain instead? Download the ZIP and use the other tabs.</p>';
+      '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
+      '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>.</p>';
   }
   var subT;
   function checkSub() {
@@ -689,7 +679,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       call('check?slug=' + encodeURIComponent(v)).then(function (d) {
         if (hostSlug($('#sub') && $('#sub').value) !== v) return;
         msg.className = 'pub-msg ' + (d.free ? 'ok' : 'bad'); msg.textContent = d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
-        if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; var y = scrollY; hosts(); scrollTo(0, y); }
+        if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; WAS = d.was || 0; var y = scrollY; hosts(); scrollTo(0, y); }
       }).catch(function () { msg.textContent = ''; });
     }, 350);
   }
@@ -711,7 +701,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       btn.disabled = false; btn.textContent = label;
       if (e.status === 402 && e.data && e.data.pay) {
         if (e.data.token) { S.hosted = { slug: slug, token: e.data.token }; changed(true); }
-        PRICE = e.data.amount || PRICE;
+        PRICE = e.data.amount || PRICE; WAS = e.data.was || WAS;
         return payFor(slug).then(function (ok) { if (ok) publishSite(); });
       }
       toast(e.message); var m = $('#sub-msg'); if (m) { m.className = 'pub-msg bad'; m.textContent = e.message; }
@@ -765,7 +755,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function bindPub() {
     var sub = $('#sub'); if (sub) { sub.oninput = checkSub; checkSub(); }
     // a reserved address (input locked) still needs the current price for its button
-    if (sub && sub.disabled && !(S.hosted && S.hosted.live)) call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) { if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; var y = scrollY; hosts(); scrollTo(0, y); } }).catch(function () {});
+    if (sub && sub.disabled && !(S.hosted && S.hosted.live)) call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) { if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; WAS = d.was || 0; var y = scrollY; hosts(); scrollTo(0, y); } }).catch(function () {});
     $('#publish').onclick = publishSite;
     var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
     var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;
@@ -775,7 +765,6 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     };
   }
   function dns(rows) { return '<table class="dns"><tr><th>Type</th><th>Name</th><th>Value</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + esc(r[1]) + '</code></td><td><code>' + esc(r[2]) + '</code></td></tr>'; }).join('') + '</table>'; }
-  $$('[data-host]').forEach(function (b) { b.onclick = function () { host = b.dataset.host; $$('[data-host]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); }); hosts(); }; });
 
   // link preview image (1200x630) for WhatsApp, drawn from the theme's artwork
   function ogImage(cfg) {
@@ -807,7 +796,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     return 'Your wedding website: ' + (cfg.domain ? 'https://' + d + '/' : '') + '\n\nFiles\n  index.html  your site (open it in a browser to check it)\n  og.jpg      the picture WhatsApp shows when you share the link\n  CNAME       your domain, for GitHub Pages\n\nPut it online (pick one)\n  Netlify:  drag this folder onto https://app.netlify.com/drop, then add ' + d + ' under Domain management.\n            DNS: A @ 75.2.60.5   and   CNAME www <your-site>.netlify.app\n  GitHub Pages: upload these files to a repository, Settings > Pages > Deploy from branch (main).\n            DNS: A @ 185.199.108.153 / .109.153 / .110.153 / .111.153   and   CNAME www <you>.github.io\n  Cloudflare Pages: Workers & Pages > Create > Pages > Upload assets, then Custom domains > ' + d + '\n\nTo change details later, open https://welcometo.wedding/create/ and use "Open project" with your saved project file,\nor edit the WEDDING section near the top of index.html.\n';
   }
   function ready() { if (!S.bride.name || !S.groom.name) { toast('Add both names first'); go(1); return false; } if (!toWedding(S).events.length) { toast('Add at least one function'); go(2); return false; } return true; }
-  $('#dl-zip').onclick = function () {
+  if ($('#dl-zip')) $('#dl-zip').onclick = function () {
     if (!ready() || needAuth(function () { $('#dl-zip').click(); })) return;
     if (!window.JSZip) { toast('Could not load the ZIP tool. Use "Only index.html".'); return; }
     var cfg = toWedding(S), z = new JSZip(), btn = this; btn.disabled = true; btn.textContent = 'Preparing…';
@@ -816,7 +805,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       save(b, cfg.slug + '-wedding-site.zip'); btn.disabled = false; btn.textContent = '⬇ Download your site (ZIP)'; toast('Downloaded. Next: put it online, below.');
     });
   };
-  $('#dl-html').onclick = function () { if (!ready() || needAuth(function () { $('#dl-html').click(); })) return; var cfg = toWedding(S); save(new Blob([buildHtml(cfg)], { type: 'text/html' }), 'index.html'); };
+  if ($('#dl-html')) $('#dl-html').onclick = function () { if (!ready() || needAuth(function () { $('#dl-html').click(); })) return; var cfg = toWedding(S); save(new Blob([buildHtml(cfg)], { type: 'text/html' }), 'index.html'); };
   $('#dl-json').onclick = function () { save(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), toWedding(S).slug + '-project.json'); toast('Project saved. Open it here any time to edit.'); };
   $('#open-json').onchange = function () {
     var f = this.files[0]; if (!f) return; var r = new FileReader();

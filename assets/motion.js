@@ -97,6 +97,8 @@
   }
 
   function countUp(el) {
+    // animate only the leading text (keeps markup such as a struck-through old price intact)
+    if (el.firstChild && el.firstChild.nodeType === 3) el = { get textContent() { return this.n.textContent; }, set textContent(v) { this.n.textContent = v; }, n: el.firstChild };
     var txt = el.textContent, m = txt.match(/[\d,]+/); if (!m) return;
     var to = +m[0].replace(/,/g, ''), t0 = performance.now(), dur = 1100;
     (function step(now) {
