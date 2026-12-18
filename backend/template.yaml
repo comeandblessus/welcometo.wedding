@@ -21,6 +21,21 @@ Parameters:
   Salt:
     Type: String
     NoEcho: true
+  RazorpayKeyId:
+    Type: String
+    Default: ''
+  RazorpayKeySecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+  RazorpayWebhookSecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+  PriceInr:
+    Type: String
+    Default: '1999'
+    Description: price to publish a site, in rupees
   GoogleClientId:
     Type: String
     Default: ''
@@ -157,7 +172,7 @@ Resources:
       Role: !GetAtt ApiRole.Arn
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }
       Environment:
-        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId }
+        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, PRICE_INR: !Ref PriceInr }
 
   ApiUrl:
     Type: AWS::Lambda::Url

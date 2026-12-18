@@ -3,6 +3,7 @@
 #   ./backend/deploy.sh cert     request (or show) the *.welcometo.wedding certificate and the DNS record that proves you own the domain
 #   ./backend/deploy.sh deploy   package the API and create/update the stack (needs the certificate to be issued)
 #   ./backend/deploy.sh info     print the stack outputs
+#   RZP=test ./backend/deploy.sh deploy   deploy with the Razorpay test keys (payments in test mode)
 # Settings: PROFILE (default wtw), REGION (default us-east-2: the organization only allows us-east-1, us-east-2, us-west-2), ZONE (default welcometo.wedding)
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -16,6 +17,8 @@ if [ ! -f "$SECRETS" ]; then
   printf 'ADMIN_KEY=%s\nSALT=%s\n' "$(openssl rand -hex 16)" "$(openssl rand -hex 24)" > "$SECRETS"
 fi
 . "$SECRETS"
+# Razorpay: live keys (RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET) switch payments on; RZP=test deploys the test keys instead; none = publishing stays free
+if [ "${RZP:-}" = test ]; then RAZORPAY_KEY_ID="${RAZORPAY_TEST_KEY_ID:-}"; RAZORPAY_KEY_SECRET="${RAZORPAY_TEST_KEY_SECRET:-}"; fi
 
 cert_arn() { aws acm list-certificates --region us-east-1 --query "CertificateSummaryList[?DomainName=='*.$ZONE'].CertificateArn | [0]" --output text; }
 
@@ -44,7 +47,7 @@ case "${1:-}" in
     aws s3 cp "$TMP/api.zip" "s3://$CODE_BUCKET/$KEY" --region "$REGION" >/dev/null
     aws cloudformation deploy --region "$REGION" --stack-name "$STACK" --template-file template.yaml \
       --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
-      --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}"
+      --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}" RazorpayKeyId="${RAZORPAY_KEY_ID:-}" RazorpayKeySecret="${RAZORPAY_KEY_SECRET:-}" RazorpayWebhookSecret="${RAZORPAY_WEBHOOK_SECRET:-}" PriceInr="${PRICE_INR:-1999}"
     SITES=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='SitesBucket'].OutputValue" --output text)
     aws s3 cp 404.html "s3://$SITES/_404.html" --region "$REGION" --content-type 'text/html; charset=utf-8' --cache-control 'public, max-age=300' >/dev/null
     "$0" info

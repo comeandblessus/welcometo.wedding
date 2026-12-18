@@ -135,6 +135,7 @@ table.dns{width:100%;border-collapse:collapse;font-size:.85rem;margin:.4rem 0 1r
 table.dns th,table.dns td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid var(--line)}
 table.dns th{font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg2)}
 .sub-row .suffix{align-self:center;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.pay-note{font-size:.8rem;color:var(--muted);margin:.5rem 0 0}
 .pub-msg{font-size:.82rem;margin:-.6rem 0 .9rem;min-height:1.1em;color:var(--muted)}.pub-msg.ok{color:#2e7d4f}.pub-msg.bad{color:#b3261e}
 .live{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin:.2rem 0 1rem;display:grid;gap:.6rem}
 .live a.url{font-size:1.05rem;color:var(--maroon);word-break:break-all;font-weight:500}
@@ -656,10 +657,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   /* ---------- publish with us: <slug>.welcometo.wedding (AWS backend, see /backend) ---------- */
   var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
   var ZONE = 'welcometo.wedding';
+  var PRICE = 0;  // rupees to publish; the backend says (0 = free) via /check and the 402 reply
   function hostSlug(v) { return slugify(v).replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 40); }
   function call(path, body) {
     return fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Something went wrong. Please try again.'); return d; }); });
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Something went wrong. Please try again.'); e.status = r.status; e.data = d; throw e; } return d; }); });
   }
   function upload(form, blob) {
     var fd = new FormData(); Object.keys(form.fields).forEach(function (k) { fd.append(k, form.fields[k]); }); fd.append('file', blob);
@@ -673,7 +675,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. Your edit key is saved in this browser and in <b>Save project</b>: keep that file to edit from another device.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your free address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
-      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : 'Publish now, free') + '</button>' +
+      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now, free') + '</button>' +
+      '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>. Want your own domain instead? Download the ZIP and use the other tabs.</p>';
   }
   var subT;
@@ -686,6 +689,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       call('check?slug=' + encodeURIComponent(v)).then(function (d) {
         if (hostSlug($('#sub') && $('#sub').value) !== v) return;
         msg.className = 'pub-msg ' + (d.free ? 'ok' : 'bad'); msg.textContent = d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
+        if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; var y = scrollY; hosts(); scrollTo(0, y); }
       }).catch(function () { msg.textContent = ''; });
     }, 350);
   }
@@ -703,7 +707,41 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       });
     }).then(function () { return call('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
       S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast('Live at ' + slug + '.' + ZONE);
-    }).catch(function (e) { btn.disabled = false; btn.textContent = label; toast(e.message); var m = $('#sub-msg'); if (m) { m.className = 'pub-msg bad'; m.textContent = e.message; } });
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = label;
+      if (e.status === 402 && e.data && e.data.pay) {
+        if (e.data.token) { S.hosted = { slug: slug, token: e.data.token }; changed(true); }
+        PRICE = e.data.amount || PRICE;
+        return payFor(slug).then(function (ok) { if (ok) publishSite(); });
+      }
+      toast(e.message); var m = $('#sub-msg'); if (m) { m.className = 'pub-msg bad'; m.textContent = e.message; }
+    });
+  }
+  // Razorpay Checkout for publishing an address; resolves true once the backend has verified the payment
+  var rzLoad = null;
+  function payFor(slug) {
+    if (!rzLoad) rzLoad = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = ok; sc.onerror = function () { rzLoad = null; no(new Error('Could not load the payment page. Check your connection and try again.')); }; document.head.appendChild(sc); });
+    var btn = $('#publish'); if (btn) { btn.disabled = true; btn.textContent = 'Opening payment…'; }
+    var reset = function () { var b = $('#publish'); if (b) { b.disabled = false; b.textContent = 'Publish for ₹' + PRICE.toLocaleString('en-IN'); } };
+    return rzLoad.then(function () { return authed('pay/order', { slug: slug }); }).then(function (o) {
+      if (o.paid) return true;
+      return new Promise(function (resolve) {
+        var rp = new window.Razorpay({
+          key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
+          name: 'Welcome To Wedding', description: 'Publish ' + slug + '.' + ZONE, image: location.origin + '/apple-touch-icon.png',
+          prefill: { name: o.name, email: o.email }, notes: { slug: slug }, theme: { color: '#7a1f2b' },
+          handler: function (r) {
+            if (btn) btn.textContent = 'Confirming payment…';
+            authed('pay/verify', { slug: slug, razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature })
+              .then(function () { if (S.hosted) S.hosted.paid = true; changed(true); toast('Payment received. Publishing your site…'); if (window.wtwTrack) wtwTrack('paid'); resolve(true); })
+              .catch(function (e) { reset(); toast(e.message + ' If money was taken, email comeandblessus@gmail.com and we will sort it out.'); resolve(false); });
+          },
+          modal: { ondismiss: function () { reset(); toast('Payment cancelled. Your site is saved; publish whenever you are ready.'); resolve(false); } }
+        });
+        rp.on('payment.failed', function (r) { toast('Payment failed: ' + ((r.error && r.error.description) || 'please try again')); });
+        rp.open();
+      });
+    }).catch(function (e) { reset(); toast(e.message); return false; });
   }
   function showReplies() {
     var box = $('#replies'), h = S.hosted; box.innerHTML = '<p class="note">Loading replies…</p>';
@@ -726,6 +764,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function bindPub() {
     var sub = $('#sub'); if (sub) { sub.oninput = checkSub; checkSub(); }
+    // a reserved address (input locked) still needs the current price for its button
+    if (sub && sub.disabled && !(S.hosted && S.hosted.live)) call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) { if ((d.price || 0) !== PRICE) { PRICE = d.price || 0; var y = scrollY; hosts(); scrollTo(0, y); } }).catch(function () {});
     $('#publish').onclick = publishSite;
     var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
     var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;

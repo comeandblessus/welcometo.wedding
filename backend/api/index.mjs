@@ -16,6 +16,9 @@
 //   POST /project/save {session, id?, title, slug?, live?}   upsert; returns an S3 upload form for the project JSON
 //   POST /project/load {session, id}       returns a short-lived download link for the project JSON
 //   POST /project/delete {session, id}
+//   POST /pay/order {session, slug}        Razorpay order for publishing this address (price set on the server)
+//   POST /pay/verify {session, slug, razorpay_order_id, razorpay_payment_id, razorpay_signature}
+//   POST /pay/webhook                      Razorpay webhook (payment.captured / order.paid), signed with RAZORPAY_WEBHOOK_SECRET
 //
 // The owner token is created on first publish and returned once; only its SHA-256 is stored.
 import crypto from 'node:crypto';
@@ -24,6 +27,10 @@ import { S3Client, HeadObjectCommand, DeleteObjectsCommand } from '@aws-sdk/clie
 import { CloudFrontClient, CreateInvalidationCommand } from '@aws-sdk/client-cloudfront';
 
 const { TABLE, BUCKET, DIST_ID, ZONE = 'welcometo.wedding', ADMIN_KEY = '', SALT = '', GOOGLE_CLIENT_ID = '' } = process.env;
+const { RAZORPAY_KEY_ID = '', RAZORPAY_KEY_SECRET = '', RAZORPAY_WEBHOOK_SECRET = '', PRICE_INR = '1999' } = process.env;
+const PAYMENTS = !!(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);   // off until keys are configured: publishing stays free
+const PRICE = Math.max(1, parseInt(PRICE_INR, 10) || 1999);
+const FREE_BEFORE = '2026-12-18T00:00:00Z';                     // addresses claimed before payments existed stay free
 const REGION = process.env.AWS_REGION;
 const ddb = new DynamoDBClient({});
 const s3 = new S3Client({});
@@ -112,6 +119,7 @@ async function publish(b) {
   if (item) {
     if (item.owner?.S !== sub && !owns(item, b.token)) return out(409, { error: 'That address is taken. Try another.' });
     if (!item.owner) await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET #o = :o', ExpressionAttributeNames: { '#o': 'owner' }, ExpressionAttributeValues: { ':o': S(sub) } }));
+    if (!isPaid(item)) return needPay(slug);
     return out(200, { slug, url: live(slug), uploads: forms(slug) });
   }
   const token = crypto.randomBytes(24).toString('base64url');
@@ -124,7 +132,69 @@ async function publish(b) {
     if (e.name === 'ConditionalCheckFailedException') return out(409, { error: 'That address was just taken. Try another.' });
     throw e;
   }
+  if (PAYMENTS) return needPay(slug, token);
   return out(200, { slug, token, url: live(slug), uploads: forms(slug) });
+}
+
+/* ---------------- payments (Razorpay) ---------------- */
+function isPaid(item) { return !PAYMENTS || !!item.paid?.BOOL || (item.created?.S || '') < FREE_BEFORE; }
+function needPay(slug, token) { return out(402, { error: 'payment required', pay: true, amount: PRICE, currency: 'INR', slug, ...(token ? { token } : {}) }); }
+const rzAuth = () => 'Basic ' + Buffer.from(RAZORPAY_KEY_ID + ':' + RAZORPAY_KEY_SECRET).toString('base64');
+async function rz(path, body) {
+  let r;
+  for (let i = 0; i < 3; i++) {   // Razorpay answers 429 / 5xx now and then: retry briefly
+    r = await fetch('https://api.razorpay.com/v1/' + path, { method: body ? 'POST' : 'GET', headers: { authorization: rzAuth(), 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status !== 429 && r.status < 500) break;
+    await new Promise((ok) => setTimeout(ok, 600 * (i + 1)));
+  }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { console.error('razorpay', path, r.status, JSON.stringify(d).slice(0, 300)); throw new Error('payment provider error'); }
+  return d;
+}
+async function markPaid(slug, info) {
+  await ddb.send(new UpdateItemCommand({
+    TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, ConditionExpression: 'attribute_exists(pk)',
+    UpdateExpression: 'SET paid = :t, paidAt = :at, paymentId = :pid, paidAmount = :amt',
+    ExpressionAttributeValues: { ':t': { BOOL: true }, ':at': S(new Date().toISOString()), ':pid': S(info.paymentId), ':amt': { N: String(info.amount) } }
+  }));
+  await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: S('PAY#' + info.paymentId), sk: S('META'), slug: S(slug), orderId: S(info.orderId || ''), amount: { N: String(info.amount) }, at: S(new Date().toISOString()), via: S(info.via) } }));
+}
+async function payOrder(b) {
+  if (!PAYMENTS) return out(400, { error: 'Payments are not switched on yet.' });
+  const sub = await who(b.session); if (!sub) return out(401, { error: 'Please sign in again.' });
+  const slug = String(b.slug || ''), item = await site(slug);
+  if (!item || item.owner?.S !== sub) return out(403, { error: 'Not your site.' });
+  if (isPaid(item)) return out(200, { paid: true });
+  const order = await rz('orders', { amount: PRICE * 100, currency: 'INR', receipt: ('site-' + slug).slice(0, 40), notes: { slug, sub } });
+  await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET orderId = :o', ExpressionAttributeValues: { ':o': S(order.id) } }));
+  const u = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('USER#' + sub), sk: S('META') } }))).Item || {};
+  return out(200, { keyId: RAZORPAY_KEY_ID, orderId: order.id, amount: order.amount, currency: order.currency, slug, email: u.email?.S || '', name: u.name?.S || '' });
+}
+async function payVerify(b) {
+  if (!PAYMENTS) return out(400, { error: 'Payments are not switched on yet.' });
+  const sub = await who(b.session); if (!sub) return out(401, { error: 'Please sign in again.' });
+  const slug = String(b.slug || ''), item = await site(slug);
+  if (!item || item.owner?.S !== sub) return out(403, { error: 'Not your site.' });
+  if (isPaid(item)) return out(200, { paid: true });
+  const oid = String(b.razorpay_order_id || ''), pid = String(b.razorpay_payment_id || ''), sig = String(b.razorpay_signature || '');
+  if (!oid || oid !== item.orderId?.S) return out(400, { error: 'That payment is for a different order.' });
+  const want = Buffer.from(crypto.createHmac('sha256', RAZORPAY_KEY_SECRET).update(oid + '|' + pid).digest('hex')), got = Buffer.from(sig);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return out(400, { error: 'We could not confirm that payment.' });
+  const p = await rz('payments/' + encodeURIComponent(pid));
+  if (p.order_id !== oid || !['captured', 'authorized'].includes(p.status)) return out(400, { error: 'That payment has not gone through yet.' });
+  await markPaid(slug, { paymentId: pid, orderId: oid, amount: p.amount, via: 'checkout' });
+  return out(200, { paid: true });
+}
+async function payWebhook(event, raw) {
+  const sig = (event.headers || {})['x-razorpay-signature'] || '';
+  if (!RAZORPAY_WEBHOOK_SECRET || !sig) return out(400, { error: 'unsigned' });
+  const want = Buffer.from(crypto.createHmac('sha256', RAZORPAY_WEBHOOK_SECRET).update(raw).digest('hex')), got = Buffer.from(sig);
+  if (want.length !== got.length || !crypto.timingSafeEqual(want, got)) return out(400, { error: 'bad signature' });
+  const e = JSON.parse(raw), pay = e.payload?.payment?.entity;
+  if (!pay || !['payment.captured', 'order.paid'].includes(e.event)) return out(200, { ok: true });
+  const slug = String(pay.notes?.slug || ''), item = slug && await site(slug);
+  if (item && !item.paid?.BOOL && item.orderId?.S === pay.order_id) await markPaid(slug, { paymentId: pay.id, orderId: pay.order_id, amount: pay.amount, via: 'webhook' });
+  return out(200, { ok: true });
 }
 
 async function done(b) {
@@ -368,19 +438,22 @@ export async function handler(event) {
   if (event.isBase64Encoded) raw = Buffer.from(raw, 'base64').toString('utf8');
   if (raw.length > 20000) return out(413, { error: 'too large' });
   let b = {};
+  if (method === 'POST' && path === '/pay/webhook') { try { return await payWebhook(event, raw); } catch (e) { console.error(e); return out(500, { error: 'x' }); } }
   if (method === 'POST' && path === '/m') { try { return await metric(event, raw); } catch (e) { console.error(e); return { statusCode: 204 }; } }
   if (method === 'POST' && path !== '/rsvp') { try { b = JSON.parse(raw || '{}'); } catch { return out(400, { error: 'bad json' }); } }
   try {
     if (method === 'GET' && path === '/check') {
       const slug = String(q.slug || '').toLowerCase(), bad = okSlug(slug);
-      if (bad) return out(200, { slug, free: false, reason: bad });
-      return out(200, { slug, free: !(await site(slug)) });
+      if (bad) return out(200, { slug, free: false, reason: bad, price: PAYMENTS ? PRICE : 0 });
+      return out(200, { slug, free: !(await site(slug)), price: PAYMENTS ? PRICE : 0 });
     }
     if (method === 'POST' && path === '/publish') return await publish(b);
     if (method === 'POST' && path === '/done') return await done(b);
     if (method === 'POST' && path === '/unpublish') return await unpublish(b);
     if (method === 'POST' && path === '/replies') return await replies(b);
     if (method === 'POST' && path === '/approve') return await approve(b);
+    if (method === 'POST' && path === '/pay/order') return await payOrder(b);
+    if (method === 'POST' && path === '/pay/verify') return await payVerify(b);
     if (method === 'POST' && path === '/stats') return await stats(b);
     if (method === 'POST' && path === '/auth/google') return await signIn(b);
     if (method === 'POST' && (path.startsWith('/auth/') || path === '/projects' || path.startsWith('/project/'))) return await account(path, b);
