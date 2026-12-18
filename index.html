@@ -165,7 +165,8 @@ section{padding:6rem 0}
 .price .btn{min-height:44px;font-size:.72rem}
 .price.hot .btn{background:var(--gold);border-color:var(--gold);color:var(--maroon)}
 .prices.two{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));max-width:820px;margin-left:auto;margin-right:auto}
-.amt .was{font-size:1.2rem;opacity:.6;margin-left:.4rem;font-weight:400}
+.amt-row{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:.6rem 0 .1rem}.amt-row .amt{margin:0}
+.was{font-family:var(--display);font-size:1.5rem;line-height:1;opacity:.75;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--gold)}
 .amt-q{font-size:2rem}
 
 /* faq */
@@ -328,7 +329,7 @@ footer a.mail{color:var(--maroon)}
   <p class="lead" style="margin:0 auto">Pay once by UPI or card. Your site stays live for 12 months after the wedding.</p>
   <p class="offer">✦ Launch offer: 50% off every package</p>
   <div class="prices two" style="text-align:left">
-    <div class="price hot reveal"><span class="badge">50% off</span><h3>Wedding website</h3><p class="muted">The interactive website you just tried, made by you in minutes</p><p class="amt">₹999 <s class="was">₹1,999</s></p><ul><li>Any theme, English + Hindi</li><li>Unlimited functions with maps</li><li>RSVP for each function, replies in one place</li><li>Gallery, countdown, travel info</li><li>Your own address, live the same minute</li></ul><a class="btn" href="/create/?signup=1">Open website builder →</a></div>
+    <div class="price hot reveal"><span class="badge">50% off</span><h3>Wedding website</h3><p class="muted">The interactive website you just tried, made by you in minutes</p><div class="amt-row"><p class="amt">₹999</p><s class="was" aria-label="usual price ₹1,999">₹1,999</s></div><ul><li>Any theme, English + Hindi</li><li>Unlimited functions with maps</li><li>RSVP for each function, replies in one place</li><li>Gallery, countdown, travel info</li><li>Your own address, live the same minute</li></ul><a class="btn" href="/create/?signup=1">Open website builder →</a></div>
     <div class="price reveal"><span class="badge">50% off</span><h3>Specialized website</h3><p class="muted">Something only you have, designed with our specialist</p><p class="amt amt-q">Custom quote</p><ul><li>Designed around your ideas and story</li><li>Custom theme, colours and artwork</li><li>Special features made to order</li><li>A specialist helps you from start to finish</li><li>50% off our quote during the launch</li></ul><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website">Contact our specialist</a></div>
   </div>
 </div></section>
