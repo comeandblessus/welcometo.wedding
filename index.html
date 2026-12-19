@@ -199,6 +199,14 @@ footer a.mail{color:var(--maroon)}
 .theme-acts{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
 .linkbtn.use{font-size:.85rem;color:var(--maroon);text-decoration:none;font-weight:500;padding:.5rem 0}
 .temple-acts .linkbtn.use{display:block;margin-bottom:.3rem}
+.spec{margin:auto;border:0;padding:2rem 1.6rem 1.6rem;border-radius:22px;width:min(640px,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;background:radial-gradient(circle at 50% 0,#6b1622,#3a0911 75%);color:#f6e7c8;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.spec::backdrop{background:rgba(30,8,12,.6);backdrop-filter:blur(3px)}
+.spec h2{color:#f6e7c8;font-size:clamp(1.6rem,4.5vw,2.3rem);margin:.2rem 0 .5rem}
+.spec-lead{color:#dcc293;margin:0 auto;max-width:34rem}
+.spec-x{position:absolute;top:.8rem;right:.8rem;width:44px;height:44px;border-radius:50%;border:1px solid rgba(240,213,140,.5);background:transparent;color:#f0d58c;font-size:1.1rem;cursor:pointer}
+.spec-x:hover{background:rgba(240,213,140,.15)}
+.spec .req{margin-top:1.4rem}
+.req textarea{font:inherit;font-size:1rem;letter-spacing:0;text-transform:none;color:#2f1a14;background:#fbf3e4;border:1px solid #c8962e;border-radius:12px;padding:.75rem .9rem;width:100%;resize:vertical}
 .req{max-width:640px;margin:2rem auto 0;text-align:left}
 .req-grid{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
 .req label{display:grid;gap:.35rem;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#dcc293}
@@ -330,7 +338,7 @@ footer a.mail{color:var(--maroon)}
   <p class="offer">✦ Launch offer: 50% off every package</p>
   <div class="prices two" style="text-align:left">
     <div class="price hot reveal"><span class="badge">50% off</span><h3>Wedding website</h3><p class="muted">The interactive website you just tried, made by you in minutes</p><div class="amt-row"><p class="amt">₹999</p><s class="was" aria-label="usual price ₹1,999">₹1,999</s></div><ul><li>Any theme, English + Hindi</li><li>Unlimited functions with maps</li><li>RSVP for each function, replies in one place</li><li>Gallery, countdown, travel info</li><li>Your own address, live the same minute</li></ul><a class="btn" href="/create/?signup=1">Open website builder →</a></div>
-    <div class="price reveal"><span class="badge">50% off</span><h3>Specialized website</h3><p class="muted">Something only you have, designed with our specialist</p><p class="amt amt-q">Custom quote</p><ul><li>Designed around your ideas and story</li><li>Custom theme, colours and artwork</li><li>Special features made to order</li><li>A specialist helps you from start to finish</li><li>50% off our quote during the launch</li></ul><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website">Contact our specialist</a></div>
+    <div class="price reveal"><span class="badge">50% off</span><h3>Specialized website</h3><p class="muted">Something only you have, designed with our specialist</p><p class="amt amt-q">Custom quote</p><ul><li>Designed around your ideas and story</li><li>Custom theme, colours and artwork</li><li>Special features made to order</li><li>A specialist helps you from start to finish</li><li>50% off our quote during the launch</li></ul><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website" data-spec>Contact our specialist</a></div>
   </div>
 </div></section>
 
@@ -350,24 +358,31 @@ footer a.mail{color:var(--maroon)}
 <section id="start" class="cta"><div class="wrap">
   <p class="kicker">Start your site</p>
   <h2>Let your guests come and <em>bless</em> you</h2>
-  <p class="lead">Design it yourself in the <a href="/create/?signup=1" style="color:#f0d58c">website builder</a> and publish it in minutes, or tell us your details and we'll make a preview for you within a day.</p>
+  <p class="lead">Design it yourself in the website builder and publish it in minutes. Want something one of a kind? Our specialist will design it with you.</p>
+  <div class="cta-row"><a class="btn gold" href="/create/?signup=1">Open website builder →</a><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website" data-spec>Specialized website</a></div>
+  <p class="req-alt">Already have a site? <a href="/links/">Make personal guest links →</a></p>
+</div></section>
+
+<dialog id="spec" class="spec" aria-labelledby="spec-h">
+  <button class="spec-x" type="button" aria-label="Close">✕</button>
+  <p class="kicker">Specialized website</p>
+  <h2 id="spec-h">Tell our <em>specialist</em> about your wedding</h2>
+  <p class="spec-lead">We reply within a day with ideas, a preview and a quote (50% off during the launch).</p>
   <form class="req" id="req" novalidate>
     <div class="req-grid">
       <label><span>Bride's name</span><input name="bride" autocomplete="off" required></label>
       <label><span>Groom's name</span><input name="groom" autocomplete="off" required></label>
       <label><span>Wedding date</span><input name="date" type="date"></label>
       <label><span>City</span><input name="city" placeholder="Udaipur"></label>
-      <label><span>Theme</span><select name="theme"><option value="royal">Royal Rajputana</option><option value="marigold">Marigold Mela</option><option value="ivory">Ivory Bloom</option><option value="temple">Sacred Temple</option></select></label>
-      <label><span>Plan</span><select name="plan"><option>Wedding website</option><option>Specialized website</option></select></label>
       <label class="wide"><span>Functions</span><input name="fns" placeholder="Haldi, Mehendi, Sangeet, Wedding, Reception"></label>
+      <label class="wide"><span>What would you like?</span><textarea name="ideas" rows="3" placeholder="A theme around our love of the hills, our own artwork, a video invite…"></textarea></label>
       <label class="wide"><span>Your WhatsApp number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>
     </div>
     <p class="req-err" role="alert"></p>
     <button class="btn gold" type="submit">Open email with my details</button>
-    <p class="req-note">Your details open in your email app, ready to send to comeandblessus@gmail.com. We reply with a preview of your site within a day.</p>
+    <p class="req-note">Your details open in your email app, ready to send to comeandblessus@gmail.com.</p>
   </form>
-  <p class="req-alt">Prefer to design it yourself? <a href="/create/?signup=1">Open the website builder →</a><br>Already have a site? <a href="/links/">Make personal guest links →</a></p>
-</div></section>
+</dialog>
 
 <footer><div class="wrap">
   <span>© 2026 Welcome To Wedding · <a class="mail" href="mailto:comeandblessus@gmail.com">✉️ comeandblessus@gmail.com</a></span>
@@ -422,19 +437,19 @@ footer a.mail{color:var(--maroon)}
 </script>
 <script>
 (function(){
-  var f=document.getElementById('req'); if(!f) return;
-  try{var saved=JSON.parse(localStorage.getItem('wtw-req')||'{}');Object.keys(saved).forEach(function(k){if(f[k])f[k].value=saved[k]});}catch(e){}
-  function pick(k,v){ if(f[k]){ f[k].value=v; f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } }
-  document.querySelectorAll('[data-theme]').forEach(function(a){a.addEventListener('click',function(){pick('theme',a.dataset.theme)})});
-  document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){pick('plan',a.dataset.plan)})});
-  f.addEventListener('input',function(){var o={};['bride','groom','date','city','theme','plan','fns','phone'].forEach(function(k){o[k]=f[k].value});try{localStorage.setItem('wtw-req',JSON.stringify(o))}catch(e){}});
+  var f=document.getElementById('req'), d=document.getElementById('spec'); if(!f||!d||!d.showModal) return;
+  var K=['bride','groom','date','city','fns','ideas','phone'];
+  try{var saved=JSON.parse(localStorage.getItem('wtw-req')||'{}');K.forEach(function(k){if(saved[k]&&f[k])f[k].value=saved[k]});}catch(e){}
+  document.querySelectorAll('[data-spec]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();d.showModal();setTimeout(function(){f.bride.focus()},50);if(window.wtwTrack)wtwTrack('specialist')})});
+  d.querySelector('.spec-x').addEventListener('click',function(){d.close()});
+  d.addEventListener('click',function(e){if(e.target===d)d.close()});   // tap outside to close
+  f.addEventListener('input',function(){var o={};K.forEach(function(k){o[k]=f[k].value});try{localStorage.setItem('wtw-req',JSON.stringify(o))}catch(e){}});
   f.addEventListener('submit',function(e){
     e.preventDefault(); var err=f.querySelector('.req-err');
     if(!f.bride.value.trim()||!f.groom.value.trim()){err.textContent='Please add both names so we can make your preview.';(f.bride.value.trim()?f.groom:f.bride).focus();return;}
     err.textContent='';
-    var t=f.theme.options[f.theme.selectedIndex].text;
-    var body='Names: '+f.bride.value.trim()+' & '+f.groom.value.trim()+'\nWedding date: '+(f.date.value||'-')+'\nCity: '+(f.city.value||'-')+'\nTheme: '+t+'\nPlan: '+f.plan.value+'\nFunctions: '+(f.fns.value||'-')+'\nWhatsApp: '+(f.phone.value||'-');
-    location.href='mailto:comeandblessus@gmail.com?subject='+encodeURIComponent('Preview request: '+f.bride.value.trim()+' & '+f.groom.value.trim())+'&body='+encodeURIComponent(body);
+    var body='Names: '+f.bride.value.trim()+' & '+f.groom.value.trim()+'\nWedding date: '+(f.date.value||'-')+'\nCity: '+(f.city.value||'-')+'\nPlan: Specialized website\nFunctions: '+(f.fns.value||'-')+'\nIdeas: '+(f.ideas.value.trim()||'-')+'\nWhatsApp: '+(f.phone.value||'-');
+    location.href='mailto:comeandblessus@gmail.com?subject='+encodeURIComponent('Specialized website: '+f.bride.value.trim()+' & '+f.groom.value.trim())+'&body='+encodeURIComponent(body);
   });
 })();
 </script>
