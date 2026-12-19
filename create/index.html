@@ -366,6 +366,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!S || !S.events) S = sample();
   var qp = new URLSearchParams(location.search);
+  if (qp.get('sites') === '1') { location.replace('/dashboard/'); return; }   // old 'Your sites' links
   if (qp.get('theme') && THEMES.some(function (t) { return t.id === qp.get('theme'); })) S.theme = qp.get('theme');
   if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); fitSample(); }
 
@@ -1006,7 +1007,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         var menu = document.createElement('div'); menu.className = 'acct-menu';
         menu.innerHTML = '<small>' + esc(u.email) + '</small><button type="button" data-a="sites">Your sites</button><button type="button" data-a="out">Sign out</button>';
         $('.top').appendChild(menu);
-        menu.onclick = function (ev) { var a = ev.target.dataset.a; menu.remove(); if (a === 'sites') openSites(); if (a === 'out') signOut(); };
+        menu.onclick = function (ev) { var a = ev.target.dataset.a; menu.remove(); if (a === 'sites') location.href = '/dashboard/'; if (a === 'out') signOut(); };
       };
       return;
     }
@@ -1021,7 +1022,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       var then = pending; pending = null; if ($('#gate').open) $('#gate').close();
       return authed('projects').then(function (p) {
         var mine = p.projects.some(function (x) { return x.id === S.pid; });
-        if (wantSites) { wantSites = false; return openSites(p.projects); }   // came from 'Your sites': just show the list
+        if (wantOpen) { var o = wantOpen; wantOpen = ''; return openFromDash(o); }   // came from the dashboard: open that site
         if (then) { if (!mine) delete S.pid; return cloudSave().then(function () { hosts(); then(); }); }
         if (mine) return cloudSave();
         if (!p.projects.length) { delete S.pid; if (!S.touched) return; return cloudSave().then(function () { toast('Your site is saved to your account'); }); }
@@ -1053,11 +1054,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     };
     if (list) show(list); else authed('projects').then(function (p) { show(p.projects); }).catch(function (e) { toast(e.message); });
   }
-  function openProject(id) {
+  function openProject(id, after) {
     $('#sites-list').innerHTML = '<p class="note" style="margin:0">Opening…</p>';
     authed('project/load', { id: id }).then(function (d) { return fetch(d.url); }).then(function (r) { if (!r.ok) throw new Error('Could not open that site.'); return r.json(); }).then(function (o) {
       if (!o || !o.events) throw new Error('That saved site could not be read.');
-      S = o; S.pid = id; $('#sites').close(); init(); changed(true); toast('Opened ' + title() + (S.hosted && S.hosted.live ? '. Make your changes, then press Update on the Publish step.' : ''));
+      S = o; S.pid = id; $('#sites').close(); init(); changed(true); toast('Opened ' + title() + (S.hosted && S.hosted.live ? '. Make your changes, then press Update on the Publish step.' : '')); if (after) after();
     }).catch(function (e) { toast(e.message); openSites(); });
   }
   $('#sites-x').onclick = function () { $('#sites').close(); };
@@ -1071,14 +1072,20 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted;
     $('#sites').close(); init(); changed(true); go(0); toast('New site started');
   };
-  var signupOnArrival = qp.get('signup') === '1' && !acct, wantSites = qp.get('sites') === '1';
-  if (qp.has('sites')) { try { var su = new URL(location.href); su.searchParams.delete('sites'); history.replaceState(null, '', su.pathname + su.search + su.hash); } catch (e) {} }
+  var signupOnArrival = qp.get('signup') === '1' && !acct;
+  // from the dashboard (/dashboard/): ?open=<project> (and &replies=1), or ?new=1 for a fresh site
+  var wantOpen = /^[A-Za-z0-9_-]{8,32}$/.test(qp.get('open') || '') ? qp.get('open') : '', wantReplies = qp.get('replies') === '1';
+  if (qp.get('new') === '1') { S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted; }
+  if (qp.has('open') || qp.has('new') || qp.has('replies')) { try { var su = new URL(location.href); ['open', 'new', 'replies'].forEach(function (k) { su.searchParams.delete(k); }); history.replaceState(null, '', su.pathname + su.search + su.hash); } catch (e) {} }
+  function openFromDash(id) {
+    openProject(id, function () { if (wantReplies && S.hosted && S.hosted.live) { go(STEPS.length - 1); setTimeout(showReplies, 300); } });
+  }
   function sitesOnArrival() {
-    if (!wantSites) return;
-    if (acct) { wantSites = false; return openSites(); }
+    if (!wantOpen) return;
+    if (acct) { var o = wantOpen; wantOpen = ''; return openFromDash(o); }
     if (!GOOGLE_CLIENT_ID) return;
     needAuth(null);
-    $('#gate-h').textContent = 'Sign in to see your sites'; $('#gate-p').textContent = 'Every site you make is saved to your Google account. Sign in to open one, edit it and update the live site.';
+    $('#gate-h').textContent = 'Sign in to open your site'; $('#gate-p').textContent = 'Your sites are saved to your Google account. Sign in to open this one and keep editing.';
   }
   if (qp.has('signup')) { try { var cu = new URL(location.href); cu.searchParams.delete('signup'); history.replaceState(null, '', cu.pathname + cu.search + cu.hash); } catch (e) {} }
   if (GOOGLE_CLIENT_ID) {

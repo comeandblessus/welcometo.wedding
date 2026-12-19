@@ -260,7 +260,7 @@ footer a.mail{color:var(--maroon)}
     <b>Welcome <i>To</i> Wedding</b>
   </a>
   <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
-  <div class="nav-r"><a class="nav-sites" href="/create/?sites=1">Your sites</a><a class="btn" href="/create/?signup=1">Create your site</a></div>
+  <div class="nav-r"><a class="nav-sites" href="/dashboard/">Your sites</a><a class="btn" href="/create/?signup=1">Create your site</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -390,7 +390,7 @@ footer a.mail{color:var(--maroon)}
 
 <footer><div class="wrap">
   <span>© 2026 Welcome To Wedding · <a class="mail" href="mailto:comeandblessus@gmail.com">✉️ comeandblessus@gmail.com</a></span>
-  <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a> · <a href="/create/?sites=1">Your sites</a> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
+  <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a> · <a href="/dashboard/">Your sites</a> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
 </div></footer>
 
 <script src="/assets/temples.js"></script>
@@ -461,7 +461,7 @@ footer a.mail{color:var(--maroon)}
 (function(){ /* signed in on this browser: put 'Your sites' first */
   try{ var a=JSON.parse(localStorage.getItem('wtw-session')||'null'); if(!a||!a.session) return; }catch(e){ return; }
   var b=document.querySelector('.nav-r .btn'), l=document.querySelector('.nav-sites'); if(!b||!l) return;
-  b.textContent='Your sites'; b.href='/create/?sites=1'; l.textContent='New site'; l.href='/create/?signup=1';
+  b.textContent='Your sites'; b.href='/dashboard/'; l.textContent='New site'; l.href='/create/?signup=1';
 })();
 </script>
 </body>
