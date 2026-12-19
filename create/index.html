@@ -301,7 +301,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     <section class="step" data-step="publish">
       <p class="kicker">Step 6 of 6</p>
       <h2>Publish your <em>site</em></h2>
-      <p class="lead">Pick your address, like <b>riddhi-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
+      <p class="lead">Pick your address, like <b>riddhi-weds-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
       <ul class="check" id="checklist"></ul>
       <div id="hosts"></div>
       <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem"><button class="btn ghost sm" type="button" id="dl-json">Save project</button><label class="btn ghost sm">Open project<input type="file" accept=".json,application/json" id="open-json" hidden></label></div>
@@ -747,14 +747,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     return fetch(form.url, { method: 'POST', body: fd }).then(function (r) { if (!r.ok) throw new Error('Upload failed. Check your connection and try again.'); });
   }
   function pubHtml() {
-    var h = S.hosted || {}, slug = h.slug || hostSlug(toWedding(S).slug), url = 'https://' + slug + '.' + ZONE + '/';
+    var h = S.hosted || {}, slug = h.slug || subChoice || autoPick || hostSlug(toWedding(S).slug), url = 'https://' + slug + '.' + ZONE + '/';
     if (h.slug && h.live) return '<div class="live"><span style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Your site is live</span>' +
       '<a class="url" href="' + url + '" target="_blank" rel="noopener">' + esc(slug + '.' + ZONE) + '</a>' +
       '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"><span class="suffix">.' + ZONE + '</span></div></label>' +
-      '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now') + '</button>' +
+      '<p class="pub-msg" id="sub-msg"></p><div class="sugg" id="sub-sugg" hidden></div><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now') + '</button>' +
       '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>.</p>';
   }
@@ -766,6 +766,37 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now';
     if (n) { n.hidden = !PRICE; n.innerHTML = 'One-time ₹' + PRICE.toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.'; }
   }
+  /* address ideas: built from the names, wedding year and city; only free ones are offered */
+  var subChoice = '', autoPick = '', ideaFree = {}, ideaList = [], ideaRun = 0;
+  function slugIdeas() {
+    var first = function (n) { return hostSlug(String(n || '').trim().split(/\s+/)[0]); };
+    var b = first(S.bride.name), g = first(S.groom.name); if (!b || !g) return [];
+    var y = /^\d{4}/.test(S.date || '') ? S.date.slice(0, 4) : '', c = hostSlug(String(S.city || '').split(',')[0]);
+    var l = [b + '-weds-' + g, y && b + '-' + g + '-' + y, c && b + '-' + g + '-' + c, b + '-' + g, g + '-weds-' + b, b + '-and-' + g,
+      y && b + '-weds-' + g + '-' + y, c && y && b + '-' + g + '-' + c + '-' + y, b + '-' + g + '-wedding'];
+    return l.filter(function (x, i) { return x && x.length >= 3 && x.length <= 40 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])$/.test(x) && l.indexOf(x) === i; });
+  }
+  function findIdeas() {
+    var run = ++ideaRun, list = slugIdeas(), mine = S.hosted && S.hosted.slug;
+    if (!list.length || (S.hosted && S.hosted.live)) return;
+    Promise.all(list.map(function (x) {
+      if (x in ideaFree) return null;
+      return call('check?slug=' + encodeURIComponent(x)).then(function (d) { ideaFree[x] = !!d.free; }, function () {});
+    })).then(function () {
+      if (run !== ideaRun) return;
+      ideaList = list.filter(function (x) { return ideaFree[x] || x === mine; });
+      var el = $('#sub');
+      if (el && !subChoice && !mine && ideaList.length && el.value !== ideaList[0] && document.activeElement !== el) { autoPick = ideaList[0]; el.value = autoPick; checkSub(); }
+      showIdeas();
+    });
+  }
+  function showIdeas() {
+    var box = $('#sub-sugg'), el = $('#sub'); if (!box || !el) return;
+    var cur = hostSlug(el.value), more = ideaList.filter(function (x) { return x !== cur; }).slice(0, 4);
+    box.hidden = !more.length;
+    box.innerHTML = '<span style="font-size:.8rem;color:var(--muted);align-self:center">Also free:</span>' + more.map(function (x) { return '<button type="button" data-slug="' + esc(x) + '">' + esc(x) + '</button>'; }).join('');
+    $$('#sub-sugg button').forEach(function (bt) { bt.onclick = function () { el.value = bt.dataset.slug; subChoice = bt.dataset.slug; checkSub(); showIdeas(); }; });
+  }
   var subT;
   function checkSub() {
     var el = $('#sub'), msg = $('#sub-msg'); if (!el || el.disabled) return;
@@ -775,6 +806,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     subT = setTimeout(function () {
       call('check?slug=' + encodeURIComponent(v)).then(function (d) {
         if (hostSlug($('#sub') && $('#sub').value) !== v) return;
+        ideaFree[v] = !!d.free; if (!d.free && ideaList.indexOf(v) >= 0 && v !== (S.hosted && S.hosted.slug)) { ideaList.splice(ideaList.indexOf(v), 1); showIdeas(); }
         var mine = S.hosted && S.hosted.slug === v;   // reserved earlier by this couple but not live yet: still theirs, and they may switch to another
         msg.className = 'pub-msg ' + (d.free || mine ? 'ok' : 'bad'); msg.textContent = mine ? '✓ ' + v + '.' + ZONE + ' is reserved for you. You can also pick a different address.' : d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
         setPrice(d.price, d.was);
@@ -855,7 +887,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     }).catch(function (e) { box.innerHTML = '<p class="note">' + esc(e.message) + '</p>'; });
   }
   function bindPub() {
-    var sub = $('#sub'); if (sub) { sub.oninput = checkSub; checkSub(); }
+    var sub = $('#sub'); if (sub) { sub.oninput = function () { subChoice = hostSlug(sub.value); checkSub(); showIdeas(); }; checkSub(); findIdeas(); }
     $('#publish').onclick = publishSite;
     var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
     var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;
