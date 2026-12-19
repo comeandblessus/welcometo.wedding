@@ -191,7 +191,7 @@ a.addr:hover{color:var(--maroon)}
   var ZONE = 'welcometo.wedding', SK = 'wtw-session';
   var GOOGLE_CLIENT_ID = '879549743334-eudj3pcs13v55mkkaq7mjl390kesh369.apps.googleusercontent.com';
   var $ = function (s) { return document.querySelector(s); };
-  var acct = null; try { acct = JSON.parse(localStorage.getItem(SK)); } catch (e) {}
+  var acct = null; try { acct = JSON.parse(localStorage.getItem(SK)); sessionStorage.setItem('wtw-home', '1'); } catch (e) {}   // 'Home' from here shows the homepage, not a bounce back
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var n = function (x) { return (x || 0).toLocaleString('en-IN'); };
   var tT; function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2600); }
@@ -216,7 +216,7 @@ a.addr:hover{color:var(--maroon)}
     body = body || {}; body.session = acct && acct.session;
     return call(path, body).catch(function (e) { if (e.status === 401) { signedOut(); toast('Please sign in again.'); } throw e; });
   }
-  function signedOut() { acct = null; try { localStorage.removeItem(SK); } catch (e) {} show(); }
+  function signedOut() { acct = null; try { localStorage.removeItem(SK); localStorage.removeItem('wtw-has-sites'); } catch (e) {} show(); }
   function when(iso) {
     var t = Date.parse(iso); if (!t) return '';
     var m = Math.round((Date.now() - t) / 60000);
@@ -261,6 +261,8 @@ a.addr:hover{color:var(--maroon)}
     authed('projects').then(function (d) {
       if (acct && !!d.free !== !!acct.free) { acct.free = !!d.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} }
       var rank = function (p) { return p.live && p.slug ? 0 : p.slug ? 1 : 2; };   // live first, then offline, then drafts
+      try { localStorage.setItem('wtw-has-sites', (d.projects || []).length ? '1' : '0'); } catch (e) {}
+      if (!(d.projects || []).length) { location.replace('/create/?new=1'); return; }   // no sites yet: the builder is where they start
       LIST = (d.projects || []).slice().sort(function (a, b) { return rank(a) - rank(b) || String(b.updated).localeCompare(String(a.updated)); });
       var live = LIST.filter(function (p) { return p.live && p.slug; });
       $('#hello-sub').textContent = !LIST.length ? 'You have no sites yet. Start one in a few minutes.'

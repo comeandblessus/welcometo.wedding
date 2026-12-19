@@ -989,7 +989,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     return authed('project/save', { id: S.pid || null, title: title(), slug: h.slug || '', live: !!h.live }).then(function (d) {
       if (!S.pid) { S.pid = d.id; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
       return upload(d.upload, new Blob([JSON.stringify(S)], { type: 'application/json' }));
-    }).then(function () { $('#saved').textContent = 'Saved to your account'; })
+    }).then(function () { $('#saved').textContent = 'Saved to your account'; try { localStorage.setItem('wtw-has-sites', '1'); } catch (e) {} })
       .catch(function (e) { $('#saved').textContent = 'Saved on this device (account save failed)'; })
       .then(function () { cloudBusy = false; if (cloudAgain) { cloudAgain = false; cloudSave(); } });
   }
@@ -1005,7 +1005,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         if (m) { m.remove(); this.setAttribute('aria-expanded', 'false'); return; }
         this.setAttribute('aria-expanded', 'true');
         var menu = document.createElement('div'); menu.className = 'acct-menu';
-        menu.innerHTML = '<small>' + esc(u.email) + '</small><button type="button" data-a="sites">Your sites</button><button type="button" data-a="out">Sign out</button>';
+        var hasSites = false; try { hasSites = localStorage.getItem('wtw-has-sites') === '1'; } catch (e) {}
+        menu.innerHTML = '<small>' + esc(u.email) + '</small>' + (hasSites ? '<button type="button" data-a="sites">Your sites</button>' : '') + '<button type="button" data-a="out">Sign out</button>';
         $('.top').appendChild(menu);
         menu.onclick = function (ev) { var a = ev.target.dataset.a; menu.remove(); if (a === 'sites') location.href = '/dashboard/'; if (a === 'out') signOut(); };
       };
@@ -1026,12 +1027,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         if (then) { if (!mine) delete S.pid; return cloudSave().then(function () { hosts(); then(); }); }
         if (mine) return cloudSave();
         if (!p.projects.length) { delete S.pid; if (!S.touched) return; return cloudSave().then(function () { toast('Your site is saved to your account'); }); }
+        try { localStorage.setItem('wtw-has-sites', '1'); } catch (e) {}
+        if (!S.touched) { location.href = '/dashboard/'; return; }   // nothing made here yet: their dashboard is home
         openSites(p.projects, true);
       });
     }).catch(function (e) { toast(e.message); });
   }
   function signOut() {
-    var sess = acct && acct.session; signedOut('Signed out. Your work stays on this device.');
+    var sess = acct && acct.session; try { localStorage.removeItem('wtw-has-sites'); } catch (e) {} signedOut('Signed out. Your work stays on this device.');
     if (sess) call('auth/logout', { session: sess }).catch(function () {});
     if (window.google && google.accounts) google.accounts.id.disableAutoSelect();
   }
@@ -1094,7 +1097,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     document.head.appendChild(gs);
     renderAcct();
     if (acct) sitesOnArrival();   // already signed in: no need to wait for Google's script
-    if (acct) authed('projects').then(function (p) { if (acct && !!p.free !== !!acct.free) { acct.free = !!p.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} if (acct.free) setPrice(0, 0); } }).catch(function () {});
+    if (acct) authed('projects').then(function (p) { try { localStorage.setItem('wtw-has-sites', (p.projects || []).length ? '1' : '0'); } catch (e) {} if (acct && !!p.free !== !!acct.free) { acct.free = !!p.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} if (acct.free) setPrice(0, 0); } }).catch(function () {});
   }
 
   init(); go(qp.get('step') ? +qp.get('step') : 0); preview();

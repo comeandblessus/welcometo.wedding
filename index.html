@@ -52,7 +52,7 @@ section{padding:6rem 0}
 .nav-sites:hover{text-decoration:underline}
 .nav .btn{min-height:40px;padding:.5rem 1.2rem;font-size:.72rem}
 @media (max-width:860px){.nav-links{display:none}}
-@media (max-width:560px){.nav-sites{display:none}}
+@media (max-width:560px){.nav-r{gap:.7rem}.nav-sites{letter-spacing:.1em;font-size:.68rem}}
 @media (max-width:480px){.logo svg,.logo img{width:30px;height:30px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .8rem;white-space:nowrap;letter-spacing:.06em;font-size:.68rem;overflow:visible}}
 
 /* hero */
@@ -251,6 +251,15 @@ footer a.mail{color:var(--maroon)}
   #temple-card{grid-column:1/-1}
 }
 </style>
+<script>
+(function(){ /* a signed-in customer with at least one site starts on their dashboard */
+  try{
+    var a=JSON.parse(localStorage.getItem('wtw-session')||'null'), has=localStorage.getItem('wtw-has-sites')==='1';
+    var fromUs=document.referrer && new URL(document.referrer).origin===location.origin;
+    if(a&&a.session&&has&&!fromUs&&!/[?&]home\b/.test(location.search)&&!sessionStorage.getItem('wtw-home')) location.replace('/dashboard/');
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 
@@ -260,7 +269,7 @@ footer a.mail{color:var(--maroon)}
     <b>Welcome <i>To</i> Wedding</b>
   </a>
   <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
-  <div class="nav-r"><a class="nav-sites" href="/dashboard/">Your sites</a><a class="btn" href="/create/?signup=1">Create your site</a></div>
+  <div class="nav-r"><a class="nav-sites" href="/dashboard/" hidden>Sign in</a><a class="btn" href="/create/?signup=1">Create your site</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -390,7 +399,7 @@ footer a.mail{color:var(--maroon)}
 
 <footer><div class="wrap">
   <span>© 2026 Welcome To Wedding · <a class="mail" href="mailto:comeandblessus@gmail.com">✉️ comeandblessus@gmail.com</a></span>
-  <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a> · <a href="/dashboard/">Your sites</a> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
+  <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a><span class="foot-sites" hidden> · <a href="/dashboard/">Your sites</a></span> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
 </div></footer>
 
 <script src="/assets/temples.js"></script>
@@ -458,10 +467,19 @@ footer a.mail{color:var(--maroon)}
 })();
 </script>
 <script>
-(function(){ /* signed in on this browser: put 'Your sites' first */
-  try{ var a=JSON.parse(localStorage.getItem('wtw-session')||'null'); if(!a||!a.session) return; }catch(e){ return; }
-  var b=document.querySelector('.nav-r .btn'), l=document.querySelector('.nav-sites'); if(!b||!l) return;
-  b.textContent='Your sites'; b.href='/dashboard/'; l.textContent='New site'; l.href='/create/?signup=1';
+(function(){ /* 'Your sites' only for signed-in customers who have a site; 'Sign in' for everyone else */
+  var b=document.querySelector('.nav-r .btn'), l=document.querySelector('.nav-sites'), f=document.querySelector('.foot-sites'); if(!b||!l) return;
+  var a=null; try{ a=JSON.parse(localStorage.getItem('wtw-session')||'null'); }catch(e){}
+  function mine(){ b.textContent='Your sites'; b.href='/dashboard/'; l.textContent='New site'; l.href='/create/?new=1'; l.hidden=false; if(f) f.hidden=false; }
+  function out(){ l.textContent='Sign in'; l.href='/dashboard/'; l.hidden=false; }
+  if(!a||!a.session) return out();
+  var has=false; try{ has=localStorage.getItem('wtw-has-sites')==='1'; }catch(e){}
+  if(has) mine();
+  // confirm with the account (sites made on another device count too)
+  fetch('https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/projects',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session:a.session})})
+    .then(function(r){ if(r.status===401){ try{ localStorage.removeItem('wtw-session'); localStorage.removeItem('wtw-has-sites'); }catch(e){} location.reload(); throw 0; } return r.json(); })
+    .then(function(d){ var n=(d.projects||[]).length; try{ localStorage.setItem('wtw-has-sites', n?'1':'0'); }catch(e){} if(n&&!has) mine(); })
+    .catch(function(){});
 })();
 </script>
 </body>
