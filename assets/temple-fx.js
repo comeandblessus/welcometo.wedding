@@ -54,6 +54,8 @@
     '.tfx-door svg{position:absolute;left:50%;top:52%;width:58%;transform:translate(-50%,-50%);color:#e9c46a;opacity:.9}',
     '.tfx-knock{position:absolute;top:56%;width:34px;height:34px;border:4px solid #e9c46a;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.5)}',
     '.tfx-door.l .tfx-knock{right:12px}.tfx-door.r .tfx-knock{left:12px}',
+    '.tfx-door.art{background:#3a0d06;box-shadow:inset 0 0 60px rgba(0,0,0,.5);overflow:hidden}.tfx-door.art::before{display:none}',
+    '.tfx-art{position:absolute;inset:0;background-size:cover;background-position:right center;background-repeat:no-repeat}.tfx-door.r .tfx-art{transform:scaleX(-1)}',
     '.tfx-seam{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:linear-gradient(transparent,rgba(255,214,150,.75) 30%,rgba(255,214,150,.75) 80%,transparent);box-shadow:0 0 18px 4px rgba(255,190,110,.35);animation:tfxBreath 4s ease-in-out infinite;transition:opacity .4s}',
     '.tfx.s-open .tfx-seam{animation:none;opacity:0}',
     '@keyframes tfxBreath{0%,100%{opacity:.55}50%{opacity:1}}',
@@ -196,7 +198,8 @@
       '<div class="tfx-court">' + court(sc.svg) + '</div>' +
       '<div class="tfx-jasmine" aria-hidden="true">' + jas + '</div>' +
       '<div class="tfx-spill"></div>' +
-      '<div class="tfx-gate"><div class="tfx-door l">' + lotus() + '<span class="tfx-knock"></span></div><div class="tfx-door r">' + lotus() + '<span class="tfx-knock"></span></div><div class="tfx-seam"></div><div class="tfx-lintel"></div></div>' +
+      '<div class="tfx-gate">' + (sc.door ? '<div class="tfx-door l art"><i class="tfx-art" style="background-image:url(' + sc.door + ')"></i></div><div class="tfx-door r art"><i class="tfx-art" style="background-image:url(' + sc.door + ')"></i></div>'
+        : '<div class="tfx-door l">' + lotus() + '<span class="tfx-knock"></span></div><div class="tfx-door r">' + lotus() + '<span class="tfx-knock"></span></div>') + '<div class="tfx-seam"></div><div class="tfx-lintel"></div></div>' +
       '<div class="tfx-veil"></div>' +
       '<div class="tfx-reveal" aria-live="polite">' + (sc.blessing ? '<small>' + esc(sc.blessing) + '</small>' : '') +
         '<div><span class="tfx-foil">' + esc(sc.names) + '</span></div>' +

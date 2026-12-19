@@ -639,10 +639,11 @@
         blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name), monogram: initialsEn.replace(/ /g, ''),
         date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         place: (main && main.venue ? t(main.venue) + ' \u00b7 ' : '') + t(W.city).split(',')[0],
-        svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', done: start, onSeen: markSeen,
+        svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp', done: start, onSeen: markSeen,
         onOpen: function () { markSeen(); if (W.music) toggleMusic(true); }
       });
     }
+    if (GATES[W.theme]) return gate(GATES[W.theme]);
     var el = document.createElement('div');
     el.className = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('tap'));
     el.innerHTML = (guest ? '<p class="intro-dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,<br>' + u('invited') + '</p>' : '') +
@@ -660,6 +661,58 @@
       setTimeout(function () { el.classList.add('done'); document.body.classList.remove('locked'); start(); }, 1700);
       setTimeout(function () { el.remove(); }, 2700);
     };
+  }
+
+  /* ---------- painted gateway openings (art made with Codex image generation, assets/openings/) ----------
+     royal: palace doors under a sandstone arch swing open; marigold: a curtain of marigold strands parts under a toran;
+     ivory: watercolour flower cascades part. Then the names appear in gold, and the site starts. */
+  var OA = AB + '/assets/openings/';
+  var GATES = {
+    royal: { leaf: 'royal-door', top: '<img class="gate-arch" src="' + OA + 'royal-arch.webp" alt="">' },
+    marigold: { leaf: 'marigold-curtain', top: '<div class="gate-toran" style="background-image:url(' + OA + 'marigold-toran.webp)"></div>' },
+    ivory: { leaf: 'ivory-cascade', top: '' }
+  };
+  function gate(g) {
+    var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
+    var place = (main && main.venue ? t(main.venue) + ' · ' : '') + t(W.city).split(',')[0];
+    var leaf = function (side) { return '<div class="gate-leaf ' + side + '"><i style="background-image:url(' + OA + g.leaf + '.webp)"></i></div>'; };
+    var el = document.createElement('div');
+    el.className = 'gate g-' + W.theme; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('openInvite'));
+    el.innerHTML = '<div class="gate-light"></div>' +
+      '<div class="gate-reveal" aria-live="polite">' + (W.blessing ? '<small>' + te(W.blessing) + '</small>' : '') +
+        '<h2 class="gate-names">' + te(bride.name) + ' <span>&amp;</span> ' + te(groom.name) + '</h2>' +
+        '<p class="gate-date">' + esc(fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
+        '<p class="gate-place">' + esc(place) + '</p><button class="gate-enter" type="button">' + u('enterSite') + ' ›</button></div>' +
+      '<div class="gate-doors">' + leaf('l') + leaf('r') + '<span class="gate-seam"></span></div>' + g.top +
+      '<div class="gate-card">' + (guest ? '<p class="gate-dear">' + u('dear') + ' <b>' + esc(guest) + ',</b></p><p class="gate-inv">' + u('invited') + '</p>' : '<p class="gate-dear"><b>' + u('youreInvited') + '</b></p>') +
+        '<button class="gate-seal" type="button" aria-label="' + esc(u('openInvite')) + '"><b>' + esc(initialsEn.replace(/ /g, '')) + '</b></button>' +
+        '<button class="gate-open" type="button">' + u('openInvite') + '</button></div>' +
+      '<button class="gate-skip" type="button">' + u('skipIntro') + ' ›</button>' + dust(18);
+    document.body.appendChild(el); document.body.classList.add('locked');
+    var timers = [], opened = false, done = false;
+    var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    function finish(fast) {
+      if (done) return; done = true; timers.forEach(clearTimeout); markSeen();
+      el.classList.add('s-leave');
+      setTimeout(function () { document.body.classList.remove('locked'); start(); }, fast ? 120 : 380);
+      setTimeout(function () { el.remove(); }, 1100);
+    }
+    function open() {
+      if (opened) return; opened = true; markSeen();
+      var sr = el.querySelector('.gate-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 40);
+      if (W.music) toggleMusic(true);
+      el.classList.add('s-open');
+      later(1350, function () { el.classList.add('s-enter'); petals(26, false); });
+      later(2300, function () { el.classList.add('s-reveal'); });
+      later(3900, function () { el.classList.add('s-cta'); el.querySelector('.gate-enter').focus({ preventScroll: true }); });
+      later(9000, finish);
+    }
+    el.querySelector('.gate-seal').onclick = open; el.querySelector('.gate-open').onclick = open;
+    el.querySelector('.gate-enter').onclick = function (e) { e.stopPropagation(); finish(); };
+    el.querySelector('.gate-skip').onclick = function (e) { e.stopPropagation(); opened = true; finish(true); };
+    el.addEventListener('click', function (e) { if (el.classList.contains('s-reveal') && !e.target.closest('.gate-skip')) finish(); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { opened = true; finish(true); } });
+    el.querySelector('.gate-open').focus({ preventScroll: true });
   }
 
   /* a small dock (schedule, RSVP, family) once the opening has scrolled away; ambient petals rest at the same time */
