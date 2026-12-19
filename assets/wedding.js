@@ -641,7 +641,7 @@
         date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         place: (main && main.venue ? t(main.venue) + ' \u00b7 ' : '') + t(W.city).split(',')[0],
         svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp',
-        gold: templeId === 'golden' ? { wide: OA + 'golden-sarovar-wide.webp', tall: OA + 'golden-sarovar-tall.webp', gateWide: OA + 'golden-gate-wide.webp', gateTall: OA + 'golden-gate-tall.webp' } : null, done: start, onSeen: markSeen,
+        scene: templeScene(templeId), golden: templeId === 'golden', done: start, onSeen: markSeen,
         onOpen: function () { markSeen(); if (W.music) toggleMusic(true); }
       });
     }
@@ -669,6 +669,17 @@
      royal: palace doors under a sandstone arch swing open; marigold: a curtain of marigold strands parts under a toran;
      ivory: watercolour flower cascades part. Then the names appear in gold, and the site starts. */
   var OA = AB + '/assets/openings/';
+  // each temple's walkthrough: its setting and its gateway (wide for computers, tall for phones); water = shimmer band [top, height] wide then tall, in %
+  var TEMPLE_SCENES = {
+    golden: { bg: 'golden-sarovar', gate: 'golden-gate', water: [40, 22, 42, 17] },
+    kamakhya: { mist: true }, kedarnath: { mist: true }, jagannath: {},
+    kashi: { water: [74, 26, 70, 30] }, somnath: { water: [60, 24, 52, 22] }, meenakshi: { water: [62, 32, 55, 33] }
+  };
+  function templeScene(id) {
+    var c = TEMPLE_SCENES[id]; if (!c) return null;
+    var bg = OA + (c.bg || id + '-scene'), gate = OA + (c.gate || id + '-gate');
+    return { wide: bg + '-wide.webp', tall: bg + '-tall.webp', gateWide: gate + '-wide.webp', gateTall: gate + '-tall.webp', water: c.water || null, mist: !!c.mist };
+  }
   var GATES = {
     royal: { leaf: 'royal-door', top: '<img class="gate-arch" src="' + OA + 'royal-arch.webp" alt="">' },
     marigold: { leaf: 'marigold-curtain', top: '<div class="gate-toran" style="background-image:url(' + OA + 'marigold-toran.webp)"></div>' },

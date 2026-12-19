@@ -89,11 +89,11 @@ window.WEDDING = {
 // Per-temple couple for the temple previews (?temple=kedarnath → Bhavi & Nishant, kashi → Ayana & Shiv, jagannath → Manyata & Ishaan, kamakhya → Anuradha & Priyank, somnath → Snehil & Harshit)
 (function (W) {
   var c = {
-    kedarnath: { bride: { en: 'Bhavi', hi: 'भावी' }, groom: { en: 'Nishant', hi: 'निशांत' } },
-    kashi: { bride: { en: 'Ayana', hi: 'अयाना' }, groom: { en: 'Shiv', hi: 'शिव' } },
-    jagannath: { bride: { en: 'Manyata', hi: 'मान्यता' }, groom: { en: 'Ishaan', hi: 'ईशान' } },
-    somnath: { bride: { en: 'Snehil', hi: 'स्नेहिल' }, groom: { en: 'Harshit', hi: 'हर्षित' } },
-    kamakhya: { bride: { en: 'Anuradha', hi: 'अनुराधा' }, groom: { en: 'Priyank', hi: 'प्रियांक' } }
+    kedarnath: { bride: { en: 'Bhavi', hi: 'भावी' }, groom: { en: 'Nishant', hi: 'निशांत' }, city: { en: 'Rishikesh, Uttarakhand', hi: 'ऋषिकेश, उत्तराखंड' }, venue: { en: 'Ganga View Lawns', hi: 'गंगा व्यू लॉन्स' }, addr: 'Tapovan, Rishikesh' },
+    kashi: { bride: { en: 'Ayana', hi: 'अयाना' }, groom: { en: 'Shiv', hi: 'शिव' }, city: { en: 'Varanasi, Uttar Pradesh', hi: 'वाराणसी, उत्तर प्रदेश' }, venue: { en: 'Assi Ghat Haveli', hi: 'अस्सी घाट हवेली' }, addr: 'Assi Ghat, Varanasi' },
+    jagannath: { bride: { en: 'Manyata', hi: 'मान्यता' }, groom: { en: 'Ishaan', hi: 'ईशान' }, city: { en: 'Puri, Odisha', hi: 'पुरी, ओडिशा' }, venue: { en: 'Swargadwar Beach Lawns', hi: 'स्वर्गद्वार बीच लॉन्स' }, addr: 'Swargadwar, Puri' },
+    somnath: { bride: { en: 'Snehil', hi: 'स्नेहिल' }, groom: { en: 'Harshit', hi: 'हर्षित' }, city: { en: 'Somnath, Gujarat', hi: 'सोमनाथ, गुजरात' }, venue: { en: 'Sagar Darshan Lawns', hi: 'सागर दर्शन लॉन्स' }, addr: 'Prabhas Patan, Somnath' },
+    kamakhya: { bride: { en: 'Anuradha', hi: 'अनुराधा' }, groom: { en: 'Priyank', hi: 'प्रियांक' }, city: { en: 'Guwahati, Assam', hi: 'गुवाहाटी, असम' }, venue: { en: 'Brahmaputra Riverside Lawns', hi: 'ब्रह्मपुत्र रिवरसाइड लॉन्स' }, addr: 'MG Road, Guwahati' }
   }[new URLSearchParams(location.search).get('temple')];
   if (!c) return;
   W.couple.bride.name = c.bride;
@@ -101,6 +101,13 @@ window.WEDDING = {
   var g = c.groom ? c.groom.en : 'Karthik';
   W.hashtag = '#' + c.bride.en + 'Weds' + g;
   W.wishes = W.wishes.map(function (w) { return { name: w.name, text: w.text.replace(/Lakshmi/g, c.bride.en).replace(/Karthik/g, g) }; });
+  if (c.city) {   // the venue and city follow the temple, so the preview reads true
+    W.city = c.city;
+    W.events.forEach(function (e) {
+      if (/Mandapam/.test(e.venue && e.venue.en)) { e.venue = c.venue; e.address = c.addr; e.map = 'https://maps.google.com/?q=' + encodeURIComponent(c.addr); }
+      else if (/Thanjavur/.test(e.address || '')) { e.address = c.addr; e.map = 'https://maps.google.com/?q=' + encodeURIComponent(c.addr); }
+    });
+  }
 })(window.WEDDING);
 // Golden Temple preview (?temple=golden, used by the landing page's temple picker): a Sikh couple
 if (new URLSearchParams(location.search).get('temple') === 'golden') (function (W) {
