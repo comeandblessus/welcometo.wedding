@@ -6,98 +6,182 @@
 <title>Your sites · Welcome To Wedding</title>
 <meta name="description" content="Your wedding websites: edit, update and see who is coming.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#5a1420">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fbf6ee;--card:#fffdf9;--line:#eadcc6;--ink:#2e1a14;--text:#3f2a22;--muted:#7a6457;--maroon:#7a1f2b;--maroon2:#5e1520;--gold:#c8962e;--good:#2e7d4f;--warn:#9a6400}
+:root{
+  --bg:#fbf6ee;--card:#fffdf9;--line:#eadcc6;--line2:#f1e6d4;--ink:#2e1a14;--text:#4a3328;--muted:#7a6457;
+  --maroon:#7a1f2b;--maroon2:#5e1520;--deep:#3a0911;--gold:#c8962e;--gold2:#e9c873;--cream:#f6e7c8;
+  --good:#2e7d4f;--goodbg:#eaf6ee;--warn:#9a6400;--warnbg:#fdf3dc;--shadow:0 1px 2px rgba(58,9,17,.05),0 8px 24px rgba(58,9,17,.06);
+  --serif:'Cormorant Garamond',Georgia,serif;--script:'Great Vibes','Cormorant Garamond',cursive;--sans:Jost,system-ui,-apple-system,sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;padding:0 16px 72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--maroon)}
-.top{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:1rem;justify-content:space-between;padding-block:1rem;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:.55rem;text-decoration:none;color:var(--maroon);font:600 1.25rem 'Cormorant Garamond',serif;white-space:nowrap}
-.logo img{width:34px;height:34px}
-.who{display:flex;align-items:center;gap:.7rem;font-size:.85rem;color:var(--muted);min-width:0}
-.who img{width:30px;height:30px;border-radius:50%}
-.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:16rem}
-.linkbtn{background:none;border:0;padding:.4rem 0;color:var(--maroon);font:inherit;font-size:.85rem;text-decoration:underline;cursor:pointer;min-height:32px}
-main{max-width:1100px;margin:0 auto}
-.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;margin:2.2rem 0 1.4rem}
-h1{font:500 clamp(2rem,5vw,2.8rem)/1.1 'Cormorant Garamond',serif;color:var(--maroon);margin:0}
-h1 em{color:var(--gold);font-style:italic}
-.sub{color:var(--muted);margin:.3rem 0 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.6rem 1.3rem;border-radius:99px;border:1px solid var(--maroon);background:var(--maroon);color:#fff7e8;font:inherit;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:16px}
+[hidden]{display:none!important}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:10;background:rgba(58,9,17,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid rgba(233,200,115,.18);padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:64px}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--cream);font:500 1.3rem var(--serif);white-space:nowrap}
+.logo img{width:36px;height:36px}
+.logo i{font-family:var(--script);font-style:normal;color:var(--gold2);font-size:1.35rem;margin:0 .1rem}
+.who{display:flex;align-items:center;gap:.6rem;min-width:0}
+.chip{display:flex;align-items:center;gap:.5rem;padding:.25rem .8rem .25rem .25rem;border:1px solid rgba(233,200,115,.3);border-radius:99px;color:var(--cream);font-size:.82rem;min-width:0}
+.chip img,.chip .av{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover}
+.chip .av{display:grid;place-items:center;background:var(--gold);color:var(--deep);font-weight:500}
+.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:15rem}
+.out{background:none;border:0;color:var(--gold2);font:inherit;font-size:.82rem;cursor:pointer;padding:.5rem .2rem;min-height:40px;text-decoration:underline;text-underline-offset:3px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;color:var(--cream);padding:2.6rem 0 6.2rem;
+  background:radial-gradient(120% 140% at 85% -20%,#8c2433 0%,#5a1420 45%,#3a0911 100%)}
+.hero::before{content:'';position:absolute;inset:0;opacity:.13;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e9c873' stroke-width='1'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Ccircle cx='60' cy='60' r='40'/%3E%3Cpath d='M60 20c8 14 8 26 0 40-8-14-8-26 0-40zM60 100c8-14 8-26 0-40-8 14-8 26 0 40zM20 60c14-8 26-8 40 0-14 8-26 8-40 0zM100 60c-14-8-26-8-40 0 14 8 26 8 40 0z'/%3E%3C/g%3E%3C/svg%3E");background-size:120px 120px}
+.hero::after{content:'';position:absolute;right:-80px;top:-80px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(233,200,115,.22),transparent 65%);pointer-events:none}
+.hero .wrap{position:relative;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.2rem}
+.kicker{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--gold2);margin:0 0 .5rem}
+h1{font:500 clamp(2.2rem,5.5vw,3.3rem)/1.05 var(--serif);margin:0;color:var(--cream)}
+h1 em{font-family:var(--script);font-style:normal;font-weight:400;color:var(--gold2);font-size:1.15em;margin-left:.1em}
+.hero .sub{color:#e3cfa6;margin:.5rem 0 0;max-width:36rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;padding:.6rem 1.3rem;border-radius:99px;border:1px solid var(--maroon);background:var(--maroon);color:#fff7e8;font:inherit;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .2s,transform .2s,box-shadow .2s}
 .btn:hover{background:var(--maroon2)}
+.btn.gold{background:linear-gradient(180deg,#e2bd5e,#c8962e);border-color:#c8962e;color:var(--deep);box-shadow:0 6px 18px rgba(200,150,46,.35)}
+.btn.gold:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(200,150,46,.45)}
 .btn.ghost{background:transparent;color:var(--maroon)}
-.btn.ghost:hover{background:#f4e9da}
-.btn.sm{min-height:38px;padding:.45rem .95rem;font-size:.7rem}
-/* summary */
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin-bottom:1.8rem}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem}
-.tile b{display:block;font:600 2.1rem/1.1 'Cormorant Garamond',serif;color:var(--ink)}
-.tile span{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-/* sites */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:1rem}
-.site{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.2rem;display:flex;flex-direction:column;gap:.9rem}
-.site-h{display:flex;gap:.8rem;align-items:center}
-.mono{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#7a1f2b,#a8323f);color:#f6dfa4;font:600 1.15rem 'Cormorant Garamond',serif}
-.site-h div{min-width:0}
-.site h2{font:600 1.45rem/1.15 'Cormorant Garamond',serif;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.addr{font-size:.85rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;min-height:26px;line-height:26px}
-.pill{display:inline-flex;align-items:center;gap:.35rem;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .6rem;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:auto;flex:none}
-.pill.live{color:var(--good);border-color:#b9dcc6;background:#eef8f1}
-.pill.live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--good)}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:.7rem 0}
+.btn.ghost:hover{background:#f6ecdd}
+.btn.sm{min-height:38px;padding:.4rem .95rem;font-size:.68rem}
+.btn svg{width:15px;height:15px;flex:none}
+
+/* ---------- summary tiles (overlap the hero) ---------- */
+.tiles{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.9rem;margin-top:-4.4rem}
+.tile{display:flex;align-items:center;gap:.9rem;background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:1.05rem 1.1rem;box-shadow:var(--shadow);min-width:0}
+.tile .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#f8eedc;color:var(--maroon)}
+.tile .ic svg{width:20px;height:20px}
+.tile div{min-width:0}
+.tile b{display:block;font:600 2rem/1 var(--serif);color:var(--ink)}
+.tile span:last-child{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- list header + filters ---------- */
+.list-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;margin:2.4rem 0 1rem}
+.list-h h2{font:500 1.9rem/1.1 var(--serif);margin:0;color:var(--maroon)}
+.filters{display:flex;gap:.35rem;background:#f3e9da;padding:.25rem;border-radius:99px}
+.filters button{border:0;background:transparent;border-radius:99px;padding:.4rem .9rem;min-height:36px;font:inherit;font-size:.8rem;color:var(--muted);cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--card);color:var(--maroon);box-shadow:0 1px 4px rgba(58,9,17,.1)}
+.filters small{opacity:.7;margin-left:.2rem}
+
+/* ---------- site cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:1.1rem}
+.site{min-width:0;background:var(--card);border:1px solid var(--line2);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);transition:transform .25s,box-shadow .25s}
+.site:hover{transform:translateY(-3px);box-shadow:0 2px 4px rgba(58,9,17,.05),0 16px 36px rgba(58,9,17,.1)}
+.cover{position:relative;aspect-ratio:1200/630;background:radial-gradient(120% 120% at 80% 0,#8c2433,#4a0f19);overflow:hidden}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.site:hover .cover img{transform:scale(1.03)}
+.cover::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(30,5,10,.55))}
+.cover .art{position:absolute;inset:0;display:grid;place-items:center;color:var(--gold2);font:400 3rem var(--script);opacity:.95}
+.cover .art::before{content:'';position:absolute;inset:0;opacity:.18;background-image:inherit}
+.cover.pattern{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e9c873' stroke-opacity='.22' stroke-width='1.2'%3E%3Ccircle cx='60' cy='60' r='26'/%3E%3Cpath d='M60 20c8 14 8 26 0 40-8-14-8-26 0-40zM60 100c8-14 8-26 0-40-8 14-8 26 0 40zM20 60c14-8 26-8 40 0-14 8-26 8-40 0zM100 60c-14-8-26-8-40 0 14 8 26 8 40 0z'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(120% 120% at 80% 0,#8c2433,#4a0f19);background-size:90px 90px,auto}
+.cover.draft{filter:saturate(.55)}
+.pill{position:absolute;z-index:1;top:.75rem;left:.75rem;display:inline-flex;align-items:center;gap:.4rem;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .7rem;border-radius:99px;background:rgba(255,253,249,.92);color:var(--muted);backdrop-filter:blur(4px)}
+.pill.live{color:var(--good)}
+.pill.live::before{content:'';width:7px;height:7px;border-radius:50%;background:#34a466;box-shadow:0 0 0 3px rgba(52,164,102,.2);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(52,164,102,0)}}
+.body{padding:1rem 1.15rem 1.15rem;display:flex;flex-direction:column;gap:.85rem;flex:1}
+.site h3{font:600 1.55rem/1.1 var(--serif);margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addr{display:inline-flex;align-items:center;gap:.3rem;max-width:100%;font-size:.84rem;color:var(--muted);text-decoration:none;min-height:26px}
+a.addr:hover{color:var(--maroon)}
+.addr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.addr svg{width:13px;height:13px;flex:none}
+.meta{font-size:.76rem;color:var(--muted);margin-top:-.15rem}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem;background:#fbf4e8;border:1px solid var(--line2);border-radius:14px;padding:.65rem .3rem}
 .stats div{text-align:center;min-width:0}
-.stats b{display:block;font:600 1.5rem/1.1 'Cormorant Garamond',serif}
-.stats span{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.stats b{display:block;font:600 1.5rem/1.1 var(--serif);color:var(--ink)}
+.stats span{display:block;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.3;margin-top:.15rem}
 .stats .attn b{color:var(--warn)}
-.draft-note{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.8rem;margin:0}
-.acts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
-.acts .del{margin-left:auto;color:var(--muted)}
-.saved{font-size:.78rem;color:var(--muted);margin:-.4rem 0 0}
-.new{border:1.5px dashed var(--gold);background:#fffaf0;align-items:center;justify-content:center;text-align:center;min-height:220px;text-decoration:none;color:var(--maroon)}
-.new b{font:600 1.5rem 'Cormorant Garamond',serif}
-.new small{color:var(--muted)}
-/* states */
-.empty,.signin{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:2.4rem 1.4rem;text-align:center;max-width:560px;margin:3rem auto}
-.signin h1{margin-bottom:.4rem}
-#gbtn{display:flex;justify-content:center;margin-top:1.4rem;min-height:44px}
+.bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:#efe4d2;gap:2px}
+.bar i{display:block;height:100%}
+.bar .y{background:var(--good)}
+.bar .n{background:#c9a99a}
+.bar-l{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:-.45rem}
+.note{font-size:.88rem;color:var(--text);background:#fbf4e8;border:1px dashed var(--line);border-radius:14px;padding:.75rem .9rem;margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;margin-top:auto}
+.tools{display:flex;gap:.35rem;flex-wrap:wrap;border-top:1px solid var(--line2);padding-top:.75rem}
+.tool{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:99px;padding:.35rem .75rem;min-height:36px;font:inherit;font-size:.78rem;text-decoration:none;cursor:pointer;transition:border-color .2s,background .2s}
+.tool:hover{border-color:var(--gold);background:#fffaf0}
+.tool svg{width:15px;height:15px}
+.tool.wa svg{color:#25a35a}
+.del{margin-left:auto;background:none;border:0;color:var(--muted);font:inherit;font-size:.78rem;cursor:pointer;padding:.35rem .2rem;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.del:hover{color:#a3262f}
+.del[data-sure]{color:#a3262f;text-decoration:none;font-weight:500}
+
+/* new-site card */
+.new{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;min-height:300px;border:1.5px dashed var(--gold);border-radius:20px;background:repeating-linear-gradient(135deg,#fffaf0 0 14px,#fdf5e6 14px 28px);text-decoration:none;color:var(--maroon);padding:1.5rem;transition:background .2s,transform .25s}
+.new:hover{transform:translateY(-3px)}
+.new .plus{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--maroon);color:var(--gold2);font-size:1.8rem;box-shadow:0 8px 20px rgba(122,31,43,.25)}
+.new b{font:600 1.55rem var(--serif)}
+.new small{color:var(--muted);max-width:16rem}
+
+/* empty + sign-in */
+.panel{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:2.6rem 1.6rem;text-align:center;box-shadow:var(--shadow)}
+.signin{position:relative;z-index:2;max-width:520px;margin:-4.4rem auto 0}
+.signin .mark{width:64px;height:64px;margin:0 auto .8rem}
+.signin h2{font:500 2rem/1.1 var(--serif);color:var(--maroon);margin:0 0 .4rem}
+.signin p{color:var(--muted);margin:0 auto;max-width:24rem}
+.perks{display:grid;gap:.5rem;text-align:left;max-width:20rem;margin:1.3rem auto 0;padding:0;list-style:none;font-size:.9rem;color:var(--text)}
+.perks li::before{content:'✦';color:var(--gold);margin-right:.55rem}
+#gbtn{display:flex;justify-content:center;margin-top:1.5rem;min-height:44px}
 .sk{background:linear-gradient(90deg,#f3eadc,#fbf5ec,#f3eadc);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:10px}
 @keyframes sk{to{background-position:-200% 0}}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#2e1a14;color:#fff7e8;padding:.7rem 1.2rem;border-radius:99px;font-size:.9rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
-.toast.on{opacity:1}
-.foot{max-width:1100px;margin:3rem auto 0;color:var(--muted);font-size:.85rem}
-[hidden]{display:none!important}
-@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.who span{display:none}}
-@media (max-width:400px){.grid{grid-template-columns:minmax(0,1fr)}.logo b{display:none}}
-@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--deep);color:var(--cream);padding:.7rem 1.2rem;border-radius:99px;font-size:.9rem;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{color:var(--muted);font-size:.85rem;margin:3.5rem auto 0;padding-bottom:calc(2.5rem + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:.4rem 1rem;justify-content:space-between;border-top:1px solid var(--line2);padding-top:1.2rem}
+.foot a{color:var(--muted)}
+.reveal{animation:up .5s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+
+@media (max-width:860px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.chip span{display:none}.chip{padding:.25rem}.logo b{font-size:1.1rem}.hero{padding:2rem 0 5.6rem}.tile{padding:.85rem;gap:.65rem}.tile .ic{width:36px;height:36px}.tile b{font-size:1.7rem}.tile span:last-child{white-space:normal;letter-spacing:.1em;line-height:1.25}.list-h h2{font-size:1.6rem}}
+@media (max-width:380px){.logo b{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="top">
-  <a class="logo" href="/" aria-label="Welcome To Wedding home"><img src="/assets/brand/logo.svg" alt=""><b>Welcome To Wedding</b></a>
-  <div class="who" id="who" hidden><img id="who-pic" alt="" referrerpolicy="no-referrer"><span id="who-name"></span><button class="linkbtn" type="button" id="out">Sign out</button></div>
-</div>
+<header class="top"><div class="wrap">
+  <a class="logo" href="/" aria-label="Welcome To Wedding home"><img src="/assets/brand/logo.svg" alt=""><b>Welcome <i>To</i> Wedding</b></a>
+  <div class="who" id="who" hidden><div class="chip"><img id="who-pic" alt="" referrerpolicy="no-referrer" hidden><b class="av" id="who-av" aria-hidden="true"></b><span id="who-name"></span></div><button class="out" type="button" id="out">Sign out</button></div>
+</div></header>
 
-<main>
-  <section id="signin" class="signin" hidden>
-    <h1>Your <em>sites</em></h1>
-    <p class="sub">Sign in with Google to see your wedding websites, edit them and see who is coming.</p>
+<section class="hero"><div class="wrap">
+  <div>
+    <p class="kicker" id="kicker">Your dashboard</p>
+    <h1 id="hello">Your <em>sites</em></h1>
+    <p class="sub" id="hello-sub">Edit a site, update it, and see who is coming.</p>
+  </div>
+  <a class="btn gold" id="new-top" href="/create/?new=1" hidden>+ New site</a>
+</div></section>
+
+<main class="wrap">
+  <section id="signin" class="panel signin" hidden>
+    <img class="mark" src="/assets/brand/logo.svg" alt="">
+    <h2>Sign in to your sites</h2>
+    <p>Your wedding websites are saved to your Google account.</p>
+    <ul class="perks"><li>Edit and update your live site</li><li>See who is coming to each function</li><li>Approve blessings for your wall</li></ul>
     <div id="gbtn"><p class="sub">Loading Google sign-in…</p></div>
-    <p class="sub" style="margin-top:1.4rem;font-size:.85rem">New here? <a href="/create/?signup=1">Create your site →</a></p>
+    <p style="margin-top:1.3rem;font-size:.88rem">New here? <a href="/create/?signup=1">Create your site →</a></p>
   </section>
 
   <section id="dash" hidden>
-    <div class="head">
-      <div><h1 id="hello">Your <em>sites</em></h1><p class="sub" id="hello-sub">Edit a site, update it, and see who is coming.</p></div>
-      <a class="btn" href="/create/?new=1">+ New site</a>
-    </div>
     <div class="tiles" id="tiles" aria-live="polite"></div>
+    <div class="list-h"><h2>Your sites</h2><div class="filters" id="filters" role="group" aria-label="Show"></div></div>
     <div class="grid" id="grid"></div>
   </section>
+
+  <footer class="foot"><span>Need help? <a href="mailto:comeandblessus@gmail.com">comeandblessus@gmail.com</a></span><span><a href="/">Home</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 </main>
-<p class="foot">Need help? <a href="mailto:comeandblessus@gmail.com">comeandblessus@gmail.com</a> · <a href="/">Home</a> · <a href="/privacy/">Privacy</a></p>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -111,6 +195,18 @@ h1 em{color:var(--gold);font-style:italic}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var n = function (x) { return (x || 0).toLocaleString('en-IN'); };
   var tT; function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2600); }
+  var I = {   // small line icons
+    sites: '<path d="M4 5h16v14H4z"/><path d="M4 9h16"/><circle cx="7" cy="7" r=".6"/>',
+    live: '<circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7"/>',
+    guests: '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.8-3.4 3.2-5 6-5s5.2 1.6 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14c2.4 0 4.2 1.3 5 4"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    replies: '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>',
+    wa: '<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.4-1.9-1.3-2.3-2.3l1-1-1-2L9 9.5z"/>'
+  };
+  var ico = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[k] + '</svg>'; };
 
   function call(path, body) {
     return fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) })
@@ -121,8 +217,14 @@ h1 em{color:var(--gold);font-style:italic}
     return call(path, body).catch(function (e) { if (e.status === 401) { signedOut(); toast('Please sign in again.'); } throw e; });
   }
   function signedOut() { acct = null; try { localStorage.removeItem(SK); } catch (e) {} show(); }
-  function when(iso) { try { return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; } }
-  function initials(t) { var p = String(t || '').split('&').map(function (x) { return x.trim()[0] || ''; }); return esc((p[0] || '') + (p[1] ? '&' + p[1] : '')).toUpperCase() || '♥'; }
+  function when(iso) {
+    var t = Date.parse(iso); if (!t) return '';
+    var m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; if (m < 1440) return Math.round(m / 60) + ' h ago';
+    return new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  }
+  function initials(t) { var p = String(t || '').split('&').map(function (x) { return x.trim()[0] || ''; }); return esc((p[0] || '') + (p[1] ? ' & ' + p[1] : '')).toUpperCase() || '♥'; }
+  function greeting() { var h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; }
 
   /* ---------- signed out: Google sign-in ---------- */
   function signinUI() {
@@ -142,27 +244,32 @@ h1 em{color:var(--gold);font-style:italic}
   }
 
   /* ---------- dashboard ---------- */
+  var LIST = [], FILTER = 'all';
   function show() {
-    $('#signin').hidden = !!acct; $('#dash').hidden = !acct; $('#who').hidden = !acct;
-    if (!acct) return signinUI();
-    var u = acct.user || {};
-    $('#who-name').textContent = u.email || u.name || ''; if (u.picture) $('#who-pic').src = u.picture; else $('#who-pic').hidden = true;
-    var first = String(u.name || '').split(' ')[0];
+    $('#signin').hidden = !!acct; $('#dash').hidden = !acct; $('#who').hidden = !acct; $('#new-top').hidden = !acct;
+    if (!acct) {
+      $('#kicker').textContent = 'Welcome To Wedding'; $('#hello').innerHTML = 'Your <em>sites</em>'; $('#hello-sub').textContent = 'Edit your wedding website, update it, and see who is coming.';
+      return signinUI();
+    }
+    var u = acct.user || {}, first = String(u.name || '').split(' ')[0];
+    $('#who-name').textContent = u.email || u.name || '';
+    if (u.picture) { $('#who-pic').src = u.picture; $('#who-pic').hidden = false; $('#who-av').hidden = true; } else { $('#who-av').textContent = (first[0] || '♥').toUpperCase(); }
+    $('#kicker').textContent = greeting();
     $('#hello').innerHTML = first ? 'Namaste, <em>' + esc(first) + '</em>' : 'Your <em>sites</em>';
     tiles(null);
-    $('#grid').innerHTML = [1, 2].map(function () { return '<div class="site"><div class="sk" style="height:48px"></div><div class="sk" style="height:64px"></div><div class="sk" style="height:38px"></div></div>'; }).join('');
+    $('#grid').innerHTML = [1, 2, 3].map(function () { return '<div class="site"><div class="cover sk" style="border-radius:0"></div><div class="body"><div class="sk" style="height:26px;width:70%"></div><div class="sk" style="height:62px"></div><div class="sk" style="height:38px"></div></div></div>'; }).join('');
     authed('projects').then(function (d) {
-      var rank = function (p) { return p.live && p.slug ? 0 : p.slug ? 1 : 2; };   // live first, then offline, then drafts
-      var list = (d.projects || []).slice().sort(function (a, b) { return rank(a) - rank(b) || String(b.updated).localeCompare(String(a.updated)); });
       if (acct && !!d.free !== !!acct.free) { acct.free = !!d.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} }
-      $('#hello-sub').textContent = list.length ? 'You have ' + list.length + ' site' + (list.length === 1 ? '' : 's') + '. Edit one, update it, and see who is coming.' : 'You have no sites yet. Start one in a few minutes.';
-      render(list);
-      // live numbers for each published site
-      var live = list.filter(function (p) { return p.live && p.slug; });
+      var rank = function (p) { return p.live && p.slug ? 0 : p.slug ? 1 : 2; };   // live first, then offline, then drafts
+      LIST = (d.projects || []).slice().sort(function (a, b) { return rank(a) - rank(b) || String(b.updated).localeCompare(String(a.updated)); });
+      var live = LIST.filter(function (p) { return p.live && p.slug; });
+      $('#hello-sub').textContent = !LIST.length ? 'You have no sites yet. Start one in a few minutes.'
+        : live.length ? (live.length === LIST.length ? (LIST.length === 1 ? 'Your site is' : 'All ' + LIST.length + ' of your sites are') : live.length + ' of your ' + LIST.length + ' sites ' + (live.length === 1 ? 'is' : 'are')) + ' live. Here is how ' + (live.length === 1 ? 'it is' : 'they are') + ' doing.' : 'You have ' + LIST.length + ' site' + (LIST.length === 1 ? '' : 's') + '. Publish one when you are ready.';
+      render();
       Promise.all(live.map(function (p) {
         return authed('replies', { slug: p.slug }).then(function (r) { p.stats = summarise(r); }, function () { p.stats = null; });
-      })).then(function () { render(list); });
-    }).catch(function (e) { if (acct) $('#grid').innerHTML = '<div class="empty"><p>' + esc(e.message) + '</p><button class="btn ghost" type="button" onclick="location.reload()">Try again</button></div>'; });
+      })).then(render);
+    }).catch(function (e) { if (acct) $('#grid').innerHTML = '<div class="panel" style="grid-column:1/-1"><p>' + esc(e.message) + '</p><button class="btn ghost" type="button" onclick="location.reload()">Try again</button></div>'; });
   }
   function summarise(r) {
     var s = { coming: 0, replies: 0, declined: 0, wishes: 0, visitors: (r.visits && r.visits.visitors) || 0 };
@@ -172,40 +279,59 @@ h1 em{color:var(--gold);font-style:italic}
   function tiles(list) {
     var t = { sites: 0, live: 0, coming: 0, visitors: 0 }, known = !!list;
     (list || []).forEach(function (p) { t.sites++; if (p.live && p.slug) t.live++; if (p.stats) { t.coming += p.stats.coming; t.visitors += p.stats.visitors; } });
-    var tile = function (v, l) { return '<div class="tile"><b>' + (known ? n(v) : '<span class="sk" style="display:inline-block;width:3rem;height:1.8rem"></span>') + '</b><span>' + l + '</span></div>'; };
-    $('#tiles').innerHTML = tile(t.sites, 'Sites') + tile(t.live, 'Live') + tile(t.coming, 'Guests coming') + tile(t.visitors, 'Visitors');
+    var tile = function (k, v, l) { return '<div class="tile"><span class="ic">' + ico(k) + '</span><div><b>' + (known ? n(v) : '<span class="sk" style="display:inline-block;width:2.6rem;height:1.7rem"></span>') + '</b><span>' + l + '</span></div></div>'; };
+    $('#tiles').innerHTML = tile('sites', t.sites, 'Sites') + tile('live', t.live, 'Live') + tile('guests', t.coming, 'Guests coming') + tile('eye', t.visitors, 'Visitors');
   }
-  function render(list) {
-    tiles(list);
-    var cards = list.map(function (p) {
+  function filters() {
+    var c = { all: LIST.length, live: 0, rest: 0 }; LIST.forEach(function (p) { if (p.live && p.slug) c.live++; else c.rest++; });
+    if (!c.live || !c.rest) { $('#filters').hidden = true; FILTER = 'all'; return; }
+    $('#filters').hidden = false;
+    $('#filters').innerHTML = [['all', 'All'], ['live', 'Live'], ['rest', 'Not live']].map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (FILTER === f[0]) + '">' + f[1] + '<small>' + c[f[0]] + '</small></button>'; }).join('');
+    document.querySelectorAll('[data-f]').forEach(function (b) { b.onclick = function () { FILTER = b.dataset.f; render(); }; });
+  }
+  function render() {
+    tiles(LIST); filters();
+    var list = LIST.filter(function (p) { var l = p.live && p.slug; return FILTER === 'all' || (FILTER === 'live' ? l : !l); });
+    var cards = list.map(function (p, i) {
       var url = p.slug ? 'https://' + p.slug + '.' + ZONE + '/' : '', isLive = p.live && p.slug, s = p.stats;
-      var stats = isLive ? (s ? '<div class="stats">' +
+      var cover = isLive
+        ? '<div class="cover"><img src="' + esc(url) + 'og.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'pattern\');this.outerHTML=\'<span class=art>' + initials(p.title) + '</span>\'"><span class="pill live">Live</span></div>'
+        : '<div class="cover pattern draft"><span class="art">' + initials(p.title) + '</span><span class="pill">' + (p.slug ? 'Offline' : 'Draft') + '</span></div>';
+      var body;
+      if (isLive && s) {
+        var tot = s.coming + s.declined;
+        body = '<div class="stats">' +
           '<div><b>' + n(s.coming) + '</b><span>Coming</span></div>' +
           '<div><b>' + n(s.declined) + '</b><span>Can’t come</span></div>' +
           '<div><b>' + n(s.visitors) + '</b><span>Visitors</span></div>' +
-          '<div' + (s.wishes ? ' class="attn"' : '') + '><b>' + n(s.wishes) + '</b><span>New wishes</span></div></div>'
-        : p.stats === null ? '<p class="draft-note">Numbers are not available right now.</p>' : '<div class="sk" style="height:62px"></div>')
-        : '<p class="draft-note">' + (p.slug ? 'Offline. Open it and press Publish to put it back online.' : 'Not published yet. Open it, finish the details and press Publish.') + '</p>';
-      return '<article class="site" data-id="' + esc(p.id) + '">' +
-        '<div class="site-h"><div class="mono" aria-hidden="true">' + initials(p.title) + '</div><div><h2>' + esc(p.title) + '</h2>' +
-          (isLive ? '<a class="addr" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(p.slug + '.' + ZONE) + '</a>' : '<span class="addr">' + (p.slug ? esc(p.slug + '.' + ZONE) : 'No address yet') + '</span>') + '</div>' +
-          '<span class="pill' + (isLive ? ' live' : '') + '">' + (isLive ? 'Live' : p.slug ? 'Offline' : 'Draft') + '</span></div>' +
-        '<p class="saved">Saved ' + esc(when(p.updated)) + '</p>' + stats +
-        '<div class="acts"><a class="btn sm" href="/create/?open=' + encodeURIComponent(p.id) + '">Edit</a>' +
-          (isLive ? '<a class="btn ghost sm" href="' + esc(url) + '" target="_blank" rel="noopener">View</a>' +
-            '<a class="btn ghost sm" href="/create/?open=' + encodeURIComponent(p.id) + '&amp;replies=1">Guest replies</a>' +
-            '<button class="btn ghost sm" type="button" data-copy="' + esc(url) + '">Copy link</button>' +
-            '<a class="btn ghost sm" href="https://wa.me/?text=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
-          '<button class="linkbtn del" type="button" data-del="' + esc(p.id) + '" aria-label="Delete ' + esc(p.title) + '">Delete</button></div>' +
-      '</article>';
+          '<div' + (s.wishes ? ' class="attn"' : '') + '><b>' + n(s.wishes) + '</b><span>New wishes</span></div></div>' +
+          (tot ? '<div class="bar" role="img" aria-label="' + s.coming + ' guests coming, ' + s.declined + ' can’t come"><i class="y" style="flex:' + s.coming + '"></i><i class="n" style="flex:' + s.declined + '"></i></div><div class="bar-l"><span>' + n(s.replies) + ' repl' + (s.replies === 1 ? 'y' : 'ies') + '</span><span>' + Math.round(s.coming / tot * 100) + '% of guests coming</span></div>'
+            : '<p class="note">No replies yet. Share your link on WhatsApp to start getting RSVPs.</p>');
+      } else if (isLive) {
+        body = p.stats === null ? '<p class="note">Numbers are not available right now.</p>' : '<div class="sk" style="height:64px"></div>';
+      } else {
+        body = '<p class="note">' + (p.slug ? 'Offline. Open it and press Publish to put it back online.' : 'Not published yet. Open it, finish the details and press Publish.') + '</p>';
+      }
+      return '<article class="site reveal" style="animation-delay:' + Math.min(i, 6) * 60 + 'ms" data-id="' + esc(p.id) + '">' + cover +
+        '<div class="body"><div><h3>' + esc(p.title) + '</h3>' +
+          (isLive ? '<a class="addr" href="' + esc(url) + '" target="_blank" rel="noopener"><span>' + esc(p.slug + '.' + ZONE) + '</span>' + ico('ext') + '</a>' : '<span class="addr"><span>' + (p.slug ? esc(p.slug + '.' + ZONE) : 'No address yet') + '</span></span>') +
+          '<div class="meta">Saved ' + esc(when(p.updated)) + '</div></div>' + body +
+          '<div class="acts"><a class="btn sm" href="/create/?open=' + encodeURIComponent(p.id) + '">' + ico('edit') + 'Edit</a>' +
+            (isLive ? '<a class="btn ghost sm" href="/create/?open=' + encodeURIComponent(p.id) + '&amp;replies=1">' + ico('replies') + 'Guest replies</a>' : '') + '</div>' +
+          '<div class="tools">' +
+            (isLive ? '<a class="tool" href="' + esc(url) + '" target="_blank" rel="noopener">' + ico('eye') + 'View</a>' +
+              '<button class="tool" type="button" data-copy="' + esc(url) + '">' + ico('link') + 'Copy link</button>' +
+              '<a class="tool wa" href="https://wa.me/?text=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' + ico('wa') + 'WhatsApp</a>' : '') +
+            '<button class="del" type="button" data-del="' + esc(p.id) + '" aria-label="Delete ' + esc(p.title) + '">Delete</button></div>' +
+        '</div></article>';
     });
-    cards.push('<a class="site new" href="/create/?new=1"><b>+ Start a new site</b><small>Pick a theme and add your details. It saves to your account as you go.</small></a>');
+    if (FILTER !== 'live') cards.push('<a class="new reveal" href="/create/?new=1"><span class="plus" aria-hidden="true">+</span><b>Start a new site</b><small>Pick a theme and add your details. It saves to your account as you go.</small></a>');
     $('#grid').innerHTML = cards.join('');
     document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(b.dataset.copy); });
     }; });
     document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () {
-      var card = b.closest('.site'), live = card.querySelector('.pill.live');
+      var live = b.closest('.site').querySelector('.pill.live');
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = live ? 'Tap again: removes it from your account (the live site stays up)' : 'Tap again to delete'; return; }
       b.disabled = true;
       authed('project/delete', { id: b.dataset.del }).then(function () { toast('Deleted from your account'); show(); }).catch(function (e) { b.disabled = false; toast(e.message); });
