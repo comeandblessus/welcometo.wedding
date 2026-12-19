@@ -61,12 +61,13 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1}
 .step h2{font-size:2.1rem;color:var(--maroon);margin:.3rem 0 .4rem}
 .step h2 em{font-family:var(--script);font-style:normal;color:var(--gold);font-size:1.12em}
 .step>p.lead{color:var(--muted);margin-bottom:1.4rem}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
+.grid2>*{min-width:0}
 [hidden]{display:none!important}
 .f{display:grid;gap:.3rem;margin-bottom:.9rem}
 .f>span{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .f>span small{text-transform:none;letter-spacing:0;font-size:.78rem;opacity:.8}
-input,select,textarea{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:.65rem .8rem;min-height:44px;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
+input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:.65rem .8rem;min-height:44px;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
 textarea{min-height:90px;resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,154,59,.18)}
 input[type=color]{padding:3px;width:44px;min-height:40px;height:40px;border-radius:10px}
@@ -509,7 +510,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var hiCache = {}, hiTimers = {};
   var HI_WORDS = { mr: 'श्री', mrs: 'श्रीमती', ms: 'सुश्री', miss: 'सुश्री', smt: 'श्रीमती', shri: 'श्री', shree: 'श्री', sri: 'श्री', dr: 'डॉ.', late: 'स्व.', and: 'एवं', '&': 'एवं' };
   function hiOwner(hk) { var ks = hk.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) { o = o && o[ks[i]]; } return o ? { o: o, f: ks[ks.length - 1] } : null; }
-  function hiIsAuto(en) { var w = hiOwner(en + 'Hi'); return !!w && (!w.o[w.f] || !!w.o[w.f + 'Auto']); }
+  function hiPreset(en, v) { if (!/^events\./.test(en)) return null; var f = FN.filter(function (x) { return v === undefined ? false : x[0].toLowerCase() === String(v).trim().toLowerCase(); })[0]; return f ? f[1] : null; }
+  function hiIsAuto(en) {
+    var w = hiOwner(en + 'Hi'); if (!w) return false; var h = w.o[w.f];
+    // empty, filled in by us, or a preset function's Hindi (projects saved before auto-Hindi have no flag)
+    return !h || !!w.o[w.f + 'Auto'] || (/^events\./.test(en) && FN.some(function (x) { return x[1] === h; }));
+  }
   function hiPut(hk, h) {
     var w = hiOwner(hk); if (!w) return;
     w.o[w.f] = h; if (h) w.o[w.f + 'Auto'] = true; else delete w.o[w.f + 'Auto'];
@@ -521,7 +527,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var v = String(get(en) || '').trim(); clearTimeout(hiTimers[en]);
     if (!v) { if (get(en + 'Hi')) hiPut(en + 'Hi', ''); return; }
     hiTimers[en] = setTimeout(function () {
-      toHindi(v).then(function (h) { if (String(get(en) || '').trim() === v && hiIsAuto(en) && h !== get(en + 'Hi')) hiPut(en + 'Hi', h); });
+      (hiPreset(en, v) ? Promise.resolve(hiPreset(en, v)) : toHindi(v)).then(function (h) { if (String(get(en) || '').trim() === v && hiIsAuto(en) && h !== get(en + 'Hi')) hiPut(en + 'Hi', h); });
     }, now ? 0 : 350);
   }
   function hiAll() {
