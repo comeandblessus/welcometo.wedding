@@ -47,8 +47,12 @@ section{padding:6rem 0}
 .nav-links{display:flex;gap:1.6rem;font-size:.75rem;letter-spacing:.18em;text-transform:uppercase}
 .nav-links a{text-decoration:none;color:var(--muted)}
 .nav-links a:hover{color:var(--maroon)}
+.nav-r{display:flex;align-items:center;gap:1.1rem}
+.nav-sites{font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--maroon);text-decoration:none;white-space:nowrap;padding:.6rem 0}
+.nav-sites:hover{text-decoration:underline}
 .nav .btn{min-height:40px;padding:.5rem 1.2rem;font-size:.72rem}
 @media (max-width:860px){.nav-links{display:none}}
+@media (max-width:560px){.nav-sites{display:none}}
 @media (max-width:480px){.logo svg,.logo img{width:30px;height:30px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .8rem;white-space:nowrap;letter-spacing:.06em;font-size:.68rem;overflow:visible}}
 
 /* hero */
@@ -256,7 +260,7 @@ footer a.mail{color:var(--maroon)}
     <b>Welcome <i>To</i> Wedding</b>
   </a>
   <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
-  <a class="btn" href="/create/?signup=1">Create your site</a>
+  <div class="nav-r"><a class="nav-sites" href="/create/?sites=1">Your sites</a><a class="btn" href="/create/?signup=1">Create your site</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -386,7 +390,7 @@ footer a.mail{color:var(--maroon)}
 
 <footer><div class="wrap">
   <span>© 2026 Welcome To Wedding · <a class="mail" href="mailto:comeandblessus@gmail.com">✉️ comeandblessus@gmail.com</a></span>
-  <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
+  <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a> · <a href="/create/?sites=1">Your sites</a> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
 </div></footer>
 
 <script src="/assets/temples.js"></script>
@@ -451,6 +455,13 @@ footer a.mail{color:var(--maroon)}
     var body='Names: '+f.bride.value.trim()+' & '+f.groom.value.trim()+'\nWedding date: '+(f.date.value||'-')+'\nCity: '+(f.city.value||'-')+'\nPlan: Specialized website\nFunctions: '+(f.fns.value||'-')+'\nIdeas: '+(f.ideas.value.trim()||'-')+'\nWhatsApp: '+(f.phone.value||'-');
     location.href='mailto:comeandblessus@gmail.com?subject='+encodeURIComponent('Specialized website: '+f.bride.value.trim()+' & '+f.groom.value.trim())+'&body='+encodeURIComponent(body);
   });
+})();
+</script>
+<script>
+(function(){ /* signed in on this browser: put 'Your sites' first */
+  try{ var a=JSON.parse(localStorage.getItem('wtw-session')||'null'); if(!a||!a.session) return; }catch(e){ return; }
+  var b=document.querySelector('.nav-r .btn'), l=document.querySelector('.nav-sites'); if(!b||!l) return;
+  b.textContent='Your sites'; b.href='/create/?sites=1'; l.textContent='New site'; l.href='/create/?signup=1';
 })();
 </script>
 </body>
