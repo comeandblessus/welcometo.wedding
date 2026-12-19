@@ -42,7 +42,7 @@
       share: 'Share invite', made: 'Made with love on', inspired: 'Inspired by',
       music: 'Music', live: 'Happening now', next: 'Up next', past: 'Completed', liveBanner: 'is happening now', seeWhere: 'See where',
       streamK: 'Can\u2019t be there?', streamH: 'Watch it <em>live</em>', streamText: 'Join the ceremony from wherever you are.', streamBtn: 'Watch live', streamSoon: 'The live link will appear here on the day',
-      wishesK: 'Blessings', wishesH: 'Blessings from our <em>families</em>', addCal: 'Add to calendar', dockEvents: 'Schedule', dockRsvp: 'RSVP', dockCall: 'Family', canJoin: 'Can <b>{g}</b> join us?', guestsN: '{n} guests', guest1: '1 guest', keep: 'Save our family’s wedding card', keepFor: 'at the wedding of', keepTitle: 'Your invitation', soundOn: 'Sound on', soundOff: 'Sound off', wishPending: 'Thank you! Your blessing will appear here once the family has seen it.',
+      wishesK: 'Blessings', wishesH: 'Blessings from our <em>families</em>', addCal: 'Add to calendar', dockEvents: 'Schedule', dockRsvp: 'RSVP', dockCall: 'Family', canJoin: 'Can <b>{g}</b> join us?', guestsN: '{n} guests', guest1: '1 guest', keep: 'Save our family’s wedding card', keepWait: 'Preparing your card…', keepDone: 'Card saved', keepFor: 'at the wedding of', keepTitle: 'Your invitation', soundOn: 'Sound on', soundOff: 'Sound off', wishPending: 'Thank you! Your blessing will appear here once the family has seen it.',
       saveCard: 'Save invitation card', youreInvited: 'You\u2019re invited',
       ring: 'Ring the bell to enter', openInvite: 'Open invitation', enterSite: 'Enter', skipIntro: 'Skip', offer: 'Tap the temple to offer flowers', invitedTo: 'you are warmly invited to the wedding of',
       waRsvp: 'RSVP for', attending: 'Attending', notAttending: 'Not attending', guests: 'Guests', fns: 'Functions'
@@ -71,7 +71,7 @@
       share: 'निमंत्रण भेजें', made: 'प्रेम से बनाया गया', inspired: 'प्रेरणा:',
       music: 'संगीत', live: 'अभी चल रहा है', next: 'अगला समारोह', past: 'सम्पन्न', liveBanner: 'अभी चल रहा है', seeWhere: 'स्थान देखें',
       streamK: 'नहीं आ पा रहे?', streamH: '<em>लाइव</em> देखें', streamText: 'जहाँ भी हों, समारोह से जुड़ें।', streamBtn: 'लाइव देखें', streamSoon: 'लाइव लिंक समारोह के दिन यहाँ दिखेगा',
-      wishesK: 'आशीर्वाद', wishesH: 'अपनों के <em>शुभ वचन</em>', addCal: 'कैलेंडर में जोड़ें', dockEvents: 'कार्यक्रम', dockRsvp: 'उत्तर दें', dockCall: 'परिवार', canJoin: 'क्या <b>{g}</b> हमारे साथ होंगे?', guestsN: '{n} मेहमान', guest1: '1 मेहमान', keep: 'परिवार का निमंत्रण कार्ड सहेजें', keepFor: 'के शुभ विवाह में', keepTitle: 'आपका निमंत्रण', soundOn: 'संगीत चालू', soundOff: 'संगीत बंद', wishPending: 'धन्यवाद! परिवार के देखने के बाद आपका आशीर्वाद यहाँ दिखेगा।',
+      wishesK: 'आशीर्वाद', wishesH: 'अपनों के <em>शुभ वचन</em>', addCal: 'कैलेंडर में जोड़ें', dockEvents: 'कार्यक्रम', dockRsvp: 'उत्तर दें', dockCall: 'परिवार', canJoin: 'क्या <b>{g}</b> हमारे साथ होंगे?', guestsN: '{n} मेहमान', guest1: '1 मेहमान', keep: 'परिवार का निमंत्रण कार्ड सहेजें', keepWait: 'कार्ड तैयार हो रहा है…', keepDone: 'कार्ड सहेज लिया', keepFor: 'के शुभ विवाह में', keepTitle: 'आपका निमंत्रण', soundOn: 'संगीत चालू', soundOff: 'संगीत बंद', wishPending: 'धन्यवाद! परिवार के देखने के बाद आपका आशीर्वाद यहाँ दिखेगा।',
       saveCard: 'निमंत्रण कार्ड सहेजें', youreInvited: 'आप सादर आमंत्रित हैं',
       ring: 'प्रवेश के लिए घंटी बजाएँ', openInvite: 'निमंत्रण खोलें', enterSite: 'प्रवेश करें', skipIntro: 'आगे', offer: 'पुष्प अर्पित करने के लिए मंदिर को स्पर्श करें', invitedTo: 'आपको इनके शुभ विवाह में सादर आमंत्रित करते हैं',
       waRsvp: 'आर.एस.वी.पी.', attending: 'आ रहे हैं', notAttending: 'नहीं आ पाएँगे', guests: 'मेहमान', fns: 'समारोह'
@@ -450,7 +450,7 @@
     var box = document.getElementById('rsvp-box');
     if (view === 'thanks') {
       box.innerHTML = thanksHtml(prev); box.querySelector('#rsvp-change').onclick = function () { showRsvp('form', prev); };
-      var kb = box.querySelector('#keep-card'); if (kb) kb.onclick = function () { keepsake(prev, kb); };
+      var kb = box.querySelector('#keep-card'); if (kb) { var card = keepsake(prev); card.then(function (b) { card.value = b || false; }, function () { card.value = false; }); kb.onclick = function () { saveKeepsake(card, prev, kb); }; }
       return;
     }
     box.innerHTML = rsvpForm(prev);
@@ -683,13 +683,13 @@
   }
 
   /* a keepsake card for the household: their name, the functions they chose, in their language */
-  function keepsake(p, btn) {
+  function keepsake(p) {
     var c = document.createElement('canvas'), W2 = 1080, H2 = 1350; c.width = W2; c.height = H2;
     var g = c.getContext('2d'), cs = getComputedStyle(document.body), v = function (k, d) { return (cs.getPropertyValue(k) || d).trim() || d; };
     var bg = v('--bg', '#f8f4ee'), ink = v('--ink', '#2f2a26'), acc = v('--accent', '#9b7a5a'), muted = v('--muted', '#7c7067');
     var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId + '.webp' : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base + '.webp' : '');
     var chosen = W.events.filter(function (e) { return (p.events || []).indexOf(e.id) > -1; });
-    btn.disabled = true;
+    var done, ready = new Promise(function (ok) { done = ok; });
     function draw(img) {
       g.fillStyle = bg; g.fillRect(0, 0, W2, H2);
       g.strokeStyle = acc; g.lineWidth = 3; g.strokeRect(40, 40, W2 - 80, H2 - 80); g.lineWidth = 1; g.strokeRect(56, 56, W2 - 112, H2 - 112);
@@ -711,18 +711,40 @@
         g.fillText(fmt(sd, { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + time(sd) + ' \u00b7 ' + t(e.venue), W2 / 2, y, W2 - 200); y += rowH - 40;
       });
       g.fillStyle = acc; g.font = '26px Jost, sans-serif'; g.fillText((W.domain || 'welcometo.wedding') + location.pathname, W2 / 2, H2 - 90);
-      c.toBlob(function (b) {
-        btn.disabled = false;
-        var name = (W.slug || 'wedding') + '-' + String(p.invitedAs || p.name).replace(/\W+/g, '-').toLowerCase() + '.png';
-        var file = window.File ? new File([b], name, { type: 'image/png' }) : null;
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: t(bride.name) + ' & ' + t(groom.name) }).catch(function () {}); return; }
-        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-      }, 'image/png');
+      var blob = function () { c.toBlob(function (b) { done(b); }, 'image/png'); };
+      try { blob(); } catch (e) { done(null); }   // a cross-origin picture would block export; the caller redraws without it
     }
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () {
       if (!art) return draw(null);
       var im = new Image(); im.crossOrigin = 'anonymous'; im.onload = function () { draw(im); }; im.onerror = function () { draw(null); }; im.src = art;
     });
+    return ready.then(function (b) { if (b) return b; art = ''; ready = new Promise(function (ok) { done = ok; }); draw(null); return ready; });
+  }
+  // Phones: the share sheet (save to Photos, send on WhatsApp). Computers, or if sharing is refused: download the picture.
+  function saveKeepsake(card, p, btn) {
+    var label = btn.innerHTML, name = (W.slug || 'wedding') + '-' + String(p.invitedAs || p.name).replace(/\W+/g, '-').toLowerCase() + '.png';
+    var download = function (b) {
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    };
+    var finish = function () { btn.disabled = false; btn.innerHTML = '\u2713 ' + u('keepDone'); setTimeout(function () { btn.innerHTML = label; }, 2500); };
+    var give = function (b) {
+      if (!b) { btn.disabled = false; btn.innerHTML = label; return; }
+      var file = window.File ? new File([b], name, { type: 'image/png' }) : null;
+      var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+      if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title: t(bride.name) + ' & ' + t(groom.name) }).then(finish, function (e) {
+          if (e && e.name === 'AbortError') { btn.disabled = false; btn.innerHTML = label; return; }   // they closed the share sheet
+          download(b); finish();
+        });
+        return;
+      }
+      download(b); finish();
+    };
+    // already drawn (the usual case): share straight from the tap, so the browser allows the share sheet
+    if (card.value !== undefined) return give(card.value);
+    btn.disabled = true; btn.innerHTML = u('keepWait');
+    card.then(give, function () { btn.disabled = false; btn.innerHTML = label; });
   }
 
   function start() {
