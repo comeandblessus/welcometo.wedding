@@ -31,6 +31,8 @@ const { RAZORPAY_KEY_ID = '', RAZORPAY_KEY_SECRET = '', RAZORPAY_WEBHOOK_SECRET 
 const PAYMENTS = !!(RAZORPAY_KEY_ID && RAZORPAY_KEY_SECRET);   // off until keys are configured: publishing stays free
 const PRICE = Math.max(1, parseInt(PRICE_INR, 10) || 1999);
 const WAS = Math.max(PRICE, parseInt(process.env.LIST_PRICE_INR, 10) || PRICE);   // usual price, shown struck through
+// signed-in accounts that publish without paying (comma-separated emails, set in the private secrets file, never in the repo)
+const FREE_EMAILS = new Set(String(process.env.FREE_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean));
 const FREE_BEFORE = '2026-12-18T00:00:00Z';                     // addresses claimed before payments existed stay free
 const REGION = process.env.AWS_REGION;
 const ddb = new DynamoDBClient({});
@@ -126,7 +128,7 @@ async function publish(b) {
   if (item) {
     if (item.owner?.S !== sub && !owns(item, b.token)) return out(409, { error: 'That address is taken. Try another.' });
     if (!item.owner) await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET #o = :o', ExpressionAttributeNames: { '#o': 'owner' }, ExpressionAttributeValues: { ':o': S(sub) } }));
-    if (!isPaid(item)) return needPay(slug);
+    if (!isPaid(item)) { if (await freeUser(sub)) await comp(slug); else return needPay(slug); }
     return out(200, { slug, url: live(slug), uploads: forms(slug) });
   }
   const token = crypto.randomBytes(24).toString('base64url');
@@ -139,11 +141,17 @@ async function publish(b) {
     if (e.name === 'ConditionalCheckFailedException') return out(409, { error: 'That address was just taken. Try another.' });
     throw e;
   }
-  if (PAYMENTS) return needPay(slug, token);
+  if (PAYMENTS) { if (await freeUser(sub)) await comp(slug); else return needPay(slug, token); }
   return out(200, { slug, token, url: live(slug), uploads: forms(slug) });
 }
 
 /* ---------------- payments (Razorpay) ---------------- */
+async function freeUser(sub) {
+  if (!FREE_EMAILS.size || !sub) return false;
+  const u = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('USER#' + sub), sk: S('META') } }))).Item;
+  return !!u && FREE_EMAILS.has(String(u.email?.S || '').toLowerCase());   // Google only signs us in with verified emails
+}
+const comp = (slug) => markPaid(slug, { paymentId: 'free-account-' + slug + '-' + Date.now(), amount: 0, via: 'free-account' });
 function isPaid(item) { return !PAYMENTS || !!item.paid?.BOOL || (item.created?.S || '') < FREE_BEFORE; }
 function needPay(slug, token) { return out(402, { error: 'payment required', pay: true, amount: PRICE, was: WAS, currency: 'INR', slug, ...(token ? { token } : {}) }); }
 const rzAuth = () => 'Basic ' + Buffer.from(RAZORPAY_KEY_ID + ':' + RAZORPAY_KEY_SECRET).toString('base64');
@@ -172,6 +180,7 @@ async function payOrder(b) {
   const slug = String(b.slug || ''), item = await site(slug);
   if (!item || item.owner?.S !== sub) return out(403, { error: 'Not your site.' });
   if (isPaid(item)) return out(200, { paid: true });
+  if (await freeUser(sub)) { await comp(slug); return out(200, { paid: true }); }
   const order = await rz('orders', { amount: PRICE * 100, currency: 'INR', receipt: ('site-' + slug).slice(0, 40), notes: { slug, sub } });
   await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET orderId = :o', ExpressionAttributeValues: { ':o': S(order.id) } }));
   const u = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('USER#' + sub), sk: S('META') } }))).Item || {};
@@ -395,7 +404,7 @@ async function signIn(b) {
   }));
   const session = crypto.randomBytes(32).toString('base64url');
   await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: S('SESS#' + sha(session)), sk: S('META'), sub: S(g.sub), ttl: { N: String(Math.floor(Date.now() / 1e3) + SESSION_DAYS * 86400) } } }));
-  return out(200, { session, user: { email: g.email, name: g.name || g.email, picture: g.picture || '' } });
+  return out(200, { session, free: PAYMENTS && FREE_EMAILS.has(String(g.email || '').toLowerCase()), user: { email: g.email, name: g.name || g.email, picture: g.picture || '' } });
 }
 async function who(session) {
   if (!session || String(session).length > 100) return null;
@@ -412,7 +421,7 @@ async function account(path, b) {
   const pk = S('USER#' + sub);
   if (path === '/projects') {
     const r = await ddb.send(new QueryCommand({ TableName: TABLE, KeyConditionExpression: 'pk = :p AND begins_with(sk, :s)', ExpressionAttributeValues: { ':p': pk, ':s': S('PROJ#') } }));
-    return out(200, { projects: r.Items.map((i) => ({ id: i.sk.S.slice(5), title: i.title?.S || 'Untitled', updated: i.updated?.S, slug: i.slug?.S || '', live: !!i.live?.BOOL })).sort((a, c) => (c.updated || '').localeCompare(a.updated || '')) });
+    return out(200, { free: PAYMENTS && await freeUser(sub), projects: r.Items.map((i) => ({ id: i.sk.S.slice(5), title: i.title?.S || 'Untitled', updated: i.updated?.S, slug: i.slug?.S || '', live: !!i.live?.BOOL })).sort((a, c) => (c.updated || '').localeCompare(a.updated || '')) });
   }
   const id = b.id == null ? '' : String(b.id);
   if (path === '/project/save') {

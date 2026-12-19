@@ -759,7 +759,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>.</p>';
   }
   function setPrice(p, was) {
-    p = p || 0; was = was || 0; if (p === PRICE && was === WAS) return;
+    p = p || 0; was = was || 0; if (acct && acct.free) p = was = 0;   // complimentary account
+    if (p === PRICE && was === WAS) return;
     PRICE = p; WAS = was;
     var b = $('#publish'), n = $('#pay-note');
     if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now';
@@ -981,7 +982,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   document.addEventListener('click', function () { var m = $('.acct-menu'); if (m) m.remove(); });
   function onGoogle(r) {
     call('auth/google', { credential: r.credential }).then(function (d) {
-      acct = { session: d.session, user: d.user }; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {}
+      acct = { session: d.session, user: d.user, free: !!d.free }; if (acct.free) setPrice(0, 0); try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {}
       renderAcct(); toast('Signed in as ' + (d.user.name || d.user.email));
       var then = pending; pending = null; if ($('#gate').open) $('#gate').close();
       return authed('projects').then(function (p) {
@@ -1042,7 +1043,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     gs.onload = function () { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' }); renderAcct(); if (signupOnArrival) needAuth(function () { toast('Welcome! Start with a theme.'); }, true); };
     document.head.appendChild(gs);
     renderAcct();
-    if (acct) authed('projects').catch(function () {});
+    if (acct) authed('projects').then(function (p) { if (acct && !!p.free !== !!acct.free) { acct.free = !!p.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} if (acct.free) setPrice(0, 0); } }).catch(function () {});
   }
 
   init(); go(qp.get('step') ? +qp.get('step') : 0); preview();

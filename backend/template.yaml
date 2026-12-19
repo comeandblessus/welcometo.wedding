@@ -32,6 +32,11 @@ Parameters:
     Type: String
     Default: ''
     NoEcho: true
+  FreeEmails:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: comma-separated accounts that publish without paying
   PriceInr:
     Type: String
     Default: '999'
@@ -176,7 +181,7 @@ Resources:
       Role: !GetAtt ApiRole.Arn
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }
       Environment:
-        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, PRICE_INR: !Ref PriceInr, LIST_PRICE_INR: !Ref ListPriceInr }
+        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, FREE_EMAILS: !Ref FreeEmails, PRICE_INR: !Ref PriceInr, LIST_PRICE_INR: !Ref ListPriceInr }
 
   ApiUrl:
     Type: AWS::Lambda::Url
