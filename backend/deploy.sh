@@ -50,7 +50,7 @@ case "${1:-}" in
       --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}" RazorpayKeyId="${RAZORPAY_KEY_ID:-}" RazorpayKeySecret="${RAZORPAY_KEY_SECRET:-}" RazorpayWebhookSecret="${RAZORPAY_WEBHOOK_SECRET:-}" FreeEmails="${FREE_EMAILS:-}" PriceInr="${PRICE_INR:-999}" ListPriceInr="${LIST_PRICE_INR:-1999}"
     SITES=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='SitesBucket'].OutputValue" --output text)
     aws s3 cp 404.html "s3://$SITES/_404.html" --region "$REGION" --content-type 'text/html; charset=utf-8' --cache-control 'public, max-age=300' >/dev/null
-    "$0" info
+    bash "$(basename "$0")" info
     ;;
   info)
     aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query 'Stacks[0].Outputs' --output table
