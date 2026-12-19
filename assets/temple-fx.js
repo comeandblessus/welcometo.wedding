@@ -36,6 +36,10 @@
     '.tfx.s-enter .g-gate{transform:scale(2.3);opacity:0}',
     '.tfx.scene .l0{transform-origin:50% 48%}.tfx.scene.s-enter .l0{transform:scale(1.22)}.tfx.scene.s-enter .l1{transform:scale(1.22)}',
     '.tfx.scene .c-dark{opacity:.45}',
+    '.g-walk{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .3s}.g-walk.on{opacity:1}',
+    '.tfx.scene.webgl.s-enter .l0,.tfx.scene.webgl.s-enter .l1{transform:none}',
+    '.tfx.scene.webgl .g-water,.tfx.scene.webgl .g-glint,.tfx.scene.webgl .g-mist{visibility:hidden}.tfx.scene.webgl.s-reveal .g-water,.tfx.scene.webgl.s-reveal .g-glint,.tfx.scene.webgl.s-reveal .g-mist{visibility:visible}',
+    '.tfx.scene.webgl.s-open .g-gate{transform:scale(2.6);opacity:0;transition:transform 2.4s cubic-bezier(.45,0,.3,1) .35s,opacity 1.2s ease 1.2s}',
     '.g-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(22,8,24,.82) 0,rgba(22,8,24,.55) 30%,rgba(22,8,24,0) 55%);opacity:0;transition:opacity 1.2s ease}',
     '.tfx.scene.s-reveal .g-scrim{opacity:1}.tfx.gold .tfx-kolam{display:none}',
     '.tfx .tl{position:absolute;inset:0;transform-origin:50% 58%;transition:transform 3.4s cubic-bezier(.3,.05,.15,1)}',
@@ -191,12 +195,73 @@
       '<path pathLength="1" d="' + a + '"/><path pathLength="1" d="' + b + '"/>' + star + dots + '</svg>';
   }
 
+
+  /* ---------- the walk: real perspective on the painted scene (WebGL) ----------
+     Moving forward, ground near you rushes past while the temple ahead grows slowly. Depth is estimated per pixel:
+     below the horizon by distance under the vanishing point, at the sides by distance from the centre (railings, lamps,
+     trees), the temple itself far away. A light step sway and motion blur make it feel like walking. No WebGL: the
+     painted picture simply zooms, as before. */
+  function walker(canvas, src, vp, posY) {
+    var gl; try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
+    if (!gl) return null;
+    var vs = 'attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
+    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,bob,asp,blur;varying vec2 q;' +
+      'void main(){vec2 uv=q*sc+base;uv.y+=bob;vec2 d=uv-vp;' +
+      'float w=max(max(max(d.y,0.),.75*max(abs(d.x)-.2,0.)*asp*smoothstep(-.12,.02,d.y)),.06);' +
+      'vec4 c=vec4(0.);for(int i=0;i<5;i++){float ai=max(a-blur*float(i)*.05,0.);c+=texture2D(t,clamp(vp+d/(1.+ai*w),.001,.999));}' +
+      'gl_FragColor=c/5.;}';
+    function sh(type, code) { var s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+    var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return null;
+    var pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ['sc', 'base', 'vp', 'a', 'bob', 'asp', 'blur'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var tex = gl.createTexture(), img = new Image(), ready = false, state = { a: 0, bob: 0, blur: 0 };
+    img.crossOrigin = 'anonymous';
+    img.onload = function () {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch (e) { return; }
+      ready = true; canvas.classList.add('on'); draw();
+    };
+    img.src = src;
+    function draw() {
+      if (!ready) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 1.6), W = canvas.clientWidth, H = canvas.clientHeight;
+      if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      var R = W / H, A = img.width / img.height, sc = R > A ? [1, A / R] : [R / A, 1];   // cover, like background-size:cover
+      gl.uniform2f(U.sc, sc[0], sc[1]); gl.uniform2f(U.base, (1 - sc[0]) * .5, (1 - sc[1]) * posY);
+      gl.uniform2f(U.vp, vp[0], vp[1]); gl.uniform1f(U.asp, A);
+      gl.uniform1f(U.a, state.a); gl.uniform1f(U.bob, state.bob); gl.uniform1f(U.blur, state.blur);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    addEventListener('resize', draw);
+    return {
+      ok: function () { return ready; },
+      start: function (ms, end) {
+        var t0 = performance.now();
+        (function frame(now) {
+          var x = Math.min((now - t0) / ms, 1), e = .5 - Math.cos(Math.PI * x) / 2, speed = Math.sin(Math.PI * x);   // ease in and out
+          state.a = end * e; state.blur = speed * .45;
+          state.bob = Math.sin((now - t0) / 1000 * Math.PI * 2 * 1.7) * .0032 * speed;                       // footsteps
+          draw();
+          if (x < 1) requestAnimationFrame(frame); else { state.blur = 0; state.bob = 0; draw(); }
+        })(t0);
+      }
+    };
+  }
+
   // a painted walk towards the temple in its own setting, instead of the generic pillared path
   function sceneCourt(g) {
     var bird = '<svg viewBox="0 0 40 16"><path fill="currentColor" d="M0 8c6-6 12-6 20 2 8-8 14-8 20-2-7-3-13-1-20 6C13 7 7 5 0 8z"/></svg>', birds = '', glints = '', i;
     for (i = 0; i < 6; i++) birds += bird.replace('<svg ', '<svg style="top:' + (8 + Math.random() * 26).toFixed(0) + '%;--z:' + (16 + Math.random() * 14).toFixed(0) + 'px;--d:' + (7 + Math.random() * 4).toFixed(1) + 's;--dl:' + (0.6 + i * 0.5 + Math.random() * 0.6).toFixed(2) + 's;--dy:' + (Math.random() * 16 - 12).toFixed(0) + 'vh" ');
     for (i = 0; i < 10; i++) glints += '<i class="g-glint" style="left:' + (30 + Math.random() * 40).toFixed(1) + '%;top:' + (26 + Math.random() * 30).toFixed(1) + '%;--d:' + (2.2 + Math.random() * 2).toFixed(1) + 's;--dl:' + (Math.random() * 3).toFixed(1) + 's"></i>';
-    return '<div class="tl l0"><div class="g-bg" style="--w:url(' + g.wide + ');--t:url(' + g.tall + ')"></div>' +
+    return '<div class="tl l0"><div class="g-bg" style="--w:url(' + g.wide + ');--t:url(' + g.tall + ')"></div><canvas class="g-walk" aria-hidden="true"></canvas>' +
       (g.water ? '<div class="g-water" style="--wt:' + g.water[0] + '%;--wh:' + g.water[1] + '%;--tt:' + g.water[2] + '%;--th:' + g.water[3] + '%"></div>' : '') +
       (g.mist ? '<div class="g-mist"></div>' : '') + glints + '</div>' +
       '<div class="tl l1"><div class="g-birds" aria-hidden="true">' + birds + '</div></div>' +
@@ -249,6 +314,12 @@
       n.setAttribute('fill-opacity', Math.max(+(n.getAttribute('fill-opacity') || 1), .35));
     });
     document.body.appendChild(el); document.body.classList.add('locked');
+    var walk = null;
+    if (sc.scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var tall = innerHeight > innerWidth, cv = el.querySelector('.g-walk');
+      walk = walker(cv, tall ? sc.scene.tall : sc.scene.wide, tall ? sc.scene.vpTall : sc.scene.vpWide, tall ? .5 : .22);
+      if (walk) el.classList.add('webgl'); else if (cv) cv.remove();
+    }
     var timers = [], started = false, finished = false;
     function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
     function add(c) { el.classList.add(c); }
@@ -263,6 +334,7 @@
     function open() {
       if (started) return; started = true;
       add('s-opened'); if (sc.onOpen) sc.onOpen();
+      if (walk) { if (walk.ok()) walk.start(4600, 2.6); else el.classList.remove('webgl'); }
       later(150, function () { add('s-open'); if (!sc.silent) bell(0.07); });                       // 0 - 1.2s   doors swing outward
       later(1200, function () { add('s-enter'); add('s-petals'); });                  // 1.2 - 2.5s the viewpoint moves forward
       [].forEach.call(el.querySelectorAll('.lamp'), function (l, k) { later(1250 + k * 170, function () { l.classList.add('lit'); }); });

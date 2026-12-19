@@ -671,14 +671,15 @@
   var OA = AB + '/assets/openings/';
   // each temple's walkthrough: its setting and its gateway (wide for computers, tall for phones); water = shimmer band [top, height] wide then tall, in %
   var TEMPLE_SCENES = {
-    golden: { bg: 'golden-sarovar', gate: 'golden-gate', water: [40, 22, 42, 17] },
-    kamakhya: { mist: true }, kedarnath: { mist: true }, jagannath: {},
-    kashi: { water: [74, 26, 70, 30] }, somnath: { water: [60, 24, 52, 22] }, meenakshi: { water: [62, 32, 55, 33] }
+    // vp = where the path meets the temple (x, y as a share of the picture), wide then tall: the point you walk towards
+    golden: { bg: 'golden-sarovar', gate: 'golden-gate', water: [40, 22, 42, 17], vp: [.5, .44, .5, .42] },
+    kamakhya: { mist: true, vp: [.5, .55, .5, .48] }, kedarnath: { mist: true, vp: [.5, .56, .5, .48] }, jagannath: { vp: [.5, .62, .5, .55] },
+    kashi: { water: [74, 26, 70, 30], vp: [.5, .55, .5, .45] }, somnath: { water: [60, 24, 52, 22], vp: [.5, .56, .5, .46] }, meenakshi: { water: [62, 32, 55, 33], vp: [.5, .58, .5, .5] }
   };
   function templeScene(id) {
     var c = TEMPLE_SCENES[id]; if (!c) return null;
     var bg = OA + (c.bg || id + '-scene'), gate = OA + (c.gate || id + '-gate');
-    return { wide: bg + '-wide.webp', tall: bg + '-tall.webp', gateWide: gate + '-wide.webp', gateTall: gate + '-tall.webp', water: c.water || null, mist: !!c.mist };
+    return { wide: bg + '-wide.webp', tall: bg + '-tall.webp', gateWide: gate + '-wide.webp', gateTall: gate + '-tall.webp', water: c.water || null, mist: !!c.mist, vpWide: [c.vp[0], c.vp[1]], vpTall: [c.vp[2], c.vp[3]] };
   }
   var GATES = {
     royal: { leaf: 'royal-door', top: '<img class="gate-arch" src="' + OA + 'royal-arch.webp" alt="">' },
