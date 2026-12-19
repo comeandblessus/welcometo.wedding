@@ -753,7 +753,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
       '<div class="row"><button class="btn ghost sm" type="button" id="see-replies">Guest replies</button><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
-    return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"' + (h.slug ? ' disabled' : '') + '><span class="suffix">.' + ZONE + '</span></div></label>' +
+    return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"><span class="suffix">.' + ZONE + '</span></div></label>' +
       '<p class="pub-msg" id="sub-msg"></p><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now') + '</button>' +
       '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site and you see every reply here, under <b>Guest replies</b>.</p>';
@@ -775,16 +775,18 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     subT = setTimeout(function () {
       call('check?slug=' + encodeURIComponent(v)).then(function (d) {
         if (hostSlug($('#sub') && $('#sub').value) !== v) return;
-        msg.className = 'pub-msg ' + (d.free ? 'ok' : 'bad'); msg.textContent = d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
+        var mine = S.hosted && S.hosted.slug === v;   // reserved earlier by this couple but not live yet: still theirs, and they may switch to another
+        msg.className = 'pub-msg ' + (d.free || mine ? 'ok' : 'bad'); msg.textContent = mine ? '✓ ' + v + '.' + ZONE + ' is reserved for you. You can also pick a different address.' : d.free ? '✓ ' + v + '.' + ZONE + ' is available' : (d.reason || 'That address is taken. Try another.');
         setPrice(d.price, d.was);
       }).catch(function () { msg.textContent = ''; });
     }, 350);
   }
   function publishSite() {
     if (!ready() || needAuth(publishSite)) return;
-    var h = S.hosted || {}, slug = h.slug || hostSlug($('#sub').value), btn = $('#publish'), label = btn.textContent;
+    var h = S.hosted || {}, sub = $('#sub'), slug = sub ? hostSlug(sub.value) : h.slug, btn = $('#publish'), label = btn.textContent;
+    if (!slug || slug.length < 3) { if (sub) sub.focus(); return toast('Pick an address first'); }
     btn.disabled = true; btn.textContent = 'Publishing…';
-    authed('publish', { slug: slug, token: h.token }).then(function (d) {
+    authed('publish', { slug: slug, token: h.slug === slug ? h.token : undefined }).then(function (d) {
       // remember the address (and its edit key when we get one); an owner signed in elsewhere has no key here, the account is enough
       if (!S.hosted || S.hosted.slug !== slug) S.hosted = { slug: slug }; if (d.token) S.hosted.token = d.token; changed(true);
       var cfg = toWedding(S);
@@ -854,8 +856,6 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function bindPub() {
     var sub = $('#sub'); if (sub) { sub.oninput = checkSub; checkSub(); }
-    // a reserved address (input locked) still needs the current price for its button
-    if (sub && sub.disabled && !(S.hosted && S.hosted.live)) call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) { setPrice(d.price, d.was); }).catch(function () {});
     $('#publish').onclick = publishSite;
     var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
     var rp = $('#see-replies'); if (rp) rp.onclick = showReplies;
