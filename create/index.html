@@ -62,6 +62,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1}
 .step h2 em{font-family:var(--script);font-style:normal;color:var(--gold);font-size:1.12em}
 .step>p.lead{color:var(--muted);margin-bottom:1.4rem}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+[hidden]{display:none!important}
 .f{display:grid;gap:.3rem;margin-bottom:.9rem}
 .f>span{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .f>span small{text-transform:none;letter-spacing:0;font-size:.78rem;opacity:.8}
@@ -69,6 +70,7 @@ input,select,textarea{width:100%;border:1px solid var(--line);background:var(--c
 textarea{min-height:90px;resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,154,59,.18)}
 input[type=color]{padding:3px;width:44px;min-height:40px;height:40px;border-radius:10px}
+.hi-note{font-size:.8rem;color:var(--muted);margin:0 0 .6rem}
 .hi-toggle{display:block;font-size:.82rem;color:var(--maroon);background:none;border:0;cursor:pointer;padding:.3rem 0;margin:-.4rem 0 .8rem}
 .hi-fields{display:none;padding:.8rem;border-radius:14px;background:var(--bg2);margin-bottom:1rem}
 .hi-fields.on{display:block}
@@ -225,8 +227,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         <label class="f"><span>Hashtag <small>(optional)</small></span><input data-k="hashtag" placeholder="#RiddhiWedsYash"></label>
       </div>
       <label class="f" id="blessing-custom" hidden><span>Your blessing line</span><input data-k="blessingText"></label>
-      <button class="hi-toggle" type="button" data-hi="couple-hi">+ Add Hindi (optional)</button>
+      <button class="hi-toggle" type="button" data-hi="couple-hi">+ Check Hindi (filled in for you)</button>
       <div class="hi-fields" id="couple-hi">
+        <p class="hi-note">Written in Hindi automatically as you type the English. Fix any spelling here; your changes are kept.</p>
         <div class="grid2">
           <label class="f"><span>वधू का नाम</span><input data-k="bride.nameHi" lang="hi"></label>
           <label class="f"><span>वर का नाम</span><input data-k="groom.nameHi" lang="hi"></label>
@@ -352,8 +355,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       date: day(0), time: '19:30', city: 'Udaipur, Rajasthan', cityHi: '', blessing: 'ganesh', blessingText: '', hashtag: '',
       story: 'We met over a delayed train and argued about chai for three hours. Six years later, we are ready to begin forever, and we would love you there.', storyHi: '',
       events: [
-        { name: 'Mehendi', nameHi: 'मेहंदी', date: day(-1), start: '15:00', end: '19:00', venue: 'The Courtyard', address: 'Lal Ghat, Udaipur', map: '', dress: 'Greens & pinks', c1: '#3f7d3a', c2: '#e75a8a', note: '' },
-        { name: 'Wedding', nameHi: 'विवाह', date: day(0), start: '19:30', end: '23:30', venue: 'Lakeside Mandap', address: 'Lake Pichola, Udaipur', map: '', dress: 'Traditional Indian formal', c1: '#c0392b', c2: '#d8a846', note: '' }
+        { name: 'Mehendi', nameHi: 'मेहंदी', nameHiAuto: true, date: day(-1), start: '15:00', end: '19:00', venue: 'The Courtyard', address: 'Lal Ghat, Udaipur', map: '', dress: 'Greens & pinks', c1: '#3f7d3a', c2: '#e75a8a', note: '' },
+        { name: 'Wedding', nameHi: 'विवाह', nameHiAuto: true, date: day(0), start: '19:30', end: '23:30', venue: 'Lakeside Mandap', address: 'Lake Pichola, Udaipur', map: '', dress: 'Traditional Indian formal', c1: '#c0392b', c2: '#d8a846', note: '' }
       ],
       gallery: [], travel: [], contacts: [], rsvp: { deadline: '', whatsapp: '', endpoint: '' }, livestream: '', domain: ''
     };
@@ -498,7 +501,86 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   bindFields(document);
   side('music'); side('blessing');
-  $$('[data-hi]').forEach(function (b) { b.onclick = function () { var el = document.getElementById(b.dataset.hi); el.classList.toggle('on'); b.textContent = el.classList.contains('on') ? '− Hide Hindi' : '+ Add Hindi (optional)'; }; });
+
+  /* ---------- Hindi filled in automatically from the English (names, parents, city, functions) ----------
+     Uses Google's transliteration service (only the typed words are sent), with built-in rules as a fallback.
+     A Hindi field keeps updating until the couple edits it by hand. */
+  var HI_SRC = /^(bride\.name|groom\.name|bride\.parents|groom\.parents|city|events\.\d+\.name)$/;
+  var hiCache = {}, hiTimers = {};
+  var HI_WORDS = { mr: 'श्री', mrs: 'श्रीमती', ms: 'सुश्री', miss: 'सुश्री', smt: 'श्रीमती', shri: 'श्री', shree: 'श्री', sri: 'श्री', dr: 'डॉ.', late: 'स्व.', and: 'एवं', '&': 'एवं' };
+  function hiOwner(hk) { var ks = hk.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) { o = o && o[ks[i]]; } return o ? { o: o, f: ks[ks.length - 1] } : null; }
+  function hiIsAuto(en) { var w = hiOwner(en + 'Hi'); return !!w && (!w.o[w.f] || !!w.o[w.f + 'Auto']); }
+  function hiPut(hk, h) {
+    var w = hiOwner(hk); if (!w) return;
+    w.o[w.f] = h; if (h) w.o[w.f + 'Auto'] = true; else delete w.o[w.f + 'Auto'];
+    var el = document.querySelector('[data-k="' + hk + '"]'); if (el && document.activeElement !== el) el.value = h;
+    changed();
+  }
+  function hiFill(en, now) {
+    if (!hiIsAuto(en)) return;
+    var v = String(get(en) || '').trim(); clearTimeout(hiTimers[en]);
+    if (!v) { if (get(en + 'Hi')) hiPut(en + 'Hi', ''); return; }
+    hiTimers[en] = setTimeout(function () {
+      toHindi(v).then(function (h) { if (String(get(en) || '').trim() === v && hiIsAuto(en) && h !== get(en + 'Hi')) hiPut(en + 'Hi', h); });
+    }, now ? 0 : 350);
+  }
+  function hiAll() {
+    ['bride.name', 'groom.name', 'bride.parents', 'groom.parents', 'city'].forEach(function (k) { hiFill(k, true); });
+    (S.events || []).forEach(function (e, i) { hiFill('events.' + i + '.name', true); });
+  }
+  document.addEventListener('input', function (e) {
+    var k = e.target && e.target.dataset && e.target.dataset.k; if (!k) return;
+    if (HI_SRC.test(k)) hiFill(k);
+    else if (/Hi$/.test(k) && HI_SRC.test(k.slice(0, -2))) { var w = hiOwner(k); if (w) { delete w.o[w.f + 'Auto']; changed(); } }   // edited by hand: stop auto
+  });
+  function toHindi(text) {
+    var parts = text.split(/(\s+|[,&\/()+]|\s-\s)/), words = [];
+    parts.forEach(function (t) { var w = t.toLowerCase().replace(/\.$/, ''); if (/^[a-z']+$/.test(w) && !HI_WORDS[w] && words.indexOf(w) < 0) words.push(w); });
+    return Promise.all(words.map(hiWord)).then(function () {
+      return parts.map(function (t) {
+        var w = t.toLowerCase().replace(/\.$/, '');
+        if (HI_WORDS[w] || HI_WORDS[t]) return HI_WORDS[w] || HI_WORDS[t];
+        if (/^[a-z']+$/.test(w)) return hiCache[w];
+        return t;
+      }).join('').replace(/\s+/g, ' ').trim();
+    });
+  }
+  function hiWord(w) {
+    if (hiCache[w]) return Promise.resolve(hiCache[w]);
+    var ctl = window.AbortController ? new AbortController() : null, t = setTimeout(function () { if (ctl) ctl.abort(); }, 3000);
+    return fetch('https://inputtools.google.com/request?text=' + encodeURIComponent(w.replace(/'/g, '')) + '&itc=hi-t-i0-und&num=5', ctl ? { signal: ctl.signal } : {})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var c = d && d[0] === 'SUCCESS' && d[1] && d[1][0] && d[1][0][1] || [];
+        // the first suggestion is sometimes broken for vowel-first names (e.g. "ायना"): take the first that starts with a full letter
+        var ok = c.filter(function (x) { return /^[अ-हक़-ॡ]/.test(x) && x.indexOf('ॐ') < 0; })[0];
+        return ok || hiRules(w);
+      }, function () { return hiRules(w); })
+      .then(function (h) { clearTimeout(t); hiCache[w] = h; return h; });
+  }
+  function hiRules(w) {   // simple phonetic fallback when the service is unreachable
+    var V = { aa: ['आ', 'ा'], ai: ['ऐ', 'ै'], au: ['औ', 'ौ'], ee: ['ई', 'ी'], ii: ['ई', 'ी'], oo: ['ऊ', 'ू'], uu: ['ऊ', 'ू'], a: ['अ', ''], i: ['इ', 'ि'], u: ['उ', 'ु'], e: ['ए', 'े'], o: ['ओ', 'ो'] };
+    var C = { chh: 'छ', ksh: 'क्ष', kh: 'ख', gh: 'घ', ch: 'च', jh: 'झ', th: 'थ', dh: 'ध', ph: 'फ', bh: 'भ', sh: 'श', gy: 'ज्ञ', k: 'क', g: 'ग', c: 'क', j: 'ज', t: 'त', d: 'द', n: 'न', p: 'प', f: 'फ़', b: 'ब', m: 'म', y: 'य', r: 'र', l: 'ल', v: 'व', w: 'व', s: 'स', h: 'ह', z: 'ज़', q: 'क', x: 'क्स' };
+    var out = '', prevC = false, i = 0; w = w.replace(/[^a-z]/g, '');
+    while (i < w.length) {
+      var m = null, isV = false;
+      for (var L = 3; L > 0 && !m; L--) { var s = w.substr(i, L); if (V[s]) { m = s; isV = true; } else if (C[s]) m = s; }
+      if (!m) { i++; continue; }
+      if (isV) {
+        var end = i + m.length >= w.length;
+        if (prevC) out += end && m === 'a' ? 'ा' : end && m === 'i' ? 'ी' : V[m][1]; else out += V[m][0];
+        prevC = false;
+      } else {
+        var next = w.substr(i + m.length, 1);
+        if (m === 'n' && prevC === false && out && next && !/[aeiou]/.test(next) && i + 1 < w.length) { out += 'ं'; i += 1; continue; }
+        if (prevC) out += '्';
+        out += C[m]; prevC = true;
+      }
+      i += m.length;
+    }
+    return out;
+  }
+  $$('[data-hi]').forEach(function (b) { b.onclick = function () { var el = document.getElementById(b.dataset.hi); el.classList.toggle('on'); b.dataset.label = b.dataset.label || b.textContent; b.textContent = el.classList.contains('on') ? '− Hide Hindi' : b.dataset.label; }; });
 
   /* ---------- theme ---------- */
   // sample names follow the look: a Sikh couple for the Golden Temple, otherwise Riddhi & Yash (only while untouched)
@@ -510,6 +592,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       S.bride.name = want[0]; S.groom.name = want[1];
       var bi = $('[data-k="bride.name"]'), gi = $('[data-k="groom.name"]'); if (bi) bi.value = want[0]; if (gi) gi.value = want[1];
       if ($('#sugg')) suggestions();
+      if (typeof hiFill === 'function') { hiFill('bride.name', true); hiFill('groom.name', true); }
     }
     if (golden && S.blessing === 'ganesh') { S.blessing = 'ikonkar'; var bs = $('[data-k=blessing]'); if (bs) bs.value = 'ikonkar'; }
   }
@@ -577,7 +660,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function render(name) {
     if (name === 'events') listUI('events', $('#events'), function (e, i) {
       var p = 'events.' + i + '.';
-      return '<div class="grid2">' + inp(p + 'name', 'Function') + inp(p + 'nameHi', 'हिंदी नाम <small>(optional)</small>', 'text', ' lang="hi"') + '</div>' +
+      return '<div class="grid2">' + inp(p + 'name', 'Function') + inp(p + 'nameHi', 'हिंदी नाम <small>(filled in for you)</small>', 'text', ' lang="hi"') + '</div>' +
         '<div class="grid2">' + inp(p + 'date', 'Date', 'date') + '<div class="grid2">' + inp(p + 'start', 'Starts', 'time') + inp(p + 'end', 'Ends', 'time') + '</div></div>' +
         inp(p + 'venue', 'Venue', 'text', ' placeholder="Jagmandir Haveli"') + inp(p + 'address', 'Address <small>(for the map)</small>', 'text', ' placeholder="Lal Ghat, Udaipur"') +
         '<div class="grid2">' + inp(p + 'dress', 'Dress code <small>(optional)</small>', 'text', ' placeholder="Greens & pinks"') +
@@ -595,7 +678,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function addEvent(f) {
     var last = S.events[S.events.length - 1], d = last ? last.date : S.date;
-    S.events.push({ name: f ? f[0] : '', nameHi: f ? f[1] : '', date: d, start: '18:00', end: '', venue: '', address: S.city || '', map: '', dress: '', c1: f ? f[2] : '#c0392b', c2: f ? f[3] : '#d8a846', note: '' });
+    S.events.push({ name: f ? f[0] : '', nameHi: f ? f[1] : '', nameHiAuto: !!f, date: d, start: '18:00', end: '', venue: '', address: S.city || '', map: '', dress: '', c1: f ? f[2] : '#c0392b', c2: f ? f[3] : '#d8a846', note: '' });
     render('events'); changed();
     var items = $$('#events .item'); if (items.length) items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -829,7 +912,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 
   function init() {
     $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
-    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist();
+    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); hiAll();
   }
   /* ---------- accounts: Sign in with Google, progress saved to your account ---------- */
   var GOOGLE_CLIENT_ID = '879549743334-eudj3pcs13v55mkkaq7mjl390kesh369.apps.googleusercontent.com';
