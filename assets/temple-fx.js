@@ -15,6 +15,27 @@
     '.tfx.s-leave{opacity:0;pointer-events:none}',
     /* courtyard: layers that separate as the viewpoint moves forward */
     '.tfx-court{position:absolute;inset:0;overflow:hidden}',
+    /* Golden Temple walkthrough: through the Darshani Deori, along the causeway across the Amrit Sarovar (art: Codex) */
+    '.g-bg{position:absolute;inset:-2%;background:var(--w) 50% 55%/cover no-repeat}',
+    '@media (orientation:portrait){.g-bg{background-image:var(--t);background-position:50% 50%}}',
+    '.g-water{position:absolute;left:0;right:0;top:40%;height:22%;pointer-events:none;mix-blend-mode:screen;opacity:.5;',
+    '-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);',
+    'background:repeating-linear-gradient(100deg,transparent 0 46px,rgba(255,226,160,.22) 46px 50px,transparent 50px 92px),repeating-linear-gradient(80deg,transparent 0 70px,rgba(255,240,200,.16) 70px 73px,transparent 73px 140px);background-size:300px 100%,420px 100%;animation:gWater 9s linear infinite}',
+    '@media (orientation:portrait){.g-water{top:42%;height:17%}}',
+    '@keyframes gWater{to{background-position:300px 0,-420px 0}}',
+    '.g-glint{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6d8;box-shadow:0 0 8px 3px rgba(255,220,140,.8);opacity:0;animation:gGlint var(--d) ease-in-out var(--dl) infinite}',
+    '@keyframes gGlint{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1)}}',
+    '.g-birds{position:absolute;inset:0;pointer-events:none;overflow:hidden}',
+    '.g-birds svg{position:absolute;left:-8%;width:var(--z);height:auto;color:rgba(40,20,30,.75);opacity:0}',
+    '.tfx.s-open .g-birds svg{animation:gFly var(--d) linear var(--dl) forwards}',
+    '@keyframes gFly{0%{opacity:0;transform:translate(0,0)}8%{opacity:1}100%{opacity:.9;transform:translate(118vw,var(--dy))}}',
+    '.g-gate{position:absolute;inset:0;background:var(--w) 50% 50%/cover no-repeat;transform-origin:50% 55%;transition:transform 2.6s cubic-bezier(.4,0,.2,1),opacity 1.4s ease .9s}',
+    '@media (orientation:portrait){.g-gate{background-image:var(--t)}}',
+    '.tfx.s-enter .g-gate{transform:scale(2.3);opacity:0}',
+    '.tfx.gold .l0{transform-origin:50% 48%}.tfx.gold.s-enter .l0{transform:scale(1.22)}.tfx.gold.s-enter .l1{transform:scale(1.22)}',
+    '.tfx.gold .c-dark{opacity:.45}',
+    '.g-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(22,8,24,.82) 0,rgba(22,8,24,.55) 30%,rgba(22,8,24,0) 55%);opacity:0;transition:opacity 1.2s ease}',
+    '.tfx.gold.s-reveal .g-scrim{opacity:1}.tfx.gold .tfx-kolam{display:none}',
     '.tfx .tl{position:absolute;inset:0;transform-origin:50% 58%;transition:transform 3.4s cubic-bezier(.3,.05,.15,1)}',
     '.tfx.s-enter .l0{transform:scale(1.03)}.tfx.s-enter .l1{transform:scale(1.1)}.tfx.s-enter .l2{transform:scale(1.22)}.tfx.s-enter .l3{transform:scale(1.42)}.tfx.s-enter .l4{transform:scale(1.85)}',
     '.c-sky{position:absolute;inset:0;background:linear-gradient(#1a0810 0%,#4a1a14 30%,#a24a22 50%,#f0a560 58%,#5a2814 58.2%,#2a1009 100%)}',
@@ -98,7 +119,7 @@
     '@keyframes tfxFoil{from{background-position:100% 0}to{background-position:0 0}}',
     '.tfx-date,.tfx-place{opacity:0;transform:translateY(8px);transition:opacity 1s ease,transform 1s ease}',
     '.tfx-date{font:400 1.25rem/1.4 "Cormorant Garamond",Georgia,serif;color:#fbefd9;margin-top:.15rem}',
-    '.tfx-place{font:400 .75rem/1.5 Jost,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f6d98a;margin-top:.3rem}',
+    '.tfx-place{font:400 .75rem/1.5 Jost,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f6d98a;margin-top:.3rem;padding:0 18px;max-width:100vw;text-wrap:balance}',
     '.tfx.s-date .tfx-date,.tfx.s-place .tfx-place{opacity:1;transform:none}',
     '.tfx-kolam{display:block;width:min(250px,68vw);margin:.9rem auto 0;color:#e9c46a;overflow:visible}',
     '.tfx-kolam path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.45,0,.25,1)}',
@@ -168,6 +189,15 @@
       '<path pathLength="1" d="' + a + '"/><path pathLength="1" d="' + b + '"/>' + star + dots + '</svg>';
   }
 
+  // the Golden Temple: a painted sarovar walk instead of the pillared temple path
+  function goldCourt(g) {
+    var bird = '<svg viewBox="0 0 40 16"><path fill="currentColor" d="M0 8c6-6 12-6 20 2 8-8 14-8 20-2-7-3-13-1-20 6C13 7 7 5 0 8z"/></svg>', birds = '', glints = '', i;
+    for (i = 0; i < 6; i++) birds += bird.replace('<svg ', '<svg style="top:' + (8 + Math.random() * 26).toFixed(0) + '%;--z:' + (16 + Math.random() * 14).toFixed(0) + 'px;--d:' + (7 + Math.random() * 4).toFixed(1) + 's;--dl:' + (0.6 + i * 0.5 + Math.random() * 0.6).toFixed(2) + 's;--dy:' + (Math.random() * 16 - 12).toFixed(0) + 'vh" ');
+    for (i = 0; i < 10; i++) glints += '<i class="g-glint" style="left:' + (30 + Math.random() * 40).toFixed(1) + '%;top:' + (26 + Math.random() * 30).toFixed(1) + '%;--d:' + (2.2 + Math.random() * 2).toFixed(1) + 's;--dl:' + (Math.random() * 3).toFixed(1) + 's"></i>';
+    return '<div class="tl l0"><div class="g-bg" style="--w:url(' + g.wide + ');--t:url(' + g.tall + ')"></div><div class="g-water"></div>' + glints + '</div>' +
+      '<div class="tl l1"><div class="g-birds" aria-hidden="true">' + birds + '</div></div>' +
+      '<div class="tl l4"><div class="g-gate" style="--w:url(' + g.gateWide + ');--t:url(' + g.gateTall + ')"></div></div><div class="c-dark"></div><div class="g-scrim"></div>';
+  }
   function court(svg) {
     // pillars recede towards the courtyard in three depths; each depth is its own layer for parallax
     var depths = [
@@ -193,9 +223,9 @@
     injectCss();
     var el = document.createElement('div'), jas = '', i;
     for (i = 0; i < 11; i++) jas += '<i style="--l:' + (6 + Math.random() * 88).toFixed(1) + '%;--z:' + (8 + Math.random() * 6).toFixed(0) + 'px;--d:' + (6 + Math.random() * 3).toFixed(1) + 's;--dl:' + (Math.random() * 2.4).toFixed(2) + 's;--sx:' + (Math.random() * 60 - 30).toFixed(0) + 'px"></i>';
-    el.className = 'tfx'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', sc.open);
+    el.className = 'tfx' + (sc.gold ? ' gold' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', sc.open);
     el.innerHTML =
-      '<div class="tfx-court">' + court(sc.svg) + '</div>' +
+      '<div class="tfx-court">' + (sc.gold ? goldCourt(sc.gold) : court(sc.svg)) + '</div>' +
       '<div class="tfx-jasmine" aria-hidden="true">' + jas + '</div>' +
       '<div class="tfx-spill"></div>' +
       '<div class="tfx-gate">' + (sc.door ? '<div class="tfx-door l art"><i class="tfx-art" style="background-image:url(' + sc.door + ')"></i></div><div class="tfx-door r art"><i class="tfx-art" style="background-image:url(' + sc.door + ')"></i></div>'

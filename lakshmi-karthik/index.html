@@ -107,6 +107,27 @@ if (new URLSearchParams(location.search).get('temple') === 'golden') (function (
   W.couple.bride.name = { en: 'Simrat', hi: 'सिमरत' };
   W.couple.groom.name = { en: 'Ranveer', hi: 'रणवीर' };
   W.hashtag = '#SimratWedsRanveer';
+  W.city = { en: 'Amritsar, Punjab', hi: 'अमृतसर, पंजाब' };
+  W.date = '2027-01-24T10:00:00+05:30';
+  var gw = 'https://maps.google.com/?q=';
+  W.events = [
+    { id: 'roka', name: { en: 'Roka & Kurmai', hi: 'रोका और कुड़माई' }, start: '2027-01-22T18:00:00+05:30', end: '2027-01-22T21:00:00+05:30',
+      venue: { en: 'Gill family home', hi: 'गिल परिवार निवास' }, address: 'Ranjit Avenue, Amritsar', map: gw + 'Ranjit+Avenue+Amritsar',
+      dress: { en: 'Festive Punjabi wear', hi: 'उत्सव पंजाबी परिधान' }, dressColors: ['#c2185b', '#f4c430'], color: '#c2185b',
+      note: { en: 'Ardaas, the exchange of gifts and sweets, then dinner.', hi: 'अरदास, उपहार और मिठाई, फिर भोजन।' } },
+    { id: 'sangeet', name: { en: 'Sangeet & Mehndi', hi: 'संगीत और मेहंदी' }, start: '2027-01-23T17:00:00+05:30', end: '2027-01-23T23:00:00+05:30',
+      venue: { en: 'The Grand Haveli', hi: 'द ग्रैंड हवेली' }, address: 'GT Road, Amritsar', map: gw + 'GT+Road+Amritsar',
+      dress: { en: 'Brights and phulkari', hi: 'चटक रंग और फुलकारी' }, dressColors: ['#f59e0b', '#2e7d32'], color: '#f59e0b',
+      note: { en: 'Giddha, bhangra and a live dhol. Bring your dancing shoes.', hi: 'गिद्दा, भंगड़ा और ढोल।' } },
+    { id: 'anand-karaj', name: { en: 'Anand Karaj', hi: 'आनंद कारज' }, start: '2027-01-24T10:00:00+05:30', end: '2027-01-24T13:00:00+05:30',
+      venue: { en: 'Gurdwara Sahib, Ranjit Avenue', hi: 'गुरुद्वारा साहिब, रणजीत एवेन्यू' }, address: 'Ranjit Avenue, Amritsar', map: gw + 'Gurdwara+Ranjit+Avenue+Amritsar',
+      dress: { en: 'Traditional; heads covered in the gurdwara', hi: 'पारंपरिक; गुरुद्वारे में सिर ढकें' }, dressColors: ['#d96a00', '#ffffff'], color: '#d96a00',
+      note: { en: 'The four laavan, followed by langar for everyone.', hi: 'चार लावां, फिर सबके लिए लंगर।' } },
+    { id: 'reception', name: { en: 'Reception', hi: 'स्वागत समारोह' }, start: '2027-01-24T19:30:00+05:30', end: '2027-01-24T23:30:00+05:30',
+      venue: { en: 'The Grand Haveli', hi: 'द ग्रैंड हवेली' }, address: 'GT Road, Amritsar', map: gw + 'GT+Road+Amritsar',
+      dress: { en: 'Evening formal', hi: 'शाम का औपचारिक परिधान' }, dressColors: ['#6a1b4d', '#c8962e'], color: '#6a1b4d',
+      note: { en: 'Dinner, toasts and dancing.', hi: 'भोजन, शुभकामनाएँ और नृत्य।' } }
+  ];
   W.blessing = { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' };
   W.wishes = [
     { name: 'Nani ji', text: 'Waheguru mehar kare. May your Anand Karaj bring a lifetime of laughter.' },

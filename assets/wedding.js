@@ -640,7 +640,8 @@
         blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name), monogram: initialsEn.replace(/ /g, ''),
         date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         place: (main && main.venue ? t(main.venue) + ' \u00b7 ' : '') + t(W.city).split(',')[0],
-        svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp', done: start, onSeen: markSeen,
+        svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp',
+        gold: templeId === 'golden' ? { wide: OA + 'golden-sarovar-wide.webp', tall: OA + 'golden-sarovar-tall.webp', gateWide: OA + 'golden-gate-wide.webp', gateTall: OA + 'golden-gate-tall.webp' } : null, done: start, onSeen: markSeen,
         onOpen: function () { markSeen(); if (W.music) toggleMusic(true); }
       });
     }
