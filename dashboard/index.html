@@ -125,6 +125,30 @@ a.addr:hover{color:var(--maroon)}
 .new b{font:600 1.55rem var(--serif)}
 .new small{color:var(--muted);max-width:16rem}
 
+/* guest replies */
+.rep-d{border:0;padding:0;border-radius:22px;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(30,5,10,.4)}
+.rep-d::backdrop{background:rgba(30,8,12,.55);backdrop-filter:blur(3px)}
+.rep-top{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding:1.2rem 1.3rem .8rem;background:var(--bg);border-bottom:1px solid var(--line2)}
+.rep-top h2{font:600 1.7rem/1.1 var(--serif);margin:0}
+#rep-body{padding:1rem 1.3rem 1.4rem}
+.rep-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:1rem}
+.rep-sum div{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:.7rem .8rem}
+.rep-sum b{display:block;font:600 1.7rem/1 var(--serif)}
+.rep-sum span{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rep-tools{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.7rem}
+.rep-tools input{min-height:40px;border:1px solid var(--line);border-radius:99px;padding:.4rem .9rem;font:inherit;font-size:.9rem;background:var(--card);min-width:0;flex:1 1 200px;max-width:320px}
+.rep-wrap{overflow-x:auto;border:1px solid var(--line2);border-radius:14px;background:var(--card)}
+table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
+.rep th{text-align:left;font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:.7rem .8rem;border-bottom:1px solid var(--line2);background:#fbf4e8;position:sticky;top:0}
+.rep td{padding:.7rem .8rem;border-bottom:1px solid var(--line2);vertical-align:top}
+.rep tr:last-child td{border-bottom:0}
+.rep small{color:var(--muted)}
+.rep .yes{color:var(--good);font-weight:500}.rep .no{color:#a3262f}
+.rep .msg{max-width:22rem;font-style:italic;color:var(--text)}
+.wall{display:inline-flex;align-items:center;gap:.35rem;font-size:.78rem;color:var(--muted);cursor:pointer}
+.wall input{width:18px;height:18px;accent-color:var(--good)}
+@media (max-width:640px){.rep-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* empty + sign-in */
 .panel{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:2.6rem 1.6rem;text-align:center;box-shadow:var(--shadow)}
 .signin{position:relative;z-index:2;max-width:520px;margin:-4.4rem auto 0}
@@ -182,6 +206,7 @@ a.addr:hover{color:var(--maroon)}
 
   <footer class="foot"><span>Need help? <a href="mailto:comeandblessus@gmail.com">comeandblessus@gmail.com</a></span><span><a href="/">Home</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 </main>
+<dialog class="rep-d" id="rep" aria-labelledby="rep-h"><div class="rep-top"><div><p class="kicker" style="color:var(--gold)">Guest replies</p><h2 id="rep-h"></h2></div><button class="out" type="button" id="rep-x" aria-label="Close" style="color:var(--maroon)">✕</button></div><div id="rep-body"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -319,7 +344,7 @@ a.addr:hover{color:var(--maroon)}
           (isLive ? '<a class="addr" href="' + esc(url) + '" target="_blank" rel="noopener"><span>' + esc(p.slug + '.' + ZONE) + '</span>' + ico('ext') + '</a>' : '<span class="addr"><span>' + (p.slug ? esc(p.slug + '.' + ZONE) : 'No address yet') + '</span></span>') +
           '<div class="meta">Saved ' + esc(when(p.updated)) + '</div></div>' + body +
           '<div class="acts"><a class="btn sm" href="/create/?open=' + encodeURIComponent(p.id) + '">' + ico('edit') + 'Edit</a>' +
-            (isLive ? '<a class="btn ghost sm" href="/create/?open=' + encodeURIComponent(p.id) + '&amp;replies=1">' + ico('replies') + 'Guest replies</a>' : '') + '</div>' +
+            (isLive ? '<button class="btn ghost sm" type="button" data-replies="' + esc(p.id) + '">' + ico('replies') + 'Guest replies</button>' : '') + '</div>' +
           '<div class="tools">' +
             (isLive ? '<a class="tool" href="' + esc(url) + '" target="_blank" rel="noopener">' + ico('eye') + 'View</a>' +
               '<button class="tool" type="button" data-copy="' + esc(url) + '">' + ico('link') + 'Copy link</button>' +
@@ -329,6 +354,8 @@ a.addr:hover{color:var(--maroon)}
     });
     if (FILTER !== 'live') cards.push('<a class="new reveal" href="/create/?new=1"><span class="plus" aria-hidden="true">+</span><b>Start a new site</b><small>Pick a theme and add your details. It saves to your account as you go.</small></a>');
     $('#grid').innerHTML = cards.join('');
+    document.querySelectorAll('[data-replies]').forEach(function (b) { b.onclick = function () { openReplies(b.dataset.replies); }; });
+    if (/^#replies-/.test(location.hash)) { var want = location.hash.slice(9); history.replaceState(null, '', location.pathname); if (LIST.some(function (p) { return p.id === want; })) openReplies(want); }
     document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () {
       (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(b.dataset.copy); });
     }; });
@@ -339,6 +366,46 @@ a.addr:hover{color:var(--maroon)}
       authed('project/delete', { id: b.dataset.del }).then(function () { toast('Deleted from your account'); show(); }).catch(function (e) { b.disabled = false; toast(e.message); });
     }; });
   }
+
+  /* ---------- guest replies for one site ---------- */
+  var slugify = function (v) { return String(v || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-'); };
+  function openReplies(id) {
+    var p = LIST.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var d = $('#rep'); $('#rep-h').textContent = p.title; $('#rep-body').innerHTML = '<div class="sk" style="height:70px;margin-bottom:1rem"></div><div class="sk" style="height:220px"></div>';
+    if (!d.open) d.showModal();
+    // function names come from the saved site (replies store function ids)
+    var names = authed('project/load', { id: id }).then(function (r) { return fetch(r.url); }).then(function (r) { return r.json(); }).then(function (o) {
+      var m = {}; (o.events || []).forEach(function (e, i) { m[slugify(e.name) + '-' + (i + 1)] = e.name; }); return m;
+    }).catch(function () { return {}; });
+    Promise.all([authed('replies', { slug: p.slug }), names]).then(function (res) {
+      var r = res[0].replies || [], fn = res[1], vis = (res[0].visits && res[0].visits.visitors) || 0;
+      var fns = function (v) { return String(v || '').split(/,\s*/).filter(Boolean).map(function (k) { return fn[k] || k; }).join(', '); };
+      var yes = r.filter(function (x) { return !x.declined; }), guests = yes.reduce(function (a, x) { return a + (x.party || 1); }, 0);
+      var sum = '<div class="rep-sum"><div><b>' + n(guests) + '</b><span>Guests coming</span></div><div><b>' + n(yes.length) + '</b><span>Families coming</span></div><div><b>' + n(r.length - yes.length) + '</b><span>Can’t come</span></div><div><b>' + n(vis) + '</b><span>Visitors</span></div></div>';
+      if (!r.length) { $('#rep-body').innerHTML = sum + '<p class="note">No replies yet. Share your link on WhatsApp and replies will appear here.</p>'; return; }
+      var row = function (x) {
+        return '<tr data-q="' + esc((x.name + ' ' + x.phone + ' ' + x.message).toLowerCase()) + '"><td><b style="font-weight:500">' + esc(x.name) + '</b>' + (x.phone ? '<br><small>' + esc(x.phone) + '</small>' : '') + '<br><small>' + esc(when(x.at)) + '</small></td>' +
+          '<td class="' + (x.declined ? 'no">Can’t come' : 'yes">Coming') + '</td><td>' + (x.declined ? '' : (x.party || 1)) + '</td><td>' + esc(fns(x.events)) + '</td>' +
+          '<td class="msg">' + esc(x.message) + '</td><td>' + (x.message ? '<label class="wall"><input type="checkbox" data-wall="' + esc(x.id) + '"' + (x.show ? ' checked' : '') + '>Show</label>' : '') + '</td></tr>';
+      };
+      $('#rep-body').innerHTML = sum + '<div class="rep-tools"><input type="search" id="rep-q" placeholder="Search a name or message" aria-label="Search replies"><button class="tool" type="button" id="rep-csv">⬇ Download spreadsheet (CSV)</button></div>' +
+        '<div class="rep-wrap"><table class="rep"><thead><tr><th>Family</th><th>Reply</th><th>Guests</th><th>Functions</th><th>Blessing</th><th>On wall</th></tr></thead><tbody>' + r.map(row).join('') + '</tbody></table></div>' +
+        '<p class="meta" style="margin-top:.7rem">Tick <b>Show</b> to put a blessing on your site’s blessings wall.</p>';
+      $('#rep-q').oninput = function () { var q = this.value.trim().toLowerCase(); document.querySelectorAll('#rep-body tbody tr').forEach(function (tr) { tr.hidden = q && tr.dataset.q.indexOf(q) < 0; }); };
+      document.querySelectorAll('[data-wall]').forEach(function (c) { c.onchange = function () {
+        authed('approve', { slug: p.slug, id: c.dataset.wall, show: c.checked }).then(function () { toast(c.checked ? 'Shown on your blessings wall' : 'Hidden from the wall'); if (p.stats) { p.stats.wishes += c.checked ? -1 : 1; render(); } })
+          .catch(function (e) { c.checked = !c.checked; toast(e.message); });
+      }; });
+      $('#rep-csv').onclick = function () {
+        var q = function (v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+        var rows = [['Received', 'Name', 'Phone', 'Coming', 'Guests', 'Functions', 'Message']].concat(r.map(function (x) { return [x.at, x.name, x.phone, x.declined ? 'No' : 'Yes', x.declined ? '' : (x.party || 1), fns(x.events), x.message]; }));
+        var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.map(function (rw) { return rw.map(q).join(','); }).join('\r\n')], { type: 'text/csv' }));
+        a.download = p.slug + '-replies.csv'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+      };
+    }).catch(function (e) { $('#rep-body').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; });
+  }
+  $('#rep-x').onclick = function () { $('#rep').close(); };
+  $('#rep').addEventListener('click', function (e) { if (e.target === this) this.close(); });
 
   $('#out').onclick = function () { var s = acct && acct.session; if (s) call('auth/logout', { session: s }).catch(function () {}); signedOut(); toast('Signed out'); };
   show();

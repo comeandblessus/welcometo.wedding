@@ -825,6 +825,18 @@
   var FX = W.theme === 'temple' && window.TempleFX && !reduced ? window.TempleFX : null;
   if (FX) FX.init({ petals: petals, sparks: sparks, u: u });
   root = document.getElementById('app') || document.body.appendChild(document.createElement('div'));
+  // builder preview: lives only inside the builder (no address); a saved copy opened on its own shows a notice, not the site
+  if (window.WTW_PREVIEW) {
+    var framed = false; try { framed = window.top !== window; } catch (e) { framed = true; }
+    if (!framed) {
+      document.body.classList.remove('pre');
+      root.innerHTML = '<div style="min-height:100vh;display:grid;place-items:center;padding:2rem;text-align:center;font-family:Jost,sans-serif;background:#fbf6ee;color:#2e1a14"><div><p style="font:500 2rem Cormorant Garamond,serif;color:#7a1f2b;margin:0 0 .5rem">This is a preview</p><p style="margin:0 0 1.2rem;color:#7a6457">It only works inside the Welcome To Wedding builder. Publish it there to share your site.</p><a href="https://welcometo.wedding/create/" style="color:#7a1f2b">Open the builder ›</a></div></div>';
+      return;
+    }
+    W.rsvp = Object.assign({}, W.rsvp, { endpoint: '', whatsapp: '' });   // replies in the preview are never sent
+    var tag = document.createElement('div'); tag.className = 'pv-tag'; tag.textContent = 'Preview · not published'; tag.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tag);
+  }
   if (params.get('card')) { document.body.classList.remove('pre'); renderCard(params.get('card') === 'story' ? 'story' : 'og'); return; }
   render();
   musicFab();

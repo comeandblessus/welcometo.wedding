@@ -44,7 +44,9 @@ const RESERVED = new Set(['www', 'api', 'app', 'admin', 'mail', 'email', 'smtp',
   'dev', 'staging', 'test', 'demo', 'status', 'login', 'account', 'billing', 'hello', 'team', 'about', 'docs', 'ns1', 'ns2', 'root', 'host', 'hosting']);
 const FILES = {
   'index.html': { type: 'text/html; charset=utf-8', max: 15e6, cache: 'public, max-age=60' },
-  'og.jpg': { type: 'image/jpeg', max: 2e6, cache: 'public, max-age=300' }
+  'og.jpg': { type: 'image/jpeg', max: 2e6, cache: 'public, max-age=300' },
+  'music.mp3': { type: 'audio/mpeg', max: 12e6, cache: 'public, max-age=300' },   // the couple's own song (optional)
+  'music.m4a': { type: 'audio/mp4', max: 12e6, cache: 'public, max-age=300' }
 };
 
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');

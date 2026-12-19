@@ -101,7 +101,7 @@ Resources:
           if (!/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/.test(slug)) return { statusCode: 404, statusDescription: 'Not Found' };
           var uri = req.uri;
           if (uri === '/' || uri === '/index.html') uri = '/index.html';
-          else if (uri !== '/og.jpg') return { statusCode: 302, statusDescription: 'Found', headers: { location: { value: '/' } } };
+          else if (uri !== '/og.jpg' && uri !== '/music.mp3' && uri !== '/music.m4a') return { statusCode: 302, statusDescription: 'Found', headers: { location: { value: '/' } } };
           req.uri = '/sites/' + slug + uri;
           return req;
         }
