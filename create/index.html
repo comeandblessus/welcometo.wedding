@@ -79,6 +79,12 @@ details.more[open]>summary::before{content:'−'}
 details.more>summary small{color:var(--muted)}
 details.more>summary::-webkit-details-marker{display:none}
 details.more[open]{padding-bottom:.6rem}
+.lang-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem;margin:0 0 1.1rem;padding:.7rem .9rem;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.lang-row>span{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.seg{display:inline-flex;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:99px;padding:3px}
+.seg button{border:0;background:transparent;border-radius:99px;padding:.45rem .95rem;min-height:38px;font:inherit;font-size:.86rem;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--maroon);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[lang=hi]),body.no-hi label.f:has(> textarea[lang=hi]){display:none!important}
 .hi-note{font-size:.8rem;color:var(--muted);margin:0 0 .6rem}
 .hi-toggle{display:block;font-size:.82rem;color:var(--maroon);background:none;border:0;cursor:pointer;padding:.3rem 0;margin:-.4rem 0 .8rem}
 .hi-fields{display:none;padding:.8rem;border-radius:14px;background:var(--bg2);margin-bottom:1rem}
@@ -217,6 +223,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <p class="kicker">Step 2 of 6</p>
       <h2>The <em>couple</em></h2>
       <p class="lead">Names, families and the main ceremony. Everything is in English; add Hindi if your family would like it.</p>
+      <div class="lang-row" role="group" aria-label="Languages on your site"><span>Languages on your site</span>
+        <div class="seg"><button type="button" data-lang2="off">English only</button><button type="button" data-lang2="hi">English + हिंदी</button></div></div>
       <div class="grid2">
         <label class="f"><span>Bride's name</span><input data-k="bride.name" autocomplete="off"></label>
         <label class="f"><span>Groom's name</span><input data-k="groom.name" autocomplete="off"></label>
@@ -387,12 +395,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function slugify(s) { return String(s || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-'); }
 
   /* ---------- the wedding config the engine reads ---------- */
-  function bi(en, hi) { en = (en || '').trim(); hi = (hi || '').trim(); return hi ? { en: en, hi: hi } : en; }
+  function bi(en, hi) { en = (en || '').trim(); hi = (hi || '').trim(); return hi && S.hindi !== false ? { en: en, hi: hi } : en; }
   function toWedding(o) {
     var b = o.bride.name.trim() || 'Bride', g = o.groom.name.trim() || 'Groom';
     var cfg = {
       slug: slugify(b + '-' + g) || 'our-wedding',
-      theme: o.theme,
+      theme: o.theme, hindi: o.hindi !== false,
       date: (o.date || new Date().toISOString().slice(0, 10)) + 'T' + (o.time || '19:00') + ':00+05:30',
       city: bi(o.city, o.cityHi),
       couple: {
@@ -504,6 +512,17 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   bindFields(document);
   side('music'); side('blessing');
 
+  /* ---------- languages: English only, or English + Hindi ---------- */
+  function langUI() {
+    var on = S.hindi !== false; document.body.classList.toggle('no-hi', !on);
+    document.querySelectorAll('[data-lang2]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.lang2 === 'hi') === on)); });
+  }
+  document.querySelectorAll('[data-lang2]').forEach(function (b) { b.onclick = function () {
+    S.hindi = b.dataset.lang2 === 'hi'; S.touched = true; langUI(); changed();
+    if (S.hindi) { hiAll(); toast('Hindi added: names are written in Hindi for you'); } else toast('Your site will be in English only');
+  }; });
+  langUI();
+
   /* ---------- the couple's own song: kept on this device (IndexedDB) until published, then hosted with the site ---------- */
   var audioFile = null, audioURL = '';
   function idb(fn) { try { var r = indexedDB.open('wtw-builder', 1); r.onupgradeneeded = function () { r.result.createObjectStore('files'); }; r.onsuccess = function () { fn(r.result.transaction('files', 'readwrite').objectStore('files')); }; } catch (e) {} }
@@ -536,6 +555,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function hiOwner(hk) { var ks = hk.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) { o = o && o[ks[i]]; } return o ? { o: o, f: ks[ks.length - 1] } : null; }
   function hiPreset(en, v) { if (!/^events\./.test(en)) return null; var f = FN.filter(function (x) { return v === undefined ? false : x[0].toLowerCase() === String(v).trim().toLowerCase(); })[0]; return f ? f[1] : null; }
   function hiIsAuto(en) {
+    if (S.hindi === false) return false;   // English-only site: no Hindi to fill in
     var w = hiOwner(en + 'Hi'); if (!w) return false; var h = w.o[w.f];
     // empty, filled in by us, or a preset function's Hindi (projects saved before auto-Hindi have no flag)
     return !h || !!w.o[w.f + 'Auto'] || (/^events\./.test(en) && FN.some(function (x) { return x[1] === h; }));
@@ -959,7 +979,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 
   function init() {
     $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
-    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); hiAll();
+    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); langUI(); hiAll();
     // a song on this device belongs to the site it was added to
     if (audioFile && (S.music !== 'upload' || !S.musicName || audioFile.name.indexOf(S.musicName) !== 0)) setAudio(null, true); else musicUI();
   }

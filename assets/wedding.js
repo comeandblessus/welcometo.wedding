@@ -14,6 +14,7 @@
   var guest = (params.get('to') || '').trim().slice(0, 60);
   var lang = params.get('lang') || get('lang') || W.defaultLang || 'en';
   if (lang !== 'en' && lang !== 'hi') lang = 'en';
+  if (W.hindi === false) lang = 'en';   // English-only site
   var revealed = get('revealed') === '1';
   var root, cdTimer;
 
@@ -162,7 +163,7 @@
       '<div class="nav-links"><a href="#events">' + n[0] + '</a><a href="#story">' + n[1] + '</a>' +
       (W.travel && W.travel.length ? '<a href="#travel">' + n[2] + '</a>' : '') + '<a href="#rsvp">' + n[3] + '</a></div>' +
       '<div class="nav-tools">' +
-      '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? 'hi' : 'en') + '">' + (lang === 'en' ? 'हिंदी' : 'English') + '</button></div></nav>';
+      (W.hindi === false ? '' : '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? 'hi' : 'en') + '">' + (lang === 'en' ? 'हिंदी' : 'English') + '</button>') + '</div></nav>';
   }
 
   function heroHtml() {
@@ -370,7 +371,7 @@
     var sc = root.querySelector('.scene-crest');
     if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(W.theme), { petals: petals, sparks: sparks });
     observe();
-    root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
+    if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
     root.querySelector('#share-btn').onclick = share;
     root.querySelectorAll('[data-ics]').forEach(function (b) { b.onclick = function () { downloadIcs(W.events[+b.dataset.ics]); }; });
     loadWishes();
