@@ -201,13 +201,13 @@
      below the horizon by distance under the vanishing point, at the sides by distance from the centre (railings, lamps,
      trees), the temple itself far away. A light step sway and motion blur make it feel like walking. No WebGL: the
      painted picture simply zooms, as before. */
-  function walker(canvas, src, vp, posY) {
+  function walker(canvas, src, vp, posY, lat) {
     var gl; try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
     if (!gl) return null;
     var vs = 'attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,bob,asp,blur;varying vec2 q;' +
+    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,bob,asp,blur,lat;varying vec2 q;' +
       'void main(){vec2 uv=q*sc+base;uv.y+=bob;vec2 d=uv-vp;' +
-      'float w=max(max(max(d.y,0.),.75*max(abs(d.x)-.2,0.)*asp*smoothstep(-.12,.02,d.y)),.06);' +
+      'float w=max(max(max(d.y,0.),lat*max(abs(d.x)-.2,0.)*asp*smoothstep(-.12,.02,d.y)),.06);' +
       'vec4 c=vec4(0.);for(int i=0;i<5;i++){float ai=max(a-blur*float(i)*.05,0.);c+=texture2D(t,clamp(vp+d/(1.+ai*w),.001,.999));}' +
       'gl_FragColor=c/5.;}';
     function sh(type, code) { var s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
@@ -218,7 +218,7 @@
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['sc', 'base', 'vp', 'a', 'bob', 'asp', 'blur'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var U = {}; ['sc', 'base', 'vp', 'a', 'bob', 'asp', 'blur', 'lat'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
     var tex = gl.createTexture(), img = new Image(), ready = false, state = { a: 0, bob: 0, blur: 0 };
     img.crossOrigin = 'anonymous';
     img.onload = function () {
@@ -236,7 +236,7 @@
       gl.viewport(0, 0, canvas.width, canvas.height);
       var R = W / H, A = img.width / img.height, sc = R > A ? [1, A / R] : [R / A, 1];   // cover, like background-size:cover
       gl.uniform2f(U.sc, sc[0], sc[1]); gl.uniform2f(U.base, (1 - sc[0]) * .5, (1 - sc[1]) * posY);
-      gl.uniform2f(U.vp, vp[0], vp[1]); gl.uniform1f(U.asp, A);
+      gl.uniform2f(U.vp, vp[0], vp[1]); gl.uniform1f(U.asp, A); gl.uniform1f(U.lat, lat == null ? .75 : lat);
       gl.uniform1f(U.a, state.a); gl.uniform1f(U.bob, state.bob); gl.uniform1f(U.blur, state.blur);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
@@ -317,7 +317,7 @@
     var walk = null;
     if (sc.scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var tall = innerHeight > innerWidth, cv = el.querySelector('.g-walk');
-      walk = walker(cv, tall ? sc.scene.tall : sc.scene.wide, tall ? sc.scene.vpTall : sc.scene.vpWide, tall ? .5 : .22);
+      walk = walker(cv, tall ? sc.scene.tall : sc.scene.wide, tall ? sc.scene.vpTall : sc.scene.vpWide, tall ? .5 : .22, sc.scene.lat);
       if (walk) el.classList.add('webgl'); else if (cv) cv.remove();
     }
     var timers = [], started = false, finished = false;
