@@ -40,7 +40,7 @@
       thanks: 'Thank you!', thanksYes: 'We can’t wait to celebrate with you.', thanksNo: 'We’ll miss you. Thank you for your blessings.',
       alsoWa: 'Also send on WhatsApp', change: 'Change my reply',
       contactK: 'Questions?', contactH: 'Call the <em>family</em>', call: 'Call', wa: 'WhatsApp',
-      share: 'Share invite', made: 'Made with love on', inspired: 'Inspired by',
+      share: 'Share invite', replay: '▶ Replay the opening', made: 'Made with love on', inspired: 'Inspired by',
       music: 'Music', live: 'Happening now', next: 'Up next', past: 'Completed', liveBanner: 'is happening now', seeWhere: 'See where',
       streamK: 'Can\u2019t be there?', streamH: 'Watch it <em>live</em>', streamText: 'Join the ceremony from wherever you are.', streamBtn: 'Watch live', streamSoon: 'The live link will appear here on the day',
       wishesK: 'Blessings', wishesH: 'Blessings from our <em>families</em>', addCal: 'Add to calendar', dockEvents: 'Schedule', dockRsvp: 'RSVP', dockCall: 'Family', canJoin: 'Can <b>{g}</b> join us?', guestsN: '{n} guests', guest1: '1 guest', keep: 'Save our family’s wedding card', keepWait: 'Preparing your card…', keepDone: 'Card saved', keepFor: 'at the wedding of', keepTitle: 'Your invitation', soundOn: 'Sound on', soundOff: 'Sound off', wishPending: 'Thank you! Your blessing will appear here once the family has seen it.',
@@ -69,7 +69,7 @@
       thanks: 'धन्यवाद!', thanksYes: 'आपके साथ जश्न मनाने का इंतज़ार है।', thanksNo: 'आपकी कमी खलेगी। आशीर्वाद के लिए धन्यवाद।',
       alsoWa: 'व्हाट्सऐप पर भी भेजें', change: 'उत्तर बदलें',
       contactK: 'कोई प्रश्न?', contactH: 'परिवार से <em>संपर्क</em>', call: 'कॉल', wa: 'व्हाट्सऐप',
-      share: 'निमंत्रण भेजें', made: 'प्रेम से बनाया गया', inspired: 'प्रेरणा:',
+      share: 'निमंत्रण भेजें', replay: '▶ शुरुआत फिर देखें', made: 'प्रेम से बनाया गया', inspired: 'प्रेरणा:',
       music: 'संगीत', live: 'अभी चल रहा है', next: 'अगला समारोह', past: 'सम्पन्न', liveBanner: 'अभी चल रहा है', seeWhere: 'स्थान देखें',
       streamK: 'नहीं आ पा रहे?', streamH: '<em>लाइव</em> देखें', streamText: 'जहाँ भी हों, समारोह से जुड़ें।', streamBtn: 'लाइव देखें', streamSoon: 'लाइव लिंक समारोह के दिन यहाँ दिखेगा',
       wishesK: 'आशीर्वाद', wishesH: 'अपनों के <em>शुभ वचन</em>', addCal: 'कैलेंडर में जोड़ें', dockEvents: 'कार्यक्रम', dockRsvp: 'उत्तर दें', dockCall: 'परिवार', canJoin: 'क्या <b>{g}</b> हमारे साथ होंगे?', guestsN: '{n} मेहमान', guest1: '1 मेहमान', keep: 'परिवार का निमंत्रण कार्ड सहेजें', keepWait: 'कार्ड तैयार हो रहा है…', keepDone: 'कार्ड सहेज लिया', keepFor: 'के शुभ विवाह में', keepTitle: 'आपका निमंत्रण', soundOn: 'संगीत चालू', soundOff: 'संगीत बंद', wishPending: 'धन्यवाद! परिवार के देखने के बाद आपका आशीर्वाद यहाँ दिखेगा।',
@@ -352,6 +352,7 @@
     return '<footer class="foot"><div class="divider">' + mandala() + '</div><p class="names-sm">' + te(bride.name) + ' &amp; ' + te(groom.name) + '</p>' +
       (W.hashtag ? '<p class="tag">' + esc(W.hashtag) + '</p>' : '') +
       '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
+      (window.WTW_PREVIEW ? '' : '<button class="btn ghost" id="replay-btn" type="button">' + u('replay') + '</button>') +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
       '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>';
@@ -373,6 +374,8 @@
     observe();
     if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
     root.querySelector('#share-btn').onclick = share;
+    var rb = root.querySelector('#replay-btn');
+    if (rb) rb.onclick = function () { var q = new URLSearchParams(location.search); q.set('intro', '1'); q.delete('skip'); location.href = location.pathname + '?' + q.toString(); };
     root.querySelectorAll('[data-ics]').forEach(function (b) { b.onclick = function () { downloadIcs(W.events[+b.dataset.ics]); }; });
     loadWishes();
   }
@@ -626,9 +629,14 @@
     }, { passive: true });
   }
 
-  // the opening plays once per browser session; later visits go straight to the invitation (?intro=1 replays it)
+  // the opening plays on every visit; only coming back with the browser's Back button (from a map, WhatsApp, a call)
+  // skips it, so a guest checking the venue is not made to sit through it again. ?intro=1 always plays it.
   var seenKey = 'wtw-opened:' + (W.slug || location.pathname);
-  function seen() { try { return sessionStorage.getItem(seenKey) === '1'; } catch (e) { return false; } }
+  function seen() {
+    var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (!nav || nav.type !== 'back_forward') return false;
+    try { return sessionStorage.getItem(seenKey) === '1'; } catch (e) { return false; }
+  }
   function markSeen() { try { sessionStorage.setItem(seenKey, '1'); } catch (e) {} }
   function intro() {
     if (W.skipIntro || params.has('skip') || (seen() && !params.has('intro'))) return start();
