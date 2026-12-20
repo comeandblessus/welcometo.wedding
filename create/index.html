@@ -120,12 +120,20 @@ body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[lang=
 .item-tools{display:flex;gap:.2rem}
 .item-tools button{border:0;background:var(--bg2);width:34px;height:34px;border-radius:10px;cursor:pointer;color:var(--muted)}
 .item-tools button:hover{color:var(--maroon)}
+.item{scroll-margin-top:84px}.item.fold{padding-bottom:.9rem}.item.fold>:not(.item-h){display:none}.item.fold .item-h{margin-bottom:0}
+.item-h .sum{flex:1;min-width:0;display:flex;align-items:center;gap:.6rem;border:0;background:none;text-align:left;padding:.2rem 0;cursor:pointer;font:inherit;color:inherit;min-height:48px}
+.item-h .sum .tx{flex:1;min-width:0}.item-h .sum b{display:block}
+.item-h .sum small{display:block;color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem}
+.item:not(.fold) .sum small{display:none}
+.item-h .sum .tg{flex:none;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#9a6a1c;border:1px solid var(--line);border-radius:99px;padding:.35rem .7rem;background:var(--bg2)}
+.item-h .sum .tg::before{content:'Edit'}.item:not(.fold) .sum .tg::before{content:'Done'}
 .colors{display:flex;align-items:center;gap:.5rem}
 /* photos */
 .photo{display:flex;align-items:center;gap:.8rem;margin-bottom:.9rem}
 .photo .thumb{width:64px;height:84px;border-radius:40px 40px 10px 10px;background:var(--bg2) center/cover;border:1px solid var(--line);flex:none}
 .photo label{cursor:pointer}
 .photo input[type=file]{display:none}
+.photo .thumb:not([style*=url])+div [data-clear]{display:none}
 .gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.7rem;margin-bottom:.8rem}
 .gal .g{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .gal .g div{aspect-ratio:4/5;background:var(--bg2) center/cover}
@@ -178,9 +186,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 .device.desk iframe{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 .device.desk iframe{border-radius:10px}
 .saved{font-size:.75rem;color:var(--muted);min-width:5rem;text-align:right}
-.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,150%);background:var(--maroon);color:#fbefd9;padding:.7rem 1.2rem;border-radius:99px;font-size:.9rem;z-index:60;transition:transform .4s;max-width:92vw;text-align:center}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom,0px));transform:translate(-50%,calc(100% + 3rem));visibility:hidden;transition:transform .4s,visibility .4s;background:var(--maroon);color:#fbefd9;padding:.7rem 1.2rem;border-radius:99px;font-size:.9rem;z-index:60;transition:transform .4s;max-width:92vw;text-align:center}
+.toast.on{transform:translate(-50%,0);visibility:visible}
 .mob-prev{display:none}
+.mbar{display:none}
 @media (max-width:980px){
   .app{grid-template-columns:1fr}
   .panel{border-right:0}
@@ -190,6 +199,21 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   .mob-prev{display:flex;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45}
   .stage .close{display:inline-flex!important}
   .seg.dev{display:none}
+  .mob-prev{display:none!important}
+  .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:.5rem;align-items:center;padding:.6rem max(16px,1rem) calc(.6rem + env(safe-area-inset-bottom,0px));background:rgba(251,247,241,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);transition:transform .25s}
+  .mbar.kb{transform:translateY(110%)}
+  .mbar button{min-height:48px;border-radius:99px;font:500 .8rem var(--sans);letter-spacing:.08em;cursor:pointer}
+  .mbar .mb-back{border:1px solid var(--line);background:var(--card);color:var(--maroon);width:48px;flex:none;font-size:1.1rem}
+  .mbar .mb-back[hidden]{display:none}
+  .mbar .mb-pv{border:1px solid var(--maroon);background:transparent;color:var(--maroon);padding:0 1rem;flex:none}
+  .mbar .mb-next{flex:1;border:0;background:var(--maroon);color:#fbefd9;text-transform:uppercase;padding:0 .8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+  .step .nav-row [data-go]{display:none}.step .nav-row{border-top:0;margin-top:.6rem;padding-top:0}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+}
+@media (max-width:720px){
+  .steps{gap:.15rem}.steps button{padding:.35rem;min-width:36px;justify-content:center}.steps button span{display:none}.steps button b{margin:0;width:26px;height:26px;font-size:.78rem}
+  .steps button[aria-current=step]{background:none}.steps button[aria-current=step] b{background:var(--maroon);border-color:var(--maroon);color:#fbefd9}
 }
 .stage .close{display:none}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}.logo b{display:none}.temples{grid-template-columns:repeat(3,1fr)}}
@@ -313,7 +337,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <p class="lead">Pick your address, like <b>riddhi-weds-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
       <ul class="check" id="checklist"></ul>
       <div id="hosts"></div>
-      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem"><button class="btn ghost sm" type="button" id="dl-json">Save project</button><label class="btn ghost sm">Open project<input type="file" accept=".json,application/json" id="open-json" hidden></label></div>
+      <details class="more" style="margin-top:1.4rem"><summary>Backup <small>(optional): keep a copy of your site on this device</small></summary><div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .8rem"><button class="btn ghost sm" type="button" id="dl-json">Save a copy</button><label class="btn ghost sm">Open a copy<input type="file" accept=".json,application/json" id="open-json" hidden></label></div></details>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
   </main>
@@ -329,6 +353,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   </aside>
 </div>
 <button class="btn mob-prev" type="button" id="open-prev">👁 Preview</button>
+<nav class="mbar" id="mbar" aria-label="Step navigation"><button class="mb-back" type="button" id="mb-back" aria-label="Back">←</button><button class="mb-pv" type="button" id="mb-pv">👁 Preview</button><button class="mb-next" type="button" id="mb-next">Next →</button></nav>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -492,8 +517,23 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
     $('#panel').scrollTop = 0; scrollTo({ top: 0, behavior: 'smooth' });
     if (STEPS[cur][0] === 'publish') { checklist(); hosts(); }
+    $('#mb-back').hidden = cur === 0;
+    var last = cur === STEPS.length - 1;
+    $('#mb-next').textContent = last ? (S.hosted && S.hosted.live ? 'Update my site' : 'Publish') : 'Next: ' + STEPS[cur + 1][1] + ' →';
   }
-  $('#steps').innerHTML = STEPS.map(function (s, i) { return '<button type="button"><b>' + (i + 1) + '</b>' + s[1] + '</button>'; }).join('');
+  $('#mb-back').onclick = function () { go(cur - 1); };
+  $('#mb-pv').onclick = function () { $('#stage').classList.add('open'); };
+  $('#mb-next').onclick = function () {
+    if (cur < STEPS.length - 1) return go(cur + 1);
+    // on the last step: if the address and publish button are in view, publish; otherwise bring them into view first
+    var b = $('#publish'); if (!b) return;
+    var r = b.getBoundingClientRect(), bar = $('#mbar').getBoundingClientRect().top;
+    if (r.top > 60 && r.bottom < bar && !b.disabled) b.click(); else b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  // the keyboard needs the room: hide the bar while typing
+  document.addEventListener('focusin', function (e) { if (e.target.matches('input:not([type=file]):not([type=color]),textarea,select')) $('#mbar').classList.add('kb'); });
+  document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches('input,textarea,select')) $('#mbar').classList.remove('kb'); }, 80); });
+  $('#steps').innerHTML = STEPS.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + s[1] + '"><b>' + (i + 1) + '</b><span>' + s[1] + '</span></button>'; }).join('');
   $$('#steps button').forEach(function (b, i) { b.onclick = function () { go(i); }; });
   $$('[data-go]').forEach(function (b) { b.onclick = function () { go(cur + (+b.dataset.go)); }; });
 
@@ -696,17 +736,27 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   };
 
   /* ---------- lists: functions, contacts, travel ---------- */
-  function listUI(name, el, fields, title) {
+  // lists with a summary fold to one line each (tap to edit), so a long list of functions stays easy to scan on a phone
+  var OPEN = { events: -1 };
+  function listUI(name, el, fields, title, sum) {
     el.innerHTML = S[name].map(function (it, i) {
-      return '<div class="item"><div class="item-h"><b>' + esc(title(it, i)) + '</b><div class="item-tools">' +
+      var fold = sum && OPEN[name] !== i;
+      return '<div class="item' + (fold ? ' fold' : '') + '"><div class="item-h">' + (sum ? '<button type="button" class="sum" data-tg="' + i + '" aria-expanded="' + !fold + '"><span class="tx"><b>' + esc(title(it, i)) + '</b><small>' + esc(sum(it)) + '</small></span><span class="tg" aria-hidden="true"></span></button>' : '<b>' + esc(title(it, i)) + '</b>') + '<div class="item-tools">' +
         (i ? '<button type="button" data-up="' + i + '" aria-label="Move up">↑</button>' : '') +
         '<button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></div></div>' + fields(it, i) + '</div>';
     }).join('');
     $$('[data-k]', el).forEach(function (inp) {
-      inp.addEventListener('input', function () { set(inp.dataset.k, inp.value); var h = inp.closest('.item').querySelector('.item-h b'); var i = +inp.dataset.k.split('.')[1]; h.textContent = title(S[name][i], i); });
+      inp.addEventListener('input', function () { set(inp.dataset.k, inp.value); var it = inp.closest('.item'), i = +inp.dataset.k.split('.')[1]; it.querySelector('.item-h b').textContent = title(S[name][i], i); if (sum) it.querySelector('.item-h small').textContent = sum(S[name][i]); });
     });
-    $$('[data-rm]', el).forEach(function (b) { b.onclick = function () { S[name].splice(+b.dataset.rm, 1); render(name); changed(); }; });
-    $$('[data-up]', el).forEach(function (b) { b.onclick = function () { var i = +b.dataset.up, x = S[name].splice(i, 1)[0]; S[name].splice(i - 1, 0, x); render(name); changed(); }; });
+    $$('[data-tg]', el).forEach(function (b) {
+      b.onclick = function () {
+        var i = +b.dataset.tg; OPEN[name] = OPEN[name] === i ? -1 : i;
+        $$('.item', el).forEach(function (it, k) { var f = OPEN[name] !== k; it.classList.toggle('fold', f); it.querySelector('[data-tg]').setAttribute('aria-expanded', String(!f)); });
+        if (OPEN[name] === i) b.closest('.item').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+    $$('[data-rm]', el).forEach(function (b) { b.onclick = function () { S[name].splice(+b.dataset.rm, 1); if (name in OPEN) OPEN[name] = -1; render(name); changed(); }; });
+    $$('[data-up]', el).forEach(function (b) { b.onclick = function () { var i = +b.dataset.up, x = S[name].splice(i, 1)[0]; S[name].splice(i - 1, 0, x); if (name in OPEN && OPEN[name] === i) OPEN[name] = i - 1; render(name); changed(); }; });
   }
   function inp(k, label, type, extra) { return '<label class="f"><span>' + label + '</span><input data-k="' + k + '" type="' + (type || 'text') + '" value="' + esc(get(k) || '') + '"' + (extra || '') + '></label>'; }
   function render(name) {
@@ -719,7 +769,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         '<div class="grid2">' + inp(p + 'dress', 'Dress code', 'text', ' placeholder="Greens & pinks"') +
         '<label class="f"><span>Colours</span><span class="colors"><input data-k="' + p + 'c1" type="color" value="' + esc(e.c1 || '#c0392b') + '"><input data-k="' + p + 'c2" type="color" value="' + esc(e.c2 || '#d8a846') + '"></span></label></div>' +
         inp(p + 'note', 'Note for guests', 'text', ' placeholder="Baraat leaves at 6:30 pm"') + inp(p + 'map', 'Map link <small>(we make one from the address)</small>', 'url') + '</details>';
-    }, function (e, i) { return (e.name || 'Function ' + (i + 1)) + (e.date ? ' · ' + new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''); });
+    }, function (e, i) { return (e.name || 'Function ' + (i + 1)) + (e.date ? ' · ' + new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''); },
+    function (e) {   // one-line summary when folded: time and venue, or what is still missing
+      var t = e.start ? new Date('2000-01-01T' + e.start).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
+      return [t || 'Add a time', e.venue || 'Add a venue'].join(' · ');
+    });
     if (name === 'contacts') listUI('contacts', $('#contacts'), function (c, i) {
       var p = 'contacts.' + i + '.';
       return '<div class="grid2">' + inp(p + 'name', 'Name') + inp(p + 'phone', 'Phone', 'tel', ' inputmode="tel"') + '</div>' + inp(p + 'role', 'Role <small>(e.g. Bride\'s brother · stay & travel)</small>');
@@ -731,6 +785,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function addEvent(f) {
     var last = S.events[S.events.length - 1], d = last ? last.date : S.date;
+    OPEN.events = S.events.length;   // the new one opens for editing
     S.events.push({ name: f ? f[0] : '', nameHi: f ? f[1] : '', nameHiAuto: !!f, date: d, start: '18:00', end: '', venue: '', address: S.city || '', map: '', dress: '', c1: f ? f[2] : '#c0392b', c2: f ? f[3] : '#d8a846', note: '' });
     render('events'); changed();
     var items = $$('#events .item'); if (items.length) items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
