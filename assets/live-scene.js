@@ -9,7 +9,7 @@
  *   temple      perform aarti: circle the thali around the temple; it lights up tier by tier
  *   royal       release sky lanterns into the night; each one lights the palace further
  *   marigold    play the dhol: tap it, or start a bhangra chaal; petals and lights pulse on the beat
- *   ivory       float flower diyas out over the waves
+ *   ivory       release white doves from the wedding arch over the sea
  *
  * LiveScene.mount(hostEl, cfg, ctx)   cfg from LiveScene.scene(theme) or LiveScene.temple(id)
  * TempleLive.mount(crestEl, templeId, ctx) is kept for the Temple theme.
@@ -27,7 +27,7 @@
       gurdwara: { hint: 'Tap Darbar Sahib to shower petals · light the deep mala at dusk', tap: 'Tap to shower petals', prop: '', act: '🪔 Light the deep mala', again: '🪔 Light it again', go: 'Lamps are being lit around the sarovar', done: 'Darbar Sahib glows with light. May Waheguru bless the couple 🙏' },
       royal: { hint: 'Tap the palace · swing the lantern', tap: 'Tap to shower flowers', prop: 'Swing the lantern', act: '🏮 Release a sky lantern', again: '🏮 Release another', go: 'Make a wish for the couple as it rises', done: 'Your wishes are among the stars ✨ Thank you for blessing the couple' },
       marigold: { hint: 'Tap the haveli · tap the dhol (left: dhum, right: tak)', tap: 'Tap to shower marigolds', prop: 'Play the dhol', act: '🥁 Play the dhol', again: '🥁 Once more!', go: 'Bhangra time! Tap along on the dhol', done: 'Balle balle! 🎉 Thank you for dancing with us' },
-      ivory: { hint: 'Tap the arch · brush the wind chime', tap: 'Tap to scatter petals', prop: 'Ring the wind chime', act: '🪷 Float a diya', again: '🪷 Float another', go: 'Make a wish as it drifts out to sea', done: 'Your wishes are floating out to sea 🌊 Thank you for blessing the couple' }
+      ivory: { hint: 'Tap the arch · brush the wind chime', tap: 'Tap to scatter petals', prop: 'Ring the wind chime', act: '🕊️ Release a dove', again: '🕊️ Release another', go: 'Make a wish for the couple as it takes flight', done: 'Your wishes have taken wing 🕊️ Thank you for blessing the couple' }
     },
     hi: {
       day: 'दिन', night: 'रात', light: 'दीप', done3: 'नवदम्पति को आशीर्वाद देने के लिए धन्यवाद 🙏',
@@ -35,7 +35,7 @@
       gurdwara: { hint: 'पंखुड़ियाँ बरसाने के लिए दरबार साहिब को स्पर्श करें · दीपमाला जलाएँ', tap: 'पंखुड़ियाँ बरसाएँ', prop: '', act: '🪔 दीपमाला जलाएँ', again: '🪔 फिर से जलाएँ', go: 'सरोवर के चारों ओर दीप जल रहे हैं', done: 'दरबार साहिब रोशनी से जगमगा उठा। वाहेगुरु नवदम्पति पर कृपा करें 🙏' },
       royal: { hint: 'महल को स्पर्श करें · लालटेन झुलाएँ', tap: 'फूल बरसाएँ', prop: 'लालटेन झुलाएँ', act: '🏮 आकाश दीप छोड़ें', again: '🏮 एक और', go: 'उड़ते दीप के साथ दम्पति के लिए कामना करें', done: 'आपकी शुभकामनाएँ तारों तक पहुँच गईं ✨' },
       marigold: { hint: 'हवेली को स्पर्श करें · ढोल बजाएँ (बाएँ: धम, दाएँ: टक)', tap: 'गेंदे के फूल बरसाएँ', prop: 'ढोल बजाएँ', act: '🥁 ढोल बजाएँ', again: '🥁 एक बार और!', go: 'भांगड़ा हो जाए! ढोल पर साथ दें', done: 'बल्ले बल्ले! 🎉 साथ नाचने के लिए धन्यवाद' },
-      ivory: { hint: 'मेहराब को स्पर्श करें · विंड चाइम छुएँ', tap: 'पंखुड़ियाँ बिखेरें', prop: 'विंड चाइम बजाएँ', act: '🪷 दीप बहाएँ', again: '🪷 एक और दीप', go: 'सागर की ओर बहते दीप के साथ कामना करें', done: 'आपकी शुभकामनाएँ सागर में बह चलीं 🌊' }
+      ivory: { hint: 'मेहराब को स्पर्श करें · विंड चाइम छुएँ', tap: 'पंखुड़ियाँ बिखेरें', prop: 'विंड चाइम बजाएँ', act: '🕊️ सफ़ेद कबूतर उड़ाएँ', again: '🕊️ एक और उड़ाएँ', go: 'उड़ते कबूतर के साथ दम्पति के लिए कामना करें', done: 'आपकी शुभकामनाएँ पंख लगाकर उड़ चलीं 🕊️ आशीर्वाद के लिए धन्यवाद' }
     }
   };
   function L() { return STR[document.documentElement.lang === 'hi' ? 'hi' : 'en']; }
@@ -295,7 +295,7 @@
     if (k === 'temple') ritual = aartiRitual();
     else if (k === 'gurdwara') ritual = countRitual(null, 'mala');
     else if (k === 'royal') ritual = countRitual(AB + '/assets/scenes/skylantern.webp', 'lantern');
-    else if (k === 'ivory') ritual = countRitual(AB + '/assets/scenes/floatdiya.webp', 'diya');
+    else if (k === 'ivory') ritual = countRitual(AB + '/assets/scenes/dove.webp', 'dove');
     else if (k === 'marigold') ritual = dholRitual();
     aBtn.onclick = function () { ritual.go(); };
 
@@ -311,11 +311,14 @@
           else say(S.go, 3000);
           return;
         }
-        var w = type === 'lantern' ? Math.max(34, H * .14) : Math.max(42, H * .16);
-        var f = { el: flyer(src, w), w: w, type: type, t0: t, x: x == null ? W * (.3 + Math.random() * .4) : x, y: type === 'lantern' ? H * .92 : H * 1.02, ph: Math.random() * 6, dir: Math.random() < .5 ? -1 : 1 };
+        var w = type === 'lantern' ? Math.max(34, H * .14) : type === 'dove' ? Math.max(72, H * .34) : Math.max(42, H * .16);
+        // doves take off from the arch, alternating sides, and glide away over the sea
+        var f = { el: flyer(src, w), w: w, type: type, t0: t, x: x == null ? W * (type === 'dove' ? .5 + (Math.random() - .5) * .12 : .3 + Math.random() * .4) : x, y: type === 'lantern' ? H * .92 : type === 'dove' ? H * .62 : H * 1.02, ph: Math.random() * 6, dir: type === 'dove' ? (n % 2 ? -1 : 1) : Math.random() < .5 ? -1 : 1 };
+        if (type === 'dove') f.el.style.filter = 'drop-shadow(0 3px 5px rgba(110,70,50,.38))';   // reads against the pale arch
         flyers.push(f); n++;
         aBtn.style.setProperty('--pr', Math.min(1, n / 3));
         sound(psnd, .1); haptic(10);
+        if (type === 'dove') { if (n === 3) setTimeout(function () { celebrate(S.done); aBtn.textContent = S.again; }, 1600); else if (n < 3) say(S.go, 3800); return; }
         if (mode !== 'night' || lit < 1) setLit(Math.min(1, Math.max(lit, n / 3)), 1800);
         if (n === 3) { setTimeout(function () { mode = 'night'; seg.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.m === 'night' ? 'true' : 'false'); }); celebrate(S.done); aBtn.textContent = S.again; }, 1600); }
         else if (n < 3) say(S.go, 3800);
@@ -475,6 +478,12 @@
           f.y -= dt * (18 + age * 9); f.x += Math.sin(age * .9 + f.ph) * dt * 14;
           sc = Math.max(.25, 1 - age / 14); op = Math.min(1, age * 2) * Math.max(0, Math.min(1, (f.y + H * .55) / (H * .25)));
           if (op <= 0 && age > 2) { f.el.remove(); flyers.splice(fi, 1); continue; }
+        } else if (f.type === 'dove') {
+          f.x += f.dir * dt * W * (.06 + age * .035); f.y -= dt * H * (.1 + age * .02); f.ph += dt * (age < 1.2 ? 11 : 6);   // quick wingbeats at take-off, then a glide
+          sc = Math.max(.2, 1.05 - age / 7); op = Math.min(1, age * 3) * Math.max(0, 1 - Math.max(0, age - 4.5) / 1.5);
+          if (age > 6) { f.el.remove(); flyers.splice(fi, 1); continue; }
+          f.el.style.transform = 'translate(' + (f.x - f.w / 2).toFixed(1) + 'px,' + (f.y - f.w / 2).toFixed(1) + 'px) scale(' + (sc * f.dir).toFixed(3) + ',' + (sc * (1 + Math.sin(f.ph) * (age < 1.2 ? .14 : .05))).toFixed(3) + ') rotate(' + (-8 + Math.sin(f.ph * .3) * 4).toFixed(2) + 'deg)';
+          f.el.style.opacity = op.toFixed(3); f.sc = sc; f.op = op; continue;
         } else {
           f.x += f.dir * dt * (W * .05); f.y -= dt * H * .018; sc = Math.max(.3, 1 - age / 16); f.ph += dt * 2.2;
           op = Math.min(1, age * 1.5) * Math.max(0, 1 - Math.max(0, age - 11) / 3);
@@ -506,6 +515,7 @@
         if (glint) { var ga = (t - glint.t0) / .9; if (ga >= 1) glint = null; else starAt(glint.x, glint.y, 1.6, (Math.sin(ga * Math.PI) * (1 - lit)).toFixed(3), '255,248,220'); }
         // warm glow around lanterns and diyas, and the diya's reflection on the water
         flyers.forEach(function (f) {
+          if (f.type === 'dove') { glow(f.x, f.y, f.w * .6 * (f.sc || 1), '255,240,225', ((f.op || 0) * .18).toFixed(3)); return; }   // a soft sunlit halo
           var gx2 = f.x, gy2 = f.y + (f.type === 'lantern' ? f.w * .25 : -f.w * .1);
           glow(gx2, gy2, f.w * (f.type === 'lantern' ? 1.1 : .8) * (f.sc || 1), '255,170,70', ((f.op || 0) * .45).toFixed(3));
           if (f.type === 'diya') glow(gx2, f.y + f.w * .45, f.w * .7 * (f.sc || 1), '255,190,100', ((f.op || 0) * .25).toFixed(3));
