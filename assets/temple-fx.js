@@ -205,10 +205,10 @@
     var gl; try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
     if (!gl) return null;
     var vs = 'attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,bob,asp,blur,lat;varying vec2 q;' +
+    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,par,bob,asp,blur,lat;varying vec2 q;' +
       'void main(){vec2 uv=q*sc+base;uv.y+=bob;vec2 d=uv-vp;' +
       'float w=max(max(max(d.y,0.),lat*max(abs(d.x)-.2,0.)*asp*smoothstep(-.12,.02,d.y)),.06);' +
-      'vec4 c=vec4(0.);for(int i=0;i<5;i++){float ai=max(a-blur*float(i)*.05,0.);c+=texture2D(t,clamp(vp+d/(1.+ai*w),.001,.999));}' +
+      'vec4 c=vec4(0.);for(int i=0;i<5;i++){float k=1.-blur*float(i)*.08;c+=texture2D(t,clamp(vp+d/max(1.+a*(1.-blur*float(i)*.02)+par*k*(w-.12),1.),.001,.999));}' +
       'gl_FragColor=c/5.;}';
     function sh(type, code) { var s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
     var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs); if (!v || !f) return null;
@@ -218,8 +218,8 @@
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['sc', 'base', 'vp', 'a', 'bob', 'asp', 'blur', 'lat'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    var tex = gl.createTexture(), img = new Image(), ready = false, state = { a: 0, bob: 0, blur: 0 };
+    var U = {}; ['sc', 'base', 'vp', 'a', 'par', 'bob', 'asp', 'blur', 'lat'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var tex = gl.createTexture(), img = new Image(), ready = false, state = { a: 0, par: 0, bob: 0, blur: 0 };
     img.crossOrigin = 'anonymous';
     img.onload = function () {
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -237,7 +237,7 @@
       var R = W / H, A = img.width / img.height, sc = R > A ? [1, A / R] : [R / A, 1];   // cover, like background-size:cover
       gl.uniform2f(U.sc, sc[0], sc[1]); gl.uniform2f(U.base, (1 - sc[0]) * .5, (1 - sc[1]) * posY);
       gl.uniform2f(U.vp, vp[0], vp[1]); gl.uniform1f(U.asp, A); gl.uniform1f(U.lat, lat == null ? .75 : lat);
-      gl.uniform1f(U.a, state.a); gl.uniform1f(U.bob, state.bob); gl.uniform1f(U.blur, state.blur);
+      gl.uniform1f(U.a, state.a); gl.uniform1f(U.par, state.par); gl.uniform1f(U.bob, state.bob); gl.uniform1f(U.blur, state.blur);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     addEventListener('resize', draw);
@@ -247,10 +247,12 @@
         var t0 = performance.now();
         (function frame(now) {
           var x = Math.min((now - t0) / ms, 1), e = .5 - Math.cos(Math.PI * x) / 2, speed = Math.sin(Math.PI * x);   // ease in and out
-          state.a = end * e; state.blur = speed * .45;
+          // the whole view closes in evenly (no distortion at rest); depth parallax only while moving, so near ground
+          // and props rush past mid-walk and the walk settles on the undistorted painting
+          state.a = end * e; state.par = 1.3 * speed * speed; state.blur = speed * .45;
           state.bob = Math.sin((now - t0) / 1000 * Math.PI * 2 * 1.7) * .0032 * speed;                       // footsteps
           draw();
-          if (x < 1) requestAnimationFrame(frame); else { state.blur = 0; state.bob = 0; draw(); }
+          if (x < 1) requestAnimationFrame(frame); else { state.blur = 0; state.bob = 0; state.par = 0; draw(); }
         })(t0);
       }
     };
@@ -334,7 +336,7 @@
     function open() {
       if (started) return; started = true;
       add('s-opened'); if (sc.onOpen) sc.onOpen();
-      if (walk) { if (walk.ok()) walk.start(4600, 2.6); else el.classList.remove('webgl'); }
+      if (walk) { if (walk.ok()) walk.start(4600, .7); else el.classList.remove('webgl'); }
       later(150, function () { add('s-open'); if (!sc.silent) bell(0.07); });                       // 0 - 1.2s   doors swing outward
       later(1200, function () { add('s-enter'); add('s-petals'); });                  // 1.2 - 2.5s the viewpoint moves forward
       [].forEach.call(el.querySelectorAll('.lamp'), function (l, k) { later(1250 + k * 170, function () { l.classList.add('lit'); }); });
