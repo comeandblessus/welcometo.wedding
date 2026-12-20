@@ -1,4 +1,4 @@
-/* Welcome To Wedding — wedding site template (themes: royal, marigold, ivory, temple) */
+/* Welcome To Wedding — wedding site template (themes: royal, marigold, ivory, destination, temple) */
 :root{
   --bg:#f8f4ee;--bg2:#efe8de;--ink:#2f2a26;--muted:#7c7067;--accent:#9b7a5a;--accent2:#c48e86;
   --card:#fff;--line:#e4d9cb;--petal:#e8b4ad;--btn-ink:#fff;
@@ -13,6 +13,17 @@ body[data-theme=royal]{
   --env:#7a1a26;--env-flap:#6a1420;--seal:#c99a3b;--seal-ink:#4a0d16;
   --intro-bg:radial-gradient(circle at 50% 40%,#6b1622,#2c060c 75%);
 }
+/* destination: travel paper and ink, with an accent for each place */
+body[data-theme=destination]{
+  --bg:#f8f4ec;--bg2:#efe7d8;--ink:#1f2a40;--muted:#5d6577;--accent:#b5476b;--accent2:#c8962e;
+  --card:#fffdf8;--line:#e2d6c0;--petal:#f59e0b;--btn-ink:#fff;
+  --env:#efe3cc;--env-flap:#e6d6b8;--seal:#9b2c3a;--seal-ink:#fbecd2;
+  --intro-bg:radial-gradient(circle at 50% 40%,#fdf8ee,#e9dcc2 85%);
+}
+body[data-theme=destination][data-dest=goa]{--accent:#d0563a;--accent2:#e0a030;--seal:#c2452d}
+body[data-theme=destination][data-dest=swiss]{--accent:#2c6a9e;--accent2:#c0394b;--seal:#b3263a}
+body[data-theme=destination][data-dest=udaipur]{--accent:#b5476b;--accent2:#c8962e;--seal:#9b2c3a}
+body[data-theme=destination][data-dest=kerala]{--accent:#2f7a4c;--accent2:#c8962e;--seal:#8a5a14}
 body[data-theme=marigold]{
   --bg:#fff7e6;--bg2:#fdebc8;--ink:#4a1d0f;--muted:#8a5a3b;--accent:#d96a00;--accent2:#c2185b;
   --card:#fffdf8;--line:#f0c987;--petal:#f59e0b;--btn-ink:#fff;
@@ -544,6 +555,15 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 .g-ivory .gate-seam{display:none}
 .g-ivory .gate-light{background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,230,225,.4) 50%,transparent 80%)}
 @media (min-width:900px){.gate-card{top:56%}.g-ivory .gate-leaf{width:46%}}
+/* destination: the two flaps of an airmail envelope open around a vellum card */
+.g-destination .gate-leaf i{background-position:right center}
+.g-destination .gate-card{background:rgba(255,253,248,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(160,130,90,.45);box-shadow:0 24px 50px -22px rgba(40,30,20,.4);color:var(--ink)}
+.g-destination.s-open .gate-leaf.l{transform:translateX(-102%) rotate(-3deg)}.g-destination.s-open .gate-leaf.r{transform:translateX(102%) rotate(3deg)}
+.g-destination .gate-leaf{transition:transform 1.7s cubic-bezier(.6,.05,.25,1);box-shadow:0 0 30px rgba(0,0,0,.25)}
+.g-destination .gate-seam{background:linear-gradient(transparent,rgba(180,40,50,.6) 25%,rgba(30,50,110,.6) 80%,transparent);box-shadow:none}
+.g-destination .gate-names{background-image:linear-gradient(100deg,#7a4e0c 10%,#c8962e 35%,#8a5a10 50%,#d9ad4f 62%,#6e440a 85%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
+.g-destination .gate-place{color:var(--ink);opacity:.8}
+.g-destination.walk .gate-light{background:radial-gradient(ellipse 70% 52% at 50% 50%,rgba(255,251,242,.94),rgba(255,248,236,.78) 50%,rgba(255,244,228,.28) 80%,transparent)}
 /* ivory walk: a petal aisle to the wedding arch by the sea, behind the cascades; an even glide towards the arch once they part */
 .gate-walk{position:absolute;inset:0;z-index:0;overflow:hidden}
 .gw-bg{position:absolute;inset:0;background:var(--w) 50% 30%/cover no-repeat;transition:transform 4.4s cubic-bezier(.42,0,.45,1) .2s}

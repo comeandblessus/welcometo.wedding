@@ -149,6 +149,10 @@
     return tile('bells', 120, 62, s);
   }
   var T = window.TEMPLES;
+  // Destination Wedding: the couple picks a place (?dest=… previews another); its scene, opening walk and ritual follow
+  var DESTS = ['goa', 'swiss', 'udaipur', 'kerala'];
+  var destId = DESTS.indexOf(params.get('dest')) > -1 ? params.get('dest') : (DESTS.indexOf(W.destination) > -1 ? W.destination : 'udaipur');
+  var SK = W.theme === 'destination' ? destId : W.theme;   // which living scene to show
   var templeId = T ? (T.list[params.get('temple')] ? params.get('temple') : (T.list[W.temple] ? W.temple : 'meenakshi')) : null;
   function heroArt() {
     if (W.theme === 'marigold') return toran();
@@ -170,7 +174,7 @@
     var d = mainDate;
     return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + dust(18) + '</div><div class="hero-in">' +
       (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
-      (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(W.theme) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(W.theme).base + '.webp" alt=""></div>' : '') +
+      (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(SK) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(SK).base + '.webp" alt=""></div>' : '') +
       (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       (guest ? '<p class="dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
       '<p class="kicker">' + u('together') + '</p>' +
@@ -186,7 +190,7 @@
       '<div class="countdown" id="countdown" aria-live="off"></div>' +
       (liveEvent() ? '<a class="live-pill" href="#events"><i></i>' + te(liveEvent().name) + ' ' + u('liveBanner') + ' \u00b7 ' + u('seeWhere') + ' \u2192</a>' : '') +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
-      (W.theme !== 'ivory' ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
+      (W.theme !== 'ivory' && W.theme !== 'destination' ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
   }
 
   function personHtml(p, rel) {
@@ -247,7 +251,7 @@
   function galleryHtml() {
     if (!W.gallery || !W.gallery.length) return '';
     // until the couple adds photos, each frame shows a slowly panning close-up of the theme's painted scene
-    var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base : '');
+    var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId : (window.LiveScene && LiveScene.scene(SK) ? LiveScene.scene(SK).base : '');
     var views = W.theme === 'ivory' ? [['18% 10%', 2.6], ['84% 88%', 2.8], ['55% 4%', 2.4], ['12% 90%', 2.7]] : [['30% 40%', 2.4], ['70% 30%', 2.8], ['50% 70%', 2.2], ['20% 75%', 2.6], ['80% 65%', 2.5]];
     var figs = W.gallery.map(function (g, i) {
       var v = views[i % views.length];
@@ -370,7 +374,7 @@
     motion();
     if (FX) FX.decorate(root);
     var sc = root.querySelector('.scene-crest');
-    if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(W.theme), { petals: petals, sparks: sparks });
+    if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(SK), { petals: petals, sparks: sparks });
     observe();
     if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
     root.querySelector('#share-btn').onclick = share;
@@ -558,7 +562,7 @@
     document.body.appendChild(fab);
   }
 
-  var PETALS = { royal: ['#e0533f', '#b3122e', '#f0d58c'], marigold: ['#f59e0b', '#fb923c', '#c2185b', '#facc15'], ivory: ['#e8b4ad', '#f3d9cf', '#c9d6c0'], temple: ['#fffdf5', '#fff7e0', '#f2a900'] }[W.theme] || ['#e8b4ad'];
+  var PETALS = { royal: ['#e0533f', '#b3122e', '#f0d58c'], marigold: ['#f59e0b', '#fb923c', '#c2185b', '#facc15'], ivory: ['#e8b4ad', '#f3d9cf', '#c9d6c0'], destination: { goa: ['#ffffff', '#f59e0b', '#fb7185'], swiss: ['#ffffff', '#f9c6d0', '#e11d48'], udaipur: ['#f59e0b', '#e0533f', '#fff3d6'], kerala: ['#ffffff', '#f2b51c', '#e07a2a'] }[destId], temple: ['#fffdf5', '#fff7e0', '#f2a900'] }[W.theme] || ['#e8b4ad'];
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var petalBox;
   function petals(n, loop) {
@@ -698,6 +702,13 @@
     // which settles at its natural size so the last frame is sharp (vp = point to glide towards: x, y wide then tall)
     ivory: { leaf: 'ivory-cascade', top: '', walk: { img: 'ivory-aisle', vp: [.5, .54, .5, .56], near: 'ivory-arch', nvp: [.5, .55, .5, .59] } }
   };
+  // destination: an airmail envelope opens, then a walk at the chosen place: Goa beach aisle, Alpine lakeside path,
+  // marble jetty across Lake Pichola, backwater path to a Kerala mandapam (vp = point to glide towards: x, y wide then tall)
+  var DEST_WALK = {
+    goa: { vp: [.5, .42, .5, .52], nvp: [.5, .51, .5, .46] }, swiss: { vp: [.5, .48, .5, .48], nvp: [.5, .48, .5, .51] },
+    udaipur: { vp: [.5, .55, .5, .53], nvp: [.5, .48, .5, .47] }, kerala: { vp: [.5, .3, .5, .48], nvp: [.5, .45, .5, .55] }
+  };
+  if (W.theme === 'destination') GATES.destination = { leaf: 'dest-leaf', top: '', walk: { img: destId + '-walk', vp: DEST_WALK[destId].vp, near: destId + '-near', nvp: DEST_WALK[destId].nvp } };
   function gate(g) {
     var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
     var place = (main && main.venue ? t(main.venue) + ' · ' : '') + t(W.city).split(',')[0];
@@ -781,7 +792,7 @@
     var c = document.createElement('canvas'), W2 = 1080, H2 = 1350; c.width = W2; c.height = H2;
     var g = c.getContext('2d'), cs = getComputedStyle(document.body), v = function (k, d) { return (cs.getPropertyValue(k) || d).trim() || d; };
     var bg = v('--bg', '#f8f4ee'), ink = v('--ink', '#2f2a26'), acc = v('--accent', '#9b7a5a'), muted = v('--muted', '#7c7067');
-    var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId + '.webp' : (window.LiveScene && LiveScene.scene(W.theme) ? LiveScene.scene(W.theme).base + '.webp' : '');
+    var art = W.theme === 'temple' && T ? AB + '/assets/temples/' + templeId + '.webp' : (window.LiveScene && LiveScene.scene(SK) ? LiveScene.scene(SK).base + '.webp' : '');
     var chosen = W.events.filter(function (e) { return (p.events || []).indexOf(e.id) > -1; });
     var done, ready = new Promise(function (ok) { done = ok; });
     function draw(img) {
@@ -851,7 +862,7 @@
   /* ---------- card mode: ?card=og (1200x630 link preview) or ?card=story (1080x1350 card) ---------- */
   function renderCard(kind) {
     document.body.classList.add('card-mode', 'card-' + kind);
-    var scn = window.LiveScene && LiveScene.scene(W.theme);
+    var scn = window.LiveScene && LiveScene.scene(SK);
     var art = W.theme === 'temple' && T ? '<div class="card-crest">' + T.svg(templeId, 'temple-art') + '</div>' : scn ? '<div class="card-crest"><img class="temple-art" src="' + scn.base + '.webp" alt=""></div>' : W.theme === 'marigold' ? '' : '<div class="card-mandala">' + mandala() + '</div>';
     root.innerHTML = '<div class="card-canvas"><div class="hero-art">' + heroArt() + '</div>' +
       '<div class="card-in">' + art + (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
@@ -862,6 +873,7 @@
 
   /* ---------- boot ---------- */
   document.body.dataset.theme = W.theme || 'ivory';
+  if (W.theme === 'destination') document.body.dataset.dest = destId;
   if (!reduced) document.body.classList.add('pre');
   var FX = W.theme === 'temple' && window.TempleFX && !reduced ? window.TempleFX : null;
   if (FX) FX.init({ petals: petals, sparks: sparks, u: u });

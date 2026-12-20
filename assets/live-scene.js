@@ -10,6 +10,7 @@
  *   royal       release sky lanterns into the night; each one lights the palace further
  *   marigold    play the dhol: tap it, or start a bhangra chaal; petals and lights pulse on the beat
  *   ivory       release white doves from the wedding arch over the sea
+ *   destination Goa: lanterns over the sea · Switzerland: light up the chalet · Udaipur: diyas on Lake Pichola · Kerala: light the nilavilakku
  *
  * LiveScene.mount(hostEl, cfg, ctx)   cfg from LiveScene.scene(theme) or LiveScene.temple(id)
  * TempleLive.mount(crestEl, templeId, ctx) is kept for the Temple theme.
@@ -27,7 +28,11 @@
       gurdwara: { hint: 'Tap Darbar Sahib to shower petals · light the deep mala at dusk', tap: 'Tap to shower petals', prop: '', act: '🪔 Light the deep mala', again: '🪔 Light it again', go: 'Lamps are being lit around the sarovar', done: 'Darbar Sahib glows with light. May Waheguru bless the couple 🙏' },
       royal: { hint: 'Tap the palace · swing the lantern', tap: 'Tap to shower flowers', prop: 'Swing the lantern', act: '🏮 Release a sky lantern', again: '🏮 Release another', go: 'Make a wish for the couple as it rises', done: 'Your wishes are among the stars ✨ Thank you for blessing the couple' },
       marigold: { hint: 'Tap the haveli · tap the dhol (left: dhum, right: tak)', tap: 'Tap to shower marigolds', prop: 'Play the dhol', act: '🥁 Play the dhol', again: '🥁 Once more!', go: 'Bhangra time! Tap along on the dhol', done: 'Balle balle! 🎉 Thank you for dancing with us' },
-      ivory: { hint: 'Tap the arch · brush the wind chime', tap: 'Tap to scatter petals', prop: 'Ring the wind chime', act: '🕊️ Release a dove', again: '🕊️ Release another', go: 'Make a wish for the couple as it takes flight', done: 'Your wishes have taken wing 🕊️ Thank you for blessing the couple' }
+      ivory: { hint: 'Tap the arch · brush the wind chime', tap: 'Tap to scatter petals', prop: 'Ring the wind chime', act: '🕊️ Release a dove', again: '🕊️ Release another', go: 'Make a wish for the couple as it takes flight', done: 'Your wishes have taken wing 🕊️ Thank you for blessing the couple' },
+      goa: { hint: 'Tap the mandap · brush the shell chime', tap: 'Tap to scatter petals', prop: 'Ring the shell chime', act: '🏮 Release a lantern over the sea', again: '🏮 Release another', go: 'Make a wish for the couple as it rises over the waves', done: 'Your wishes are among the stars over Goa ✨ Thank you for blessing the couple' },
+      swiss: { hint: 'Tap the chalet · ring the bell', tap: 'Tap to scatter alpine flowers', prop: 'Ring the chapel bell', act: '✨ Light up the chalet', again: '✨ Light it again', go: 'The chalet windows are glowing one by one', done: 'The Alps are aglow for the couple ✨ Thank you for blessing them' },
+      udaipur: { hint: 'Tap the palace · swing the lantern', tap: 'Tap to shower flowers', prop: 'Swing the lantern', act: '🪔 Float a diya on Lake Pichola', again: '🪔 Float another', go: 'Make a wish as it drifts across the lake', done: 'Your diyas are lighting up Lake Pichola 🪔 Thank you for blessing the couple' },
+      kerala: { hint: 'Tap the houseboat · ring the bell', tap: 'Tap to shower jasmine', prop: 'Ring the bell', act: '🪔 Light the nilavilakku', again: '🪔 Light them again', go: 'Lamps are being lit along the backwaters', done: 'The backwaters glow with lamplight 🪔 Thank you for blessing the couple' }
     },
     hi: {
       day: 'दिन', night: 'रात', light: 'दीप', done3: 'नवदम्पति को आशीर्वाद देने के लिए धन्यवाद 🙏',
@@ -35,7 +40,11 @@
       gurdwara: { hint: 'पंखुड़ियाँ बरसाने के लिए दरबार साहिब को स्पर्श करें · दीपमाला जलाएँ', tap: 'पंखुड़ियाँ बरसाएँ', prop: '', act: '🪔 दीपमाला जलाएँ', again: '🪔 फिर से जलाएँ', go: 'सरोवर के चारों ओर दीप जल रहे हैं', done: 'दरबार साहिब रोशनी से जगमगा उठा। वाहेगुरु नवदम्पति पर कृपा करें 🙏' },
       royal: { hint: 'महल को स्पर्श करें · लालटेन झुलाएँ', tap: 'फूल बरसाएँ', prop: 'लालटेन झुलाएँ', act: '🏮 आकाश दीप छोड़ें', again: '🏮 एक और', go: 'उड़ते दीप के साथ दम्पति के लिए कामना करें', done: 'आपकी शुभकामनाएँ तारों तक पहुँच गईं ✨' },
       marigold: { hint: 'हवेली को स्पर्श करें · ढोल बजाएँ (बाएँ: धम, दाएँ: टक)', tap: 'गेंदे के फूल बरसाएँ', prop: 'ढोल बजाएँ', act: '🥁 ढोल बजाएँ', again: '🥁 एक बार और!', go: 'भांगड़ा हो जाए! ढोल पर साथ दें', done: 'बल्ले बल्ले! 🎉 साथ नाचने के लिए धन्यवाद' },
-      ivory: { hint: 'मेहराब को स्पर्श करें · विंड चाइम छुएँ', tap: 'पंखुड़ियाँ बिखेरें', prop: 'विंड चाइम बजाएँ', act: '🕊️ सफ़ेद कबूतर उड़ाएँ', again: '🕊️ एक और उड़ाएँ', go: 'उड़ते कबूतर के साथ दम्पति के लिए कामना करें', done: 'आपकी शुभकामनाएँ पंख लगाकर उड़ चलीं 🕊️ आशीर्वाद के लिए धन्यवाद' }
+      ivory: { hint: 'मेहराब को स्पर्श करें · विंड चाइम छुएँ', tap: 'पंखुड़ियाँ बिखेरें', prop: 'विंड चाइम बजाएँ', act: '🕊️ सफ़ेद कबूतर उड़ाएँ', again: '🕊️ एक और उड़ाएँ', go: 'उड़ते कबूतर के साथ दम्पति के लिए कामना करें', done: 'आपकी शुभकामनाएँ पंख लगाकर उड़ चलीं 🕊️ आशीर्वाद के लिए धन्यवाद' },
+      goa: { hint: 'मंडप को स्पर्श करें · सीपियों की घंटी छुएँ', tap: 'पंखुड़ियाँ बिखेरें', prop: 'सीपियों की घंटी बजाएँ', act: '🏮 सागर पर दीप छोड़ें', again: '🏮 एक और', go: 'लहरों के ऊपर उड़ते दीप के साथ कामना करें', done: 'आपकी शुभकामनाएँ गोवा के तारों तक पहुँच गईं ✨' },
+      swiss: { hint: 'शैले को स्पर्श करें · घंटी बजाएँ', tap: 'पहाड़ी फूल बिखेरें', prop: 'चैपल की घंटी बजाएँ', act: '✨ शैले को रोशन करें', again: '✨ फिर से रोशन करें', go: 'शैले की खिड़कियाँ एक-एक कर जगमगा रही हैं', done: 'आल्प्स नवदम्पति के लिए जगमगा उठे ✨' },
+      udaipur: { hint: 'महल को स्पर्श करें · लालटेन झुलाएँ', tap: 'फूल बरसाएँ', prop: 'लालटेन झुलाएँ', act: '🪔 पिछोला झील में दीप बहाएँ', again: '🪔 एक और दीप', go: 'झील पर बहते दीप के साथ कामना करें', done: 'आपके दीपों से पिछोला झील जगमगा उठी 🪔' },
+      kerala: { hint: 'हाउसबोट को स्पर्श करें · घंटी बजाएँ', tap: 'चमेली बरसाएँ', prop: 'घंटी बजाएँ', act: '🪔 निलाविलक्कु जलाएँ', again: '🪔 फिर से जलाएँ', go: 'बैकवॉटर के किनारे दीप जल रहे हैं', done: 'बैकवॉटर दीपों से जगमगा उठा 🪔' }
     }
   };
   function L() { return STR[document.documentElement.lang === 'hi' ? 'hi' : 'en']; }
@@ -44,7 +53,12 @@
   var SCENES = {
     royal: { kind: 'royal', base: AB + '/assets/scenes/royal', ar: 1.4973, name: 'Palace', prop: { src: AB + '/assets/scenes/lantern.webp', type: 'swing', sound: 'tinkle' }, fauna: 'pigeons', glow: '255,206,140' },
     marigold: { kind: 'marigold', base: AB + '/assets/scenes/marigold', ar: 0.8434, name: 'Haveli', prop: { src: AB + '/assets/scenes/dhol.webp', type: 'drum' }, fauna: 'butterflies', glow: '255,190,90' },
-    ivory: { kind: 'ivory', base: AB + '/assets/scenes/ivory', ar: 1.0026, name: 'Wedding arch', prop: { src: AB + '/assets/scenes/chime.webp', type: 'swing', sound: 'chime' }, fauna: 'gulls', glow: '255,214,190' }
+    ivory: { kind: 'ivory', base: AB + '/assets/scenes/ivory', ar: 1.0026, name: 'Wedding arch', prop: { src: AB + '/assets/scenes/chime.webp', type: 'swing', sound: 'chime' }, fauna: 'gulls', glow: '255,214,190' },
+    // Destination Wedding: one scene per place
+    goa: { kind: 'goa', base: AB + '/assets/scenes/goa', ar: 1.5159, name: 'Goa', prop: { src: AB + '/assets/scenes/chime.webp', type: 'swing', sound: 'chime' }, fauna: 'gulls', glow: '255,200,150' },
+    swiss: { kind: 'swiss', base: AB + '/assets/scenes/swiss', ar: 1.4985, name: 'Switzerland', prop: { src: AB + '/assets/temples/bell.webp', type: 'swing', sound: 'bell' }, fauna: 'birds', glow: '255,220,180' },
+    udaipur: { kind: 'udaipur', base: AB + '/assets/scenes/udaipur', ar: 1.5124, name: 'Udaipur', prop: { src: AB + '/assets/scenes/lantern.webp', type: 'swing', sound: 'tinkle' }, fauna: 'pigeons', glow: '255,206,140' },
+    kerala: { kind: 'kerala', base: AB + '/assets/scenes/kerala', ar: 1.4907, name: 'Kerala', prop: { src: AB + '/assets/temples/bell.webp', type: 'swing', sound: 'bell' }, fauna: 'birds', glow: '255,200,120' }
   };
   function sceneCfg(theme) {
     var s = SCENES[theme]; if (!s) return null;
@@ -285,7 +299,7 @@
       });
       prop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); bW += 4.2; } });
       // a wind chime also answers to a breeze: brushing past it with the mouse sets it moving
-      if (k === 'ivory') prop.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') bW += (Math.random() < .5 ? -1 : 1) * 2.4; });
+      if (cfg.prop && cfg.prop.sound === 'chime') prop.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') bW += (Math.random() < .5 ? -1 : 1) * 2.4; });
     }
 
     /* ---- rituals ---- */
@@ -297,6 +311,9 @@
     else if (k === 'royal') ritual = countRitual(AB + '/assets/scenes/skylantern.webp', 'lantern');
     else if (k === 'ivory') ritual = countRitual(AB + '/assets/scenes/dove.webp', 'dove');
     else if (k === 'marigold') ritual = dholRitual();
+    else if (k === 'goa') ritual = countRitual(AB + '/assets/scenes/skylantern.webp', 'lantern');
+    else if (k === 'udaipur') ritual = countRitual(AB + '/assets/scenes/floatdiya.webp', 'diya');
+    else if (k === 'swiss' || k === 'kerala') ritual = countRitual(null, 'mala');
     aBtn.onclick = function () { ritual.go(); };
 
     function countRitual(src, type) {

@@ -111,6 +111,7 @@ body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[lang=
 .temples button{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:.4rem .3rem .5rem;cursor:pointer;font-size:.72rem;line-height:1.2;color:var(--ink)}
 .temples button img{height:48px;display:block;margin:0 auto .25rem;object-fit:contain}
 .temples button[aria-checked=true]{border-color:var(--maroon);background:#fff6ea}
+.dests button{font-size:.8rem}.dests button img{height:56px;width:100%;object-fit:contain}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:.2rem 0 1rem}
 .chips button{border:1px dashed var(--gold);background:#fffaf0;color:var(--maroon);border-radius:99px;padding:.35rem .75rem;font-size:.8rem;cursor:pointer;min-height:34px}
 /* list items */
@@ -237,6 +238,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <p class="lead">Every theme opens with an animated invitation and a painted scene your guests can play with. You can change it any time.</p>
       <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
       <div class="temples" id="temples" role="radiogroup" aria-label="Temple"></div>
+      <div class="temples dests" id="dests" role="radiogroup" aria-label="Destination"></div>
       <div class="f"><span>Music <small>(optional)</small></span>
         <div class="music-up"><label class="btn ghost sm">♪ Upload a song<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a" id="music-in"></label><span id="music-name" class="note" style="margin:0"></span><button class="linkbtn" type="button" id="music-rm" hidden>Remove</button></div>
         <small class="note" style="margin:0">MP3 or M4A, up to 12 MB. It plays softly when guests open your site. Please use music you have the right to share.</small></div>
@@ -369,9 +371,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var THEMES = [
     { id: 'royal', name: 'Royal Rajputana', art: '/assets/scenes/royal-sm.webp', blurb: 'Palace, sky lanterns', bg: '#4a0d16', ink: '#f6e7c8', acc: '#d8a846' },
     { id: 'marigold', name: 'Marigold Mela', art: '/assets/scenes/marigold-sm.webp', blurb: 'Haveli, dhol & bhangra', bg: '#fff7e6', ink: '#4a1d0f', acc: '#d96a00' },
-    { id: 'ivory', name: 'Ivory Bloom', art: '/assets/scenes/ivory-sm.webp', blurb: 'Beach arch, floating diyas', bg: '#f8f4ee', ink: '#2f2a26', acc: '#9b7a5a' },
+    { id: 'ivory', name: 'Ivory Bloom', art: '/assets/scenes/ivory-sm.webp', blurb: 'Beach arch, white doves', bg: '#f8f4ee', ink: '#2f2a26', acc: '#9b7a5a' },
+    { id: 'destination', name: 'Destination Wedding', art: '/assets/scenes/udaipur-sm.webp', blurb: 'Goa, Switzerland, Udaipur, Kerala', bg: '#f8f4ec', ink: '#1f2a40', acc: '#b5476b' },
     { id: 'temple', name: 'Sacred Temple', art: '/assets/temples/meenakshi-sm.webp', blurb: '7 temples, aarti & bells', bg: '#fbf3e2', ink: '#3b1408', acc: '#b3261e' }
   ];
+  var DESTS = { goa: 'Goa', swiss: 'Switzerland', udaipur: 'Udaipur', kerala: 'Kerala' };
   var BLESS = { ganesh: { en: '|| Shri Ganeshaya Namah ||', hi: '|| श्री गणेशाय नमः ||' }, shubh: { en: '|| Shubh Vivah ||', hi: '|| शुभ विवाह ||' }, ikonkar: { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' }, bismillah: { en: 'Bismillah', hi: 'बिस्मिल्लाह' } };
   var FN = [
     ['Roka', 'रोका', '#c2185b', '#f4c430'], ['Engagement', 'सगाई', '#7b5cd6', '#d8a846'], ['Mehendi', 'मेहंदी', '#3f7d3a', '#e75a8a'], ['Haldi', 'हल्दी', '#f4c430', '#ffffff'],
@@ -385,7 +389,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var d = new Date(); d.setMonth(d.getMonth() + 4); var iso = function (x) { return x.toISOString().slice(0, 10); };
     var day = function (n) { var x = new Date(d); x.setDate(x.getDate() + n); return iso(x); };
     return {
-      theme: 'royal', temple: 'meenakshi', music: 'none', musicUrl: '',
+      theme: 'royal', temple: 'meenakshi', destination: 'udaipur', music: 'none', musicUrl: '',
       bride: { name: 'Riddhi', nameHi: '', parents: '', parentsHi: '', photo: '' }, groom: { name: 'Yash', nameHi: '', parents: '', parentsHi: '', photo: '' },
       date: day(0), time: '19:30', city: 'Udaipur, Rajasthan', cityHi: '', blessing: 'ganesh', blessingText: '', hashtag: '',
       story: 'We met over a delayed train and argued about chai for three hours. Six years later, we are ready to begin forever, and we would love you there.', storyHi: '',
@@ -403,6 +407,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   if (qp.get('sites') === '1') { location.replace('/dashboard/'); return; }   // old 'Your sites' links
   if (qp.get('theme') && THEMES.some(function (t) { return t.id === qp.get('theme'); })) S.theme = qp.get('theme');
   if (qp.get('temple') && window.TEMPLES && TEMPLES.list[qp.get('temple')]) { S.theme = 'temple'; S.temple = qp.get('temple'); fitSample(); }
+  if (qp.get('dest') && DESTS[qp.get('dest')]) { S.theme = 'destination'; S.destination = qp.get('dest'); }
 
   function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, S); }
   function set(path, v) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; changed(); }
@@ -445,6 +450,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       rsvp: { deadline: o.rsvp.deadline || '', whatsapp: (o.rsvp.whatsapp || '').replace(/[^\d]/g, ''), endpoint: o.rsvp.endpoint || '' }
     };
     if (o.theme === 'temple') cfg.temple = o.temple;
+    if (o.theme === 'destination') cfg.destination = o.destination || 'udaipur';
     if (o.music === 'upload') cfg.music = (audioFile && audioURL) || o.musicUrl || '';   // their own song: on this device while editing, hosted once published
     var bl = o.blessing === 'custom' ? (o.blessingText || '').trim() : BLESS[o.blessing];
     if (bl) cfg.blessing = bl;
@@ -479,11 +485,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220a">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220b">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220a"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220b"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
   }
 
   /* ---------- live preview ---------- */
@@ -619,7 +625,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     (S.events || []).forEach(function (e, i) { hiFill('events.' + i + '.name', true); });
   }
   function touch(e) { if (!S.touched && e.target && e.target.closest && e.target.closest('#panel')) { S.touched = true; } }
-  document.addEventListener('input', touch, true); document.addEventListener('change', touch, true); document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#panel [data-add], #panel [data-rm], #panel [data-up], #themes button, .temples button')) touch(e); }, true);
+  document.addEventListener('input', touch, true); document.addEventListener('change', touch, true); document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#panel [data-add], #panel [data-rm], #panel [data-up], #themes button, .temples button, .tcard')) touch(e); }, true);
   document.addEventListener('input', function (e) {
     var k = e.target && e.target.dataset && e.target.dataset.k; if (!k) return;
     if (HI_SRC.test(k)) hiFill(k);
@@ -701,6 +707,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       return '<button type="button" role="radio" data-t="' + id + '" aria-checked="' + (S.temple === id) + '"><img src="/assets/temples/' + id + '-sm.webp" alt="">' + TEMPLES.list[id].name.en.replace(/ Temple| \(Golden Temple\)/, '') + '</button>';
     }).join('');
     $$('#temples button').forEach(function (b) { b.onclick = function () { S.temple = b.dataset.t; fitSample(); themes(); changed(true); }; });
+    var dp = $('#dests'); dp.classList.toggle('on', S.theme === 'destination');
+    dp.innerHTML = Object.keys(DESTS).map(function (id) {
+      return '<button type="button" role="radio" data-d="' + id + '" aria-checked="' + ((S.destination || 'udaipur') === id) + '"><img src="/assets/scenes/' + id + '-sm.webp" alt="">' + DESTS[id] + '</button>';
+    }).join('');
+    $$('#dests button').forEach(function (b) { b.onclick = function () { S.destination = b.dataset.d; themes(); changed(true); }; });
   }
 
   /* ---------- photos (resized on the device, embedded in the page) ---------- */
@@ -986,7 +997,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     return new Promise(function (resolve) {
       var t = THEMES.filter(function (x) { return x.id === cfg.theme; })[0] || THEMES[0];
       var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
-      var art = cfg.theme === 'temple' ? '/assets/temples/' + (cfg.temple || 'meenakshi') + '.webp' : '/assets/scenes/' + cfg.theme + '.webp';
+      var art = cfg.theme === 'temple' ? '/assets/temples/' + (cfg.temple || 'meenakshi') + '.webp' : '/assets/scenes/' + (cfg.theme === 'destination' ? cfg.destination || 'udaipur' : cfg.theme) + '.webp';
       var im = new Image();
       var draw = function (ok) {
         g.fillStyle = t.bg; g.fillRect(0, 0, 1200, 630);
