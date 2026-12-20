@@ -544,6 +544,18 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 .g-ivory .gate-seam{display:none}
 .g-ivory .gate-light{background:radial-gradient(ellipse 60% 55% at 50% 50%,rgba(255,255,255,.95),rgba(255,230,225,.4) 50%,transparent 80%)}
 @media (min-width:900px){.gate-card{top:56%}.g-ivory .gate-leaf{width:46%}}
+/* ivory walk: a petal aisle to the wedding arch by the sea, behind the cascades; an even glide towards the arch once they part */
+.gate-walk{position:absolute;inset:0;z-index:0;overflow:hidden}
+.gw-bob{position:absolute;inset:-2%}
+.gw-bg{position:absolute;inset:2%;background:var(--w) 50% 30%/cover no-repeat;transition:transform 4.8s cubic-bezier(.42,0,.3,1) .2s}
+@media (orientation:portrait){.gw-bg{background-image:var(--t);background-position:50% 50%}}
+.gate.walk.s-open .gw-bg{transform:scale(1.6)}
+.gate.walk.s-open .gw-bob{animation:gwStep .6s ease-in-out .3s 7}
+@keyframes gwStep{50%{transform:translate(.25%,-.45%)}}
+.gate.walk .gate-light{background:radial-gradient(ellipse 55% 45% at 50% 50%,rgba(255,252,247,.9),rgba(255,248,240,.5) 55%,transparent 85%)}
+.gate.walk.s-open .gate-light{opacity:0}.gate.walk.s-reveal .gate-light{opacity:1}
+.gate.walk .gate-doors{transition:transform 2.6s cubic-bezier(.4,0,.2,1),opacity 1.4s ease .4s}
+@media (prefers-reduced-motion:reduce){.gate.walk .gw-bg{transform:none!important}}
 @media (prefers-reduced-motion:reduce){.gate *,.gate{transition-duration:.01s!important;animation:none!important}}
 .g-marigold .gate-names,.g-ivory .gate-names{background-image:linear-gradient(100deg,#7a4e0c 10%,#c8962e 35%,#8a5a10 50%,#d9ad4f 62%,#6e440a 85%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
 .g-marigold .gate-place,.g-ivory .gate-place{color:var(--ink);opacity:.75}
