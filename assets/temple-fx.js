@@ -197,14 +197,14 @@
 
 
   /* ---------- the walk: an even glide towards the temple on the painted scene (WebGL) ----------
-     The view closes in on the point where the path meets the temple, with a light footstep sway and motion blur.
+     The view closes in on the point where the path meets the temple, with light motion blur.
      It scales the painting evenly, so nothing is ever stretched. No WebGL: the painted picture simply zooms. */
   function walker(canvas, src, vp, posY) {
     var gl; try { gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: false }); } catch (e) {}
     if (!gl) return null;
     var vs = 'attribute vec2 p;varying vec2 q;void main(){q=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}';
-    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,bob,blur;varying vec2 q;' +
-      'void main(){vec2 uv=q*sc+base;uv.y+=bob;vec2 d=uv-vp;' +
+    var fs = 'precision mediump float;uniform sampler2D t;uniform vec2 sc,base,vp;uniform float a,blur;varying vec2 q;' +
+      'void main(){vec2 uv=q*sc+base;vec2 d=uv-vp;' +
       'vec4 c=vec4(0.);for(int i=0;i<5;i++){c+=texture2D(t,clamp(vp+d/(1.+a*(1.-blur*float(i)*.03)),.001,.999));}' +
       'gl_FragColor=c/5.;}';
     function sh(type, code) { var s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
@@ -215,8 +215,8 @@
     var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ['sc', 'base', 'vp', 'a', 'bob', 'blur'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    var tex = gl.createTexture(), img = new Image(), ready = false, state = { a: 0, bob: 0, blur: 0 };
+    var U = {}; ['sc', 'base', 'vp', 'a', 'blur'].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    var tex = gl.createTexture(), img = new Image(), ready = false, state = { a: 0, blur: 0 };
     img.crossOrigin = 'anonymous';
     img.onload = function () {
       gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -234,7 +234,7 @@
       var R = W / H, A = img.width / img.height, sc = R > A ? [1, A / R] : [R / A, 1];   // cover, like background-size:cover
       gl.uniform2f(U.sc, sc[0], sc[1]); gl.uniform2f(U.base, (1 - sc[0]) * .5, (1 - sc[1]) * posY);
       gl.uniform2f(U.vp, vp[0], vp[1]);
-      gl.uniform1f(U.a, state.a); gl.uniform1f(U.bob, state.bob); gl.uniform1f(U.blur, state.blur);
+      gl.uniform1f(U.a, state.a); gl.uniform1f(U.blur, state.blur);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
     addEventListener('resize', draw);
@@ -247,9 +247,8 @@
           var x = Math.min((now - t0) / ms, 1), e = .5 - Math.cos(Math.PI * x) / 2, speed = Math.sin(Math.PI * x);   // ease in and out
           // the whole view glides in evenly towards the temple: never distorts the painting
           state.a = end * e; state.blur = speed * .45;
-          state.bob = Math.sin((now - t0) / 1000 * Math.PI * 2 * 1.7) * .0032 * speed;                       // footsteps
           draw();
-          if (x < 1) requestAnimationFrame(frame); else { state.blur = 0; state.bob = 0; draw(); }
+          if (x < 1) requestAnimationFrame(frame); else { state.blur = 0; draw(); }
         })(t0);
       }
     };

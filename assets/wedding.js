@@ -694,8 +694,8 @@
     var leaf = function (side) { return '<div class="gate-leaf ' + side + '"><i style="background-image:url(' + OA + g.leaf + '.webp)"></i></div>'; };
     var el = document.createElement('div');
     el.className = 'gate g-' + W.theme + (g.walk ? ' walk' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('openInvite'));
-    el.innerHTML = (g.walk ? '<div class="gate-walk" aria-hidden="true"><div class="gw-bob"><div class="gw-bg" style="--w:url(' + OA + g.walk.img + '-wide.webp);--t:url(' + OA + g.walk.img + '-tall.webp)"></div>' +
-      (g.walk.near ? '<div class="gw-bg gw-near" style="--w:url(' + OA + g.walk.near + '-wide.webp);--t:url(' + OA + g.walk.near + '-tall.webp)"></div>' : '') + '</div></div>' : '') +
+    el.innerHTML = (g.walk ? '<div class="gate-walk" aria-hidden="true"><div class="gw-bg" style="--w:url(' + OA + g.walk.img + '-wide.webp);--t:url(' + OA + g.walk.img + '-tall.webp)"></div>' +
+      (g.walk.near ? '<div class="gw-bg gw-near" style="--w:url(' + OA + g.walk.near + '-wide.webp);--t:url(' + OA + g.walk.near + '-tall.webp)"></div>' : '') + '</div>' : '') +
       '<div class="gate-light"></div>' +
       '<div class="gate-reveal" aria-live="polite">' + (W.blessing ? '<small>' + te(W.blessing) + '</small>' : '') +
         '<h2 class="gate-names">' + te(bride.name) + ' <span>&amp;</span> ' + te(groom.name) + '</h2>' +
