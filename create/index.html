@@ -372,10 +372,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     { id: 'royal', name: 'Royal Rajputana', art: '/assets/scenes/royal-sm.webp', blurb: 'Palace, sky lanterns', bg: '#4a0d16', ink: '#f6e7c8', acc: '#d8a846' },
     { id: 'marigold', name: 'Marigold Mela', art: '/assets/scenes/marigold-sm.webp', blurb: 'Haveli, dhol & bhangra', bg: '#fff7e6', ink: '#4a1d0f', acc: '#d96a00' },
     { id: 'ivory', name: 'Ivory Bloom', art: '/assets/scenes/ivory-sm.webp', blurb: 'Beach arch, white doves', bg: '#f8f4ee', ink: '#2f2a26', acc: '#9b7a5a' },
-    { id: 'destination', name: 'Destination Wedding', art: '/assets/scenes/udaipur-sm.webp', blurb: 'Goa, Switzerland, Udaipur, Kerala', bg: '#f8f4ec', ink: '#1f2a40', acc: '#b5476b' },
+    { id: 'destination', name: 'Destination Wedding', art: '/assets/scenes/udaipur-sm.webp', blurb: '7 places: Goa to the Alps', bg: '#f8f4ec', ink: '#1f2a40', acc: '#b5476b' },
     { id: 'temple', name: 'Sacred Temple', art: '/assets/temples/meenakshi-sm.webp', blurb: '7 temples, aarti & bells', bg: '#fbf3e2', ink: '#3b1408', acc: '#b3261e' }
   ];
-  var DESTS = { goa: 'Goa', swiss: 'Switzerland', udaipur: 'Udaipur', kerala: 'Kerala' };
+  var DESTS = { goa: 'Goa', swiss: 'Switzerland', udaipur: 'Udaipur', kerala: 'Kerala', rishikesh: 'Rishikesh', andaman: 'Andaman', mussoorie: 'Mussoorie' };
   var BLESS = { ganesh: { en: '|| Shri Ganeshaya Namah ||', hi: '|| श्री गणेशाय नमः ||' }, shubh: { en: '|| Shubh Vivah ||', hi: '|| शुभ विवाह ||' }, ikonkar: { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' }, bismillah: { en: 'Bismillah', hi: 'बिस्मिल्लाह' } };
   var FN = [
     ['Roka', 'रोका', '#c2185b', '#f4c430'], ['Engagement', 'सगाई', '#7b5cd6', '#d8a846'], ['Mehendi', 'मेहंदी', '#3f7d3a', '#e75a8a'], ['Haldi', 'हल्दी', '#f4c430', '#ffffff'],
@@ -485,11 +485,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220b">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220c">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220b"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220c"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
   }
 
   /* ---------- live preview ---------- */

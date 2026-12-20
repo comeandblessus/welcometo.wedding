@@ -150,7 +150,7 @@
   }
   var T = window.TEMPLES;
   // Destination Wedding: the couple picks a place (?dest=… previews another); its scene, opening walk and ritual follow
-  var DESTS = ['goa', 'swiss', 'udaipur', 'kerala'];
+  var DESTS = ['goa', 'swiss', 'udaipur', 'kerala', 'rishikesh', 'andaman', 'mussoorie'];
   var destId = DESTS.indexOf(params.get('dest')) > -1 ? params.get('dest') : (DESTS.indexOf(W.destination) > -1 ? W.destination : 'udaipur');
   var SK = W.theme === 'destination' ? destId : W.theme;   // which living scene to show
   var templeId = T ? (T.list[params.get('temple')] ? params.get('temple') : (T.list[W.temple] ? W.temple : 'meenakshi')) : null;
@@ -562,7 +562,7 @@
     document.body.appendChild(fab);
   }
 
-  var PETALS = { royal: ['#e0533f', '#b3122e', '#f0d58c'], marigold: ['#f59e0b', '#fb923c', '#c2185b', '#facc15'], ivory: ['#e8b4ad', '#f3d9cf', '#c9d6c0'], destination: { goa: ['#ffffff', '#f59e0b', '#fb7185'], swiss: ['#ffffff', '#f9c6d0', '#e11d48'], udaipur: ['#f59e0b', '#e0533f', '#fff3d6'], kerala: ['#ffffff', '#f2b51c', '#e07a2a'] }[destId], temple: ['#fffdf5', '#fff7e0', '#f2a900'] }[W.theme] || ['#e8b4ad'];
+  var PETALS = { royal: ['#e0533f', '#b3122e', '#f0d58c'], marigold: ['#f59e0b', '#fb923c', '#c2185b', '#facc15'], ivory: ['#e8b4ad', '#f3d9cf', '#c9d6c0'], destination: { goa: ['#ffffff', '#f59e0b', '#fb7185'], swiss: ['#ffffff', '#f9c6d0', '#e11d48'], udaipur: ['#f59e0b', '#e0533f', '#fff3d6'], kerala: ['#ffffff', '#f2b51c', '#e07a2a'], rishikesh: ['#f59e0b', '#fb923c', '#fff3d6'], andaman: ['#ffffff', '#fde68a', '#f9a8d4'], mussoorie: ['#ffffff', '#f9c6d0', '#d4e4d0'] }[destId], temple: ['#fffdf5', '#fff7e0', '#f2a900'] }[W.theme] || ['#e8b4ad'];
   var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var petalBox;
   function petals(n, loop) {
@@ -706,9 +706,11 @@
   // marble jetty across Lake Pichola, backwater path to a Kerala mandapam (vp = point to glide towards: x, y wide then tall)
   var DEST_WALK = {
     goa: { vp: [.5, .42, .5, .52], nvp: [.5, .51, .5, .46] }, swiss: { vp: [.5, .48, .5, .48], nvp: [.5, .48, .5, .51] },
-    udaipur: { vp: [.5, .55, .5, .53], nvp: [.5, .48, .5, .47] }, kerala: { vp: [.5, .3, .5, .48], nvp: [.5, .45, .5, .55] }
+    udaipur: { vp: [.5, .55, .5, .53], nvp: [.5, .48, .5, .47] }, kerala: { vp: [.5, .3, .5, .48], nvp: [.5, .45, .5, .55] },
+    rishikesh: { solo: true, vp: [.5, .5, .5, .55] }, andaman: { vp: [.5, .46, .5, .47], nvp: [.5, .5, .5, .55] }, mussoorie: { vp: [.5, .56, .5, .55], nvp: [.5, .5, .5, .55] }
   };
-  if (W.theme === 'destination') GATES.destination = { leaf: 'dest-leaf', top: '', walk: { img: destId + '-walk', vp: DEST_WALK[destId].vp, near: destId + '-near', nvp: DEST_WALK[destId].nvp } };
+  if (W.theme === 'destination') GATES.destination = { leaf: 'dest-leaf', top: '', walk: DEST_WALK[destId].solo ? { img: destId + '-near', vp: DEST_WALK[destId].vp } :   // solo: one image, glide straight to the mandap
+    { img: destId + '-walk', vp: DEST_WALK[destId].vp, near: destId + '-near', nvp: DEST_WALK[destId].nvp } };
   function gate(g) {
     var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
     var place = (main && main.venue ? t(main.venue) + ' · ' : '') + t(W.city).split(',')[0];

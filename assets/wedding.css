@@ -24,6 +24,9 @@ body[data-theme=destination][data-dest=goa]{--accent:#d0563a;--accent2:#e0a030;-
 body[data-theme=destination][data-dest=swiss]{--accent:#2c6a9e;--accent2:#c0394b;--seal:#b3263a}
 body[data-theme=destination][data-dest=udaipur]{--accent:#b5476b;--accent2:#c8962e;--seal:#9b2c3a}
 body[data-theme=destination][data-dest=kerala]{--accent:#2f7a4c;--accent2:#c8962e;--seal:#8a5a14}
+body[data-theme=destination][data-dest=rishikesh]{--accent:#c2560c;--accent2:#c8962e;--seal:#b3411a}
+body[data-theme=destination][data-dest=andaman]{--accent:#0f7f86;--accent2:#e0a030;--seal:#0e6a70}
+body[data-theme=destination][data-dest=mussoorie]{--accent:#3d5a48;--accent2:#b5476b;--seal:#4a3a5e}
 body[data-theme=marigold]{
   --bg:#fff7e6;--bg2:#fdebc8;--ink:#4a1d0f;--muted:#8a5a3b;--accent:#d96a00;--accent2:#c2185b;
   --card:#fffdf8;--line:#f0c987;--petal:#f59e0b;--btn-ink:#fff;

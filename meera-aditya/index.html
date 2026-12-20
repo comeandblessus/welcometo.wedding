@@ -19,20 +19,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/wedding.css?v=20261220b">
+<link rel="stylesheet" href="/assets/wedding.css?v=20261220c">
 </head>
 <body data-theme="destination">
 <div id="app"></div>
 <noscript><p style="padding:2rem;text-align:center">Meera & Aditya · 13 February 2027 — please enable JavaScript to view this invitation.</p></noscript>
 <script>
-// Destination Wedding demo. Preview each place with ?dest=goa | swiss | udaipur | kerala (Udaipur by default).
+// Destination Wedding demo. Preview each place with ?dest=goa | swiss | udaipur | kerala | rishikesh | andaman | mussoorie (Udaipur by default).
 (function () {
   var dest = new URLSearchParams(location.search).get('dest');
   var P = {
     udaipur: { city: { en: 'Udaipur, Rajasthan', hi: 'उदयपुर, राजस्थान' }, a: 'The Lake Palace', b: 'Ambrai Ghat', addr: 'Lake Pichola, Udaipur', tag: 'Lake Pichola at sunset, then dinner on the ghats.' },
     goa: { city: { en: 'Candolim, Goa', hi: 'कैंडोलिम, गोवा' }, a: 'Sunset Beach Lawns', b: 'The Villa Courtyard', addr: 'Candolim Beach, Goa', tag: 'Vows on the sand as the sun goes down.' },
     swiss: { city: { en: 'Lucerne, Switzerland', hi: 'ल्यूसर्न, स्विट्ज़रलैंड' }, a: 'Lakeside Deck, Weggis', b: 'The Alpine Chalet', addr: 'Weggis, Lake Lucerne', tag: 'Pheras by the lake with the Alps behind us.' },
-    kerala: { city: { en: 'Kumarakom, Kerala', hi: 'कुमारकोम, केरल' }, a: 'Backwater Kalyana Mandapam', b: 'Lakeside Houseboats', addr: 'Kumarakom, Kerala', tag: 'A traditional muhurtham by the backwaters.' }
+    kerala: { city: { en: 'Kumarakom, Kerala', hi: 'कुमारकोम, केरल' }, a: 'Backwater Kalyana Mandapam', b: 'Lakeside Houseboats', addr: 'Kumarakom, Kerala', tag: 'A traditional muhurtham by the backwaters.' },
+    rishikesh: { city: { en: 'Rishikesh, Uttarakhand', hi: 'ऋषिकेश, उत्तराखंड' }, a: 'The Riverside Ghat', b: 'Ganga View Retreat', addr: 'Tapovan, Rishikesh', tag: 'Pheras on the ghats, then the Ganga aarti.' },
+    andaman: { city: { en: 'Havelock Island, Andaman', hi: 'हैवलॉक द्वीप, अंडमान' }, a: 'The Lagoon Jetty', b: 'Beachside Pavilion', addr: 'Havelock Island, Andaman', tag: 'Vows at the end of a jetty over the lagoon.' },
+    mussoorie: { city: { en: 'Mussoorie, Uttarakhand', hi: 'मसूरी, उत्तराखंड' }, a: 'The Cottage Lawns', b: 'The Old Hill Lodge', addr: 'Landour, Mussoorie', tag: 'A wedding among the deodars, with mist over the hills.' }
   };
   var d = P[dest] ? dest : 'udaipur', p = P[d], map = 'https://maps.google.com/?q=' + encodeURIComponent(p.addr);
   window.WEDDING = {
@@ -74,9 +77,9 @@
   };
 })();
 </script>
-<script src="/assets/live-scene.js?v=20261220b"></script>
+<script src="/assets/live-scene.js?v=20261220c"></script>
 <script src="/assets/raag.js"></script>
-<script src="/assets/wedding.js?v=20261220b"></script>
+<script src="/assets/wedding.js?v=20261220c"></script>
 <script src="/assets/motion.js"></script>
 </body>
 </html>
