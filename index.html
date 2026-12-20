@@ -140,7 +140,7 @@ section{padding:6rem 0}
 .theme-body p{color:var(--muted);font-size:.95rem}
 .theme-body p.ritual{flex:1;color:var(--maroon);font-size:.9rem;font-style:italic;font-family:var(--display);margin-top:-.2rem}
 .phone-tag{bottom:6%}
-@media (min-width:900px){.themes{grid-template-columns:repeat(3,1fr)}#temple-card{grid-column:1/-1;flex-direction:row}#temple-card .preview{flex:0 0 44%;aspect-ratio:auto;min-height:380px}#temple-card .preview .crest{height:230px}#temple-card .theme-body{justify-content:center;padding:2rem 2.4rem}#temple-card .theme-body p.ritual{flex:none}}
+@media (min-width:900px){.themes{grid-template-columns:repeat(3,1fr)}#temple-card,#dest-card{grid-column:1/-1;flex-direction:row}#temple-card .preview,#dest-card .preview{flex:0 0 44%;aspect-ratio:auto;min-height:380px}#temple-card .preview .crest,#dest-card .preview .crest{height:230px}#temple-card .theme-body,#dest-card .theme-body{justify-content:center;padding:2rem 2.4rem}#temple-card .theme-body p.ritual,#dest-card .theme-body p.ritual{flex:none}}
 .theme-body p.pick-lbl{flex:none;font-size:.85rem;margin:.2rem 0 0}
 .theme-body .btn{margin-top:.6rem;align-self:flex-start;min-height:44px;font-size:.72rem}
 
@@ -254,7 +254,8 @@ footer a.mail{color:var(--maroon)}
   .theme-body>p:not(.ritual):not(.pick-lbl){display:none}
   .theme-body p.ritual{font-size:.82rem}
   .theme-acts .btn{padding:.55rem .9rem;font-size:.66rem}
-  #temple-card{grid-column:1/-1}
+  #temple-card,#dest-card{grid-column:1/-1}
+  #dest-card .preview .crest.scene{height:130px}
 }
 </style>
 <script>
