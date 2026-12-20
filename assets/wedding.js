@@ -684,8 +684,9 @@
   var GATES = {
     royal: { leaf: 'royal-door', top: '<img class="gate-arch" src="' + OA + 'royal-arch.webp" alt="">' },
     marigold: { leaf: 'marigold-curtain', top: '<div class="gate-toran" style="background-image:url(' + OA + 'marigold-toran.webp)"></div>' },
-    // ivory: after the cascades part, a glide down a petal aisle to the wedding arch by the sea (vp = the arch: x, y wide then tall)
-    ivory: { leaf: 'ivory-cascade', top: '', walk: { img: 'ivory-aisle', vp: [.5, .54, .5, .56] } }
+    // ivory: after the cascades part, a glide down a petal aisle that dissolves into a close view of the wedding arch by the sea,
+    // which settles at its natural size so the last frame is sharp (vp = point to glide towards: x, y wide then tall)
+    ivory: { leaf: 'ivory-cascade', top: '', walk: { img: 'ivory-aisle', vp: [.5, .54, .5, .56], near: 'ivory-arch', nvp: [.5, .55, .5, .59] } }
   };
   function gate(g) {
     var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
@@ -693,7 +694,8 @@
     var leaf = function (side) { return '<div class="gate-leaf ' + side + '"><i style="background-image:url(' + OA + g.leaf + '.webp)"></i></div>'; };
     var el = document.createElement('div');
     el.className = 'gate g-' + W.theme + (g.walk ? ' walk' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('openInvite'));
-    el.innerHTML = (g.walk ? '<div class="gate-walk" aria-hidden="true"><div class="gw-bob"><div class="gw-bg" style="--w:url(' + OA + g.walk.img + '-wide.webp);--t:url(' + OA + g.walk.img + '-tall.webp)"></div></div></div>' : '') +
+    el.innerHTML = (g.walk ? '<div class="gate-walk" aria-hidden="true"><div class="gw-bob"><div class="gw-bg" style="--w:url(' + OA + g.walk.img + '-wide.webp);--t:url(' + OA + g.walk.img + '-tall.webp)"></div>' +
+      (g.walk.near ? '<div class="gw-bg gw-near" style="--w:url(' + OA + g.walk.near + '-wide.webp);--t:url(' + OA + g.walk.near + '-tall.webp)"></div>' : '') + '</div></div>' : '') +
       '<div class="gate-light"></div>' +
       '<div class="gate-reveal" aria-live="polite">' + (W.blessing ? '<small>' + te(W.blessing) + '</small>' : '') +
         '<h2 class="gate-names">' + te(bride.name) + ' <span>&amp;</span> ' + te(groom.name) + '</h2>' +
@@ -717,7 +719,8 @@
       if (opened) return; opened = true; markSeen();
       var sr = el.querySelector('.gate-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 40);
       if (W.music) toggleMusic(true);
-      var wk = g.walk ? walkFrom(el.querySelector('.gw-bg'), g.walk.vp) : 0;   // extra time while walking down the aisle
+      var wk = g.walk ? walkFrom(el.querySelector('.gw-bg'), g.walk.vp) : 0;
+      if (g.walk && g.walk.near) walkFrom(el.querySelector('.gw-near'), g.walk.nvp);   // extra time while walking down the aisle
       el.classList.add('s-open');
       later(1350, function () { el.classList.add('s-enter'); petals(26, false); });
       later(2300 + wk, function () { el.classList.add('s-reveal'); });
@@ -736,7 +739,7 @@
   // that point from picture to screen and scale evenly around it (an even scale never stretches the painting)
   function walkFrom(bg, vp) {
     if (!bg || matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
-    var r = bg.getBoundingClientRect(), tall = r.height > r.width, A = tall ? 900 / 1350 : 1500 / 1000, R = r.width / r.height;
+    var r = bg.getBoundingClientRect(), tall = r.height > r.width, A = tall ? 2 / 3 : 3 / 2, R = r.width / r.height;
     var w = R > A ? r.width : r.height * A, h = R > A ? r.width / A : r.height, py = tall ? .5 : .3;
     var x = (r.width - w) * .5 + w * (tall ? vp[2] : vp[0]), y = (r.height - h) * py + h * (tall ? vp[3] : vp[1]);
     bg.style.transformOrigin = x.toFixed(0) + 'px ' + y.toFixed(0) + 'px';
