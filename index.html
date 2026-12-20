@@ -113,6 +113,8 @@ section{padding:6rem 0}
 .theme:hover .p-temple .crest img.n,.p-temple:hover .crest img.n,.p-temple .crest.lit img.n{opacity:1}
 .p-temple .n{font-size:1.9rem}
 .p-temple>*{position:relative}
+.sig-tag{align-self:center;display:inline-block;background:linear-gradient(135deg,#f3d58a,#c8962e);color:#4a0f14;font-size:.66rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;padding:.32rem .85rem;border-radius:99px;margin:0 0 .55rem;box-shadow:0 2px 10px rgba(200,150,46,.35)}
+#temple-card{border:1.5px solid #d9b35c;box-shadow:0 10px 34px rgba(122,26,36,.12)}
 .temple-picks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .3rem}
 .temple-picks button{font:inherit;font-size:.78rem;padding:.3rem .65rem;min-height:32px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .temple-picks button[aria-checked=true]{background:var(--maroon);border-color:var(--maroon);color:#fbefd9}
@@ -140,6 +142,8 @@ section{padding:6rem 0}
 .theme-body p{color:var(--muted);font-size:.95rem}
 .theme-body p.ritual{flex:1;color:var(--maroon);font-size:.9rem;font-style:italic;font-family:var(--display);margin-top:-.2rem}
 .phone-tag{bottom:6%}
+@media (max-width:899px){#temple-card,#dest-card{grid-column:1/-1}#ivory-card{grid-column:1/-1;flex-direction:row}#ivory-card .preview{flex:0 0 50%;aspect-ratio:auto;min-height:250px}#ivory-card .theme-body{justify-content:center}}
+@media (min-width:621px) and (max-width:899px){#temple-card,#dest-card{flex-direction:row}#temple-card .preview,#dest-card .preview{flex:0 0 42%;aspect-ratio:auto;min-height:340px}#temple-card .theme-body,#dest-card .theme-body{justify-content:center}}
 @media (min-width:900px){.themes{grid-template-columns:repeat(3,1fr)}#temple-card,#dest-card{grid-column:1/-1;flex-direction:row}#temple-card .preview,#dest-card .preview{flex:0 0 44%;aspect-ratio:auto;min-height:380px}#temple-card .preview .crest,#dest-card .preview .crest{height:230px}#temple-card .theme-body,#dest-card .theme-body{justify-content:center;padding:2rem 2.4rem}#temple-card .theme-body p.ritual,#dest-card .theme-body p.ritual{flex:none}}
 .theme-body p.pick-lbl{flex:none;font-size:.85rem;margin:.2rem 0 0}
 .theme-body .btn{margin-top:.6rem;align-self:flex-start;min-height:44px;font-size:.72rem}
@@ -303,6 +307,12 @@ footer a.mail{color:var(--maroon)}
   <h2>Pick a look your <em>family</em> will love</h2>
   <p class="lead">Every theme has a living, painted scene that guests can play with, plus the envelope opening, scratch-to-reveal date, function cards, RSVP and Hindi. Open a demo and try it.</p>
   <div class="themes">
+    <article class="theme reveal" id="temple-card">
+      <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small id="temple-bless">Shubha Vivaham</small><span class="n" id="temple-couple">Bhavi &amp; Nishant</span><small id="temple-name">Kedarnath Temple, Uttarakhand</small></div>
+      <div class="theme-body"><span class="sig-tag">★ Our signature</span><h3>Sacred Temple</h3><p>Opens like a darshan through carved temple doors, with temple music: a Telugu kriti on veena in the South, santoor &amp; tabla in the North.</p><p class="ritual" id="temple-ritual">🪔 Guests ring the bell and perform aarti</p><p class="pick-lbl">Choose from 7 temples:</p>
+        <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
+        <button class="temple-music" type="button" id="temple-listen" aria-pressed="false" aria-label="Play this temple's music"><span class="tm-play" aria-hidden="true"></span><span class="tm-txt"><b id="temple-listen-l">Listen to this temple</b><span id="temple-raag"></span></span><span class="tm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><div class="temple-acts"><a class="btn" id="temple-use" href="/create/?temple=kedarnath&amp;signup=1">Use this theme <span aria-hidden="true">→</span></a><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=kedarnath">Open live demo</a></div></div>
+    </article>
     <article class="theme reveal">
       <div class="preview p-royal"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/royal-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/royal-night-sm.webp" alt="" loading="lazy"></div><small>Together with their families</small><span class="n">Riddhi &amp; Yash</span><span class="d">14 · 02 · 2027</span><small>Udaipur</small></div>
       <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><p class="ritual">🏮 Guests release sky lanterns over a palace that lights up</p><div class="theme-acts"><a class="btn ghost" href="/riddhi-yash/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=royal&amp;signup=1">Use this theme →</a></div></div>
@@ -311,7 +321,7 @@ footer a.mail{color:var(--maroon)}
       <div class="preview p-marigold"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/marigold-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/marigold-night-sm.webp" alt="" loading="lazy"></div><small>Shaadi di khushiyan</small><span class="n">Ananya &amp; Kabir</span><span class="d">21 · 11 · 2027</span><small>Amritsar</small></div>
       <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><p class="ritual">🥁 Guests play a real dhol and set off a bhangra beat</p><div class="theme-acts"><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=marigold&amp;signup=1">Use this theme →</a></div></div>
     </article>
-    <article class="theme reveal">
+    <article class="theme reveal" id="ivory-card">
       <div class="preview p-ivory"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/ivory-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/ivory-night-sm.webp" alt="" loading="lazy"></div><small>A small wedding in Goa</small><span class="n">Sakshi &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
       <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🕊️ Guests release white doves from the arch over the sea</p><div class="theme-acts"><a class="btn ghost" href="/sakshi-dev/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=ivory&amp;signup=1">Use this theme →</a></div></div>
     </article>
@@ -334,12 +344,6 @@ footer a.mail{color:var(--maroon)}
       });
     })();
     </script>
-    <article class="theme reveal" id="temple-card">
-      <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small id="temple-bless">Shubha Vivaham</small><span class="n" id="temple-couple">Lakshmi &amp; Karthik</span><small id="temple-name">Meenakshi Amman Temple, Madurai</small></div>
-      <div class="theme-body"><h3>Sacred Temple</h3><p>Opens like a darshan through carved temple doors, with temple music: a Telugu kriti on veena in the South, santoor &amp; tabla in the North.</p><p class="ritual" id="temple-ritual">🪔 Guests ring the bell and perform aarti</p><p class="pick-lbl">Choose from 7 temples:</p>
-        <div class="temple-picks" role="radiogroup" aria-label="Choose a temple" id="temple-picks"></div>
-        <button class="temple-music" type="button" id="temple-listen" aria-pressed="false" aria-label="Play this temple's music"><span class="tm-play" aria-hidden="true"></span><span class="tm-txt"><b id="temple-listen-l">Listen to this temple</b><span id="temple-raag"></span></span><span class="tm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></button><div class="temple-acts"><a class="btn" id="temple-use" href="/create/?temple=meenakshi&amp;signup=1">Use this theme <span aria-hidden="true">→</span></a><a class="btn ghost" id="temple-demo" href="/lakshmi-karthik/?to=Your%20Family&amp;temple=meenakshi">Open live demo</a></div></div>
-    </article>
   </div>
 </div></section>
 
@@ -451,7 +455,7 @@ footer a.mail{color:var(--maroon)}
   }
   picks.innerHTML=T.order.map(function(id){return '<button type="button" role="radio" data-t="'+id+'" title="'+T.list[id].name.en+', '+T.list[id].place.en+'">'+short[id]+'</button>'}).join('');
   picks.querySelectorAll('button').forEach(function(b){b.onclick=function(){pick(b.dataset.t)}});
-  var current='meenakshi', listen=document.getElementById('temple-listen'), audio=null;
+  var current='kedarnath', listen=document.getElementById('temple-listen'), audio=null;
   function playing(){ return (audio&&!audio.paused)||(window.Raag&&Raag.playing); }
   function stop(){ if(audio){audio.pause();} if(window.Raag&&Raag.playing) Raag.stop(true); }
   function play(){
@@ -463,7 +467,7 @@ footer a.mail{color:var(--maroon)}
     var on=!playing(); if(on) play(); else stop();
     listen.setAttribute('aria-pressed',on?'true':'false'); document.getElementById('temple-listen-l').textContent=on?'Playing · tap to pause':'Listen to this temple'; listen.setAttribute('aria-label',on?'Pause the music':'Play this temple\'s music');
   };
-  pick('meenakshi');
+  pick('kedarnath');
 })();
 </script>
 <script>
