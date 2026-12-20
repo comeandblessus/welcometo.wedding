@@ -682,8 +682,10 @@
     return { wide: bg + '-wide.webp', tall: bg + '-tall.webp', gateWide: gate + '-wide.webp', gateTall: gate + '-tall.webp', water: c.water || null, mist: !!c.mist, vpWide: [c.vp[0], c.vp[1]], vpTall: [c.vp[2], c.vp[3]] };
   }
   var GATES = {
-    royal: { leaf: 'royal-door', top: '<img class="gate-arch" src="' + OA + 'royal-arch.webp" alt="">' },
-    marigold: { leaf: 'marigold-curtain', top: '<div class="gate-toran" style="background-image:url(' + OA + 'marigold-toran.webp)"></div>' },
+    // royal: through the palace doors, up the Mughal garden past the reflecting pool, to the palace's grand stairway
+    royal: { leaf: 'royal-door', top: '<img class="gate-arch" src="' + OA + 'royal-arch.webp" alt="">', walk: { img: 'royal-walk', vp: [.5, .56, .5, .48], near: 'royal-near', nvp: [.5, .47, .5, .5] } },
+    // marigold: through the marigold curtain, across the haveli courtyard under strings of marigolds, to its decorated doorway
+    marigold: { leaf: 'marigold-curtain', top: '<div class="gate-toran" style="background-image:url(' + OA + 'marigold-toran.webp)"></div>', walk: { img: 'marigold-walk', vp: [.5, .56, .5, .52], near: 'marigold-near', nvp: [.5, .55, .5, .55] } },
     // ivory: after the cascades part, a glide down a petal aisle that dissolves into a close view of the wedding arch by the sea,
     // which settles at its natural size so the last frame is sharp (vp = point to glide towards: x, y wide then tall)
     ivory: { leaf: 'ivory-cascade', top: '', walk: { img: 'ivory-aisle', vp: [.5, .54, .5, .56], near: 'ivory-arch', nvp: [.5, .55, .5, .59] } }
