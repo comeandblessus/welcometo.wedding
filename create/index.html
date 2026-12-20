@@ -458,7 +458,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261219c"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
   }
 
   /* ---------- live preview ---------- */
