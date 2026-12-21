@@ -15,7 +15,8 @@
   var lang = params.get('lang') || get('lang') || W.defaultLang || 'en';
   if (lang !== 'en' && lang !== 'hi') lang = 'en';
   if (W.hindi === false) lang = 'en';   // English-only site
-  // plain: the free theme. Just the words on a clean page: no opening, painted scene, petals, sparkles or music
+  // plain (shown as "Lite Invitation"): the free theme. Just the details on a clean page: no opening, painted scene,
+  // petals, sparkles, music or RSVP
   var PLAIN = W.theme === 'plain';
   if (PLAIN) { W.music = ''; W.ambientPetals = 0; W.skipIntro = true; }
   var revealed = PLAIN || get('revealed') === '1';
@@ -169,7 +170,7 @@
     var n = u('nav');
     return '<nav class="nav"><a class="nav-mono" href="#top" aria-label="Top">' + esc(initials) + '</a>' +
       '<div class="nav-links"><a href="#events">' + n[0] + '</a><a href="#story">' + n[1] + '</a>' +
-      (W.travel && W.travel.length ? '<a href="#travel">' + n[2] + '</a>' : '') + '<a href="#rsvp">' + n[3] + '</a></div>' +
+      (W.travel && W.travel.length ? '<a href="#travel">' + n[2] + '</a>' : '') + (PLAIN ? '' : '<a href="#rsvp">' + n[3] + '</a>') + '</div>' +
       '<div class="nav-tools">' +
       (W.hindi === false ? '' : '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? 'hi' : 'en') + '">' + (lang === 'en' ? 'हिंदी' : 'English') + '</button>') + '</div></nav>';
   }
@@ -340,6 +341,7 @@
   }
 
   function refreshWishes() {
+    if (PLAIN) return;
     var tmp = document.createElement('div'); tmp.innerHTML = wishesHtml();
     var node = tmp.firstChild, old = document.getElementById('wishes');
     if (!node) return;
@@ -370,11 +372,10 @@
   function render() {
     document.documentElement.lang = lang;
     clearInterval(cdTimer);
-    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + rsvpHtml() + wishesHtml() + contactsHtml() + '</main>' + footHtml();
+    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + (PLAIN ? '' : rsvpHtml() + wishesHtml()) + contactsHtml() + '</main>' + footHtml();
     countdown();
     if (!revealed) scratch(root.querySelector('.scratch'));
-    var prev = savedRsvp();
-    showRsvp(prev && prev.done ? 'thanks' : 'form', prev);
+    if (!PLAIN) { var prev = savedRsvp(); showRsvp(prev && prev.done ? 'thanks' : 'form', prev); }   // Lite Invitation has no RSVP
     motion();
     if (FX) FX.decorate(root);
     var sc = root.querySelector('.scene-crest');
@@ -779,7 +780,7 @@
     if (document.querySelector('.dock')) return;
     var d = document.createElement('nav'); d.className = 'dock'; d.setAttribute('aria-label', 'Quick links');
     d.innerHTML = '<a href="#events"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span data-k="dockEvents"></span></a>' +
-      '<a href="#rsvp" class="hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-k="dockRsvp"></span></a>' +
+      (PLAIN ? '' : '<a href="#rsvp" class="hot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-k="dockRsvp"></span></a>') +
       (W.contacts && W.contacts.length ? '<a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h3l1.5 4-2 1.5a11 11 0 0 0 5.5 5.5l1.5-2 4 1.5v3a2 2 0 0 1-2 2A15 15 0 0 1 4.5 6a2 2 0 0 1 2-2z"/></svg><span data-k="dockCall"></span></a>' : '');
     document.body.appendChild(d);
     var label = function () { d.querySelectorAll('[data-k]').forEach(function (x) { x.textContent = u(x.dataset.k); }); };

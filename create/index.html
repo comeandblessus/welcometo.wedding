@@ -239,7 +239,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     <section class="step" data-step="theme">
       <p class="kicker">Step 1 of 6</p>
       <h2>Choose your <em>look</em></h2>
-      <p class="lead">Every painted theme opens with an animated invitation and a scene your guests can play with. Want something simple? Plain Invitation is free. You can change it any time.</p>
+      <p class="lead">Every painted theme opens with an animated invitation and a scene your guests can play with. Want something simple? Lite Invitation is free. You can change it any time.</p>
       <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
       <div class="temples" id="temples" role="radiogroup" aria-label="Temple"></div>
       <div class="temples dests" id="dests" role="radiogroup" aria-label="Destination"></div>
@@ -378,7 +378,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     { id: 'ivory', name: 'Ivory Bloom', art: '/assets/scenes/ivory-sm.webp', blurb: 'Beach arch, white doves', bg: '#f8f4ee', ink: '#2f2a26', acc: '#9b7a5a' },
     { id: 'destination', name: 'Destination Wedding', art: '/assets/scenes/udaipur-sm.webp', blurb: '7 places: Goa to the Alps', bg: '#f8f4ec', ink: '#1f2a40', acc: '#b5476b' },
     { id: 'temple', name: 'Sacred Temple', art: '/assets/temples/meenakshi-sm.webp', blurb: '7 temples, aarti & bells', bg: '#fbf3e2', ink: '#3b1408', acc: '#b3261e' },
-    { id: 'plain', name: 'Plain Invitation', art: '', blurb: 'Simple and clean', bg: '#ffffff', ink: '#222222', acc: '#444444', free: true }
+    { id: 'plain', name: 'Lite Invitation', art: '', blurb: 'Simple, no RSVP', bg: '#ffffff', ink: '#222222', acc: '#444444', free: true }
   ];
   var DESTS = { goa: 'Goa', swiss: 'Switzerland', udaipur: 'Udaipur', kerala: 'Kerala', rishikesh: 'Rishikesh', andaman: 'Andaman', mussoorie: 'Mussoorie' };
   var BLESS = { ganesh: { en: '|| Shri Ganeshaya Namah ||', hi: '|| श्री गणेशाय नमः ||' }, shubh: { en: '|| Shubh Vivah ||', hi: '|| शुभ विवाह ||' }, ikonkar: { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' }, bismillah: { en: 'Bismillah', hi: 'बिस्मिल्लाह' } };
@@ -490,11 +490,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220d">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220e">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220d"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220e"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
   }
 
   /* ---------- live preview ---------- */
@@ -857,7 +857,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
   var ZONE = 'welcometo.wedding';
   var PRICE = 0, WAS = 0;  // rupees to publish (0 = free) and the usual price before the discount; the backend says via /check
-  function due() { return S.theme === 'plain' ? 0 : PRICE; }   // the Plain Invitation theme always publishes free
+  function due() { return S.theme === 'plain' ? 0 : PRICE; }   // the Lite Invitation theme (id 'plain') always publishes free
   function hostSlug(v) { return slugify(v).replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 40); }
   function call(path, body) {
     return fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
@@ -872,13 +872,13 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (h.slug && h.live) return '<div class="live"><span style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Your site is live</span>' +
       '<a class="url" href="' + url + '" target="_blank" rel="noopener">' + esc(slug + '.' + ZONE) + '</a>' +
       '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
-      '<div class="row"><a class="btn ghost sm" href="/dashboard/">See guest replies on your dashboard</a><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
+      '<div class="row">' + (S.theme === 'plain' ? '' : '<a class="btn ghost sm" href="/dashboard/">See guest replies on your dashboard</a>') + '<button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"><span class="suffix">.' + ZONE + '</span></div></label>' +
       '<p class="pub-msg" id="sub-msg"></p><div class="sugg" id="sub-sugg" hidden></div><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : due() ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish free') + '</button>' +
-      (S.theme === 'plain' ? '<p class="pay-note">The Plain Invitation theme is free. Switch to a painted theme any time.</p>' : '') +
+      (S.theme === 'plain' ? '<p class="pay-note">The Lite Invitation is free. It has no RSVP; switch to a painted theme any time to collect replies.</p>' : '') +
       '<p class="pay-note" id="pay-note"' + (due() ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
-      '<p class="note" style="margin-top:1rem">Guests reply on your site; every reply comes to your <b>dashboard</b>.</p>';
+      (S.theme === 'plain' ? '' : '<p class="note" style="margin-top:1rem">Guests reply on your site; every reply comes to your <b>dashboard</b>.</p>');
   }
   function setPrice(p, was) {
     p = p || 0; was = was || 0; if (acct && acct.free) p = was = 0;   // complimentary account

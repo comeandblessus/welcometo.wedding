@@ -13,7 +13,7 @@ body[data-theme=royal]{
   --env:#7a1a26;--env-flap:#6a1420;--seal:#c99a3b;--seal-ink:#4a0d16;
   --intro-bg:radial-gradient(circle at 50% 40%,#6b1622,#2c060c 75%);
 }
-/* plain: the free theme. White paper, black ink, one serif, nothing that moves */
+/* plain ("Lite Invitation"): the free theme. White paper, black ink, one serif, nothing that moves */
 body[data-theme=plain]{
   --bg:#ffffff;--bg2:#f6f6f4;--ink:#222222;--muted:#6b6b6b;--accent:#444444;--accent2:#9a9a9a;
   --card:#ffffff;--line:#e3e3e3;--petal:#dddddd;--btn-ink:#ffffff;
