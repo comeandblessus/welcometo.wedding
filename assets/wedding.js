@@ -15,7 +15,10 @@
   var lang = params.get('lang') || get('lang') || W.defaultLang || 'en';
   if (lang !== 'en' && lang !== 'hi') lang = 'en';
   if (W.hindi === false) lang = 'en';   // English-only site
-  var revealed = get('revealed') === '1';
+  // plain: the free theme. Just the words on a clean page: no opening, painted scene, petals, sparkles or music
+  var PLAIN = W.theme === 'plain';
+  if (PLAIN) { W.music = ''; W.ambientPetals = 0; W.skipIntro = true; }
+  var revealed = PLAIN || get('revealed') === '1';
   var root, cdTimer;
 
   var UI = {
@@ -155,6 +158,7 @@
   var SK = W.theme === 'destination' ? destId : W.theme;   // which living scene to show
   var templeId = T ? (T.list[params.get('temple')] ? params.get('temple') : (T.list[W.temple] ? W.temple : 'meenakshi')) : null;
   function heroArt() {
+    if (PLAIN) return '';
     if (W.theme === 'marigold') return toran();
     if (W.theme === 'temple' && T) return templeId === 'golden' ? toran() : bells();   // no bells at a gurdwara
     return arch();
@@ -172,7 +176,7 @@
 
   function heroHtml() {
     var d = mainDate;
-    return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + dust(18) + '</div><div class="hero-in">' +
+    return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + (PLAIN ? '' : dust(18)) + '</div><div class="hero-in">' +
       (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
       (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(SK) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(SK).base + '.webp" alt=""></div>' : '') +
       (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
@@ -190,7 +194,7 @@
       '<div class="countdown" id="countdown" aria-live="off"></div>' +
       (liveEvent() ? '<a class="live-pill" href="#events"><i></i>' + te(liveEvent().name) + ' ' + u('liveBanner') + ' \u00b7 ' + u('seeWhere') + ' \u2192</a>' : '') +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
-      (W.theme !== 'ivory' && W.theme !== 'destination' ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
+      (W.theme !== 'ivory' && W.theme !== 'destination' && !PLAIN ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
   }
 
   function personHtml(p, rel) {
@@ -356,7 +360,7 @@
     return '<footer class="foot"><div class="divider">' + mandala() + '</div><p class="names-sm">' + te(bride.name) + ' &amp; ' + te(groom.name) + '</p>' +
       (W.hashtag ? '<p class="tag">' + esc(W.hashtag) + '</p>' : '') +
       '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
-      (window.WTW_PREVIEW ? '' : '<button class="btn ghost" id="replay-btn" type="button">' + u('replay') + '</button>') +
+      (window.WTW_PREVIEW || PLAIN ? '' : '<button class="btn ghost" id="replay-btn" type="button">' + u('replay') + '</button>') +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
       '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>';
@@ -585,6 +589,7 @@
 
   /* ---------- motion ---------- */
   function dust(n) {
+    if (PLAIN) return '';
     var s = '<div class="dust" aria-hidden="true">';
     for (var i = 0; i < n; i++) s += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;top:' + (Math.random() * 100).toFixed(1) + '%;--d:' + (3 + Math.random() * 4).toFixed(1) + 's;--dl:' + (Math.random() * 5).toFixed(1) + 's"></i>';
     return s + '</div>';
@@ -858,14 +863,14 @@
     dock();
     document.body.classList.remove('pre');
     if (!reduced) { document.body.classList.add('opening'); setTimeout(function () { document.body.classList.remove('opening'); }, 6000); }
-    petals(30, false); petals(W.ambientPetals == null ? 10 : W.ambientPetals, true);
+    if (!PLAIN) { petals(30, false); petals(W.ambientPetals == null ? 10 : W.ambientPetals, true); }
   }
 
   /* ---------- card mode: ?card=og (1200x630 link preview) or ?card=story (1080x1350 card) ---------- */
   function renderCard(kind) {
     document.body.classList.add('card-mode', 'card-' + kind);
     var scn = window.LiveScene && LiveScene.scene(SK);
-    var art = W.theme === 'temple' && T ? '<div class="card-crest">' + T.svg(templeId, 'temple-art') + '</div>' : scn ? '<div class="card-crest"><img class="temple-art" src="' + scn.base + '.webp" alt=""></div>' : W.theme === 'marigold' ? '' : '<div class="card-mandala">' + mandala() + '</div>';
+    var art = W.theme === 'temple' && T ? '<div class="card-crest">' + T.svg(templeId, 'temple-art') + '</div>' : scn ? '<div class="card-crest"><img class="temple-art" src="' + scn.base + '.webp" alt=""></div>' : W.theme === 'marigold' || PLAIN ? '' : '<div class="card-mandala">' + mandala() + '</div>';
     root.innerHTML = '<div class="card-canvas"><div class="hero-art">' + heroArt() + '</div>' +
       '<div class="card-in">' + art + (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       '<p class="kicker">' + u('youreInvited') + '</p><h1 class="names">' + te(bride.name) + ' <span class="amp">&amp;</span> ' + te(groom.name) + '</h1>' +
@@ -902,5 +907,5 @@
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
   }
   intro();
-  if (!reduced) { scrollFx(); trail(); }
+  if (!reduced) { scrollFx(); if (!PLAIN) trail(); }
 })();

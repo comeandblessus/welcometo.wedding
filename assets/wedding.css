@@ -1,4 +1,4 @@
-/* Welcome To Wedding — wedding site template (themes: royal, marigold, ivory, destination, temple) */
+/* Welcome To Wedding — wedding site template (themes: royal, marigold, ivory, destination, temple, plain) */
 :root{
   --bg:#f8f4ee;--bg2:#efe8de;--ink:#2f2a26;--muted:#7c7067;--accent:#9b7a5a;--accent2:#c48e86;
   --card:#fff;--line:#e4d9cb;--petal:#e8b4ad;--btn-ink:#fff;
@@ -13,6 +13,22 @@ body[data-theme=royal]{
   --env:#7a1a26;--env-flap:#6a1420;--seal:#c99a3b;--seal-ink:#4a0d16;
   --intro-bg:radial-gradient(circle at 50% 40%,#6b1622,#2c060c 75%);
 }
+/* plain: the free theme. White paper, black ink, one serif, nothing that moves */
+body[data-theme=plain]{
+  --bg:#ffffff;--bg2:#f6f6f4;--ink:#222222;--muted:#6b6b6b;--accent:#444444;--accent2:#9a9a9a;
+  --card:#ffffff;--line:#e3e3e3;--petal:#dddddd;--btn-ink:#ffffff;
+  --env:#f2f2f2;--env-flap:#e8e8e8;--seal:#333333;--seal-ink:#ffffff;--intro-bg:#ffffff;
+  --script:'Cormorant Garamond','Tiro Devanagari Hindi',Georgia,serif;
+}
+body[data-theme=plain] .hero-art,body[data-theme=plain] .dust,body[data-theme=plain] .diyas,body[data-theme=plain] .petal,body[data-theme=plain] .spark,body[data-theme=plain] .scroll-cue::after{display:none!important}
+body[data-theme=plain] .hero{min-height:88svh}
+body[data-theme=plain] .names{font-weight:400;font-size:clamp(2.8rem,11vw,4.6rem);letter-spacing:.01em;line-height:1.05}
+body[data-theme=plain] .names .amp{font-size:.5em;color:var(--muted)}
+body[data-theme=plain] .divider svg,body[data-theme=plain] .ph svg,body[data-theme=plain] .ph i{display:none}
+body[data-theme=plain] .divider::before{content:"";width:64px;height:1px;background:var(--line)}
+body[data-theme=plain] *{animation-duration:0s!important;transition-duration:.15s}
+body[data-theme=plain] .ph.mono{background:var(--bg2)!important}
+body[data-theme=plain] .ph.mono b{background:none!important;color:var(--muted);-webkit-text-fill-color:var(--muted);text-shadow:none;filter:none}
 /* destination: travel paper and ink, with an accent for each place */
 body[data-theme=destination]{
   --bg:#f8f4ec;--bg2:#efe7d8;--ink:#1f2a40;--muted:#5d6577;--accent:#b5476b;--accent2:#c8962e;

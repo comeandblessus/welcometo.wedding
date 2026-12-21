@@ -9,10 +9,12 @@
 | `/ananya-kabir/` | Demo: **Marigold** theme (Amritsar, Punjabi) |
 | `/sakshi-dev/` | Demo: **Ivory** theme (Goa, intimate) |
 | `/lakshmi-karthik/` | Demo: **Sacred Temple** theme. Pick 1 of 7 temples with `temple:` in the config (preview any with `?temple=kedarnath` etc.) |
+| `/meera-aditya/` | Demo: **Destination Wedding** theme. Pick 1 of 7 places with `destination:` in the config (preview any with `?dest=goa` etc.) |
+| `/priya-rohan/` | Demo: **Plain Invitation**, the free theme: just the details on a white page, no opening, scene or music. An unpaid address may publish only this theme; the API stages the page under `pending/` and copies it live after checking it |
 | `assets/temple-fx.js` | Temple theme's cinematic opening (sealed envelope, carved doors, parallax courtyard with lamps and jasmine, gold-foil names and kolam) and on-site extras |
 | `assets/temples.js` | The 7 temple crests: Kedarnath, Golden Temple, Kashi Vishwanath, Kamakhya, Jagannath, Somnath, Meenakshi |
 | `/links/` | Tool for couples: personal link per family, WhatsApp send buttons, QR for printed cards |
-| `assets/wedding.js` / `.css` | The wedding-site engine and the four themes |
+| `assets/wedding.js` / `.css` | The wedding-site engine and its themes (royal, marigold, ivory, destination, temple, plain) |
 | `assets/live-scene.js` | Living hero scene for every theme: day/night lamp wave (night follows the time in India, `?night=1` / `?night=0` to preview), 3D tilt, tap ripples, swinging bell / lantern / wind chime or a playable dhol, wildlife by day and fireflies by night, and each theme's ritual: aarti (Temple), sky lanterns (Royal), dhol bhangra (Marigold), floating diyas (Ivory) |
 | `assets/scenes/` | Generated scene artwork for Royal, Marigold and Ivory (day + lit night) and their props |
 | `assets/motion.js` | Site-wide motion: word-by-word heading reveals, 3D card tilt with glare, magnetic buttons with ripples, price count-up, soft page transitions |

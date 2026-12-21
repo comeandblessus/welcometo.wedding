@@ -1,7 +1,9 @@
 // Welcome To Wedding hosting API (AWS Lambda, Node 22, function URL).
 //
 //   GET  /check?slug=riddhi-yash            is this free address available?
-//   POST /publish {session, slug, token?}  signed-in only: claim the address or prove ownership; returns S3 upload forms
+//   POST /publish {session, slug, token?, theme?}  signed-in only: claim the address or prove ownership; returns S3 upload forms
+//                                          theme 'plain' (the free theme) publishes an unpaid address: its page is uploaded to a staging
+//                                          area and /done copies it live only after checking it really is the plain theme
 //   POST /done    {slug, token}            after uploading: refresh the CDN, mark the site live
 //   POST /unpublish {slug, token}          take the site down (files removed, address kept for the owner)
 //   POST /rsvp?site=slug   (text/plain)    a guest's reply, sent by the wedding page (same body as the Google Sheet script)
@@ -23,7 +25,7 @@
 // The owner token is created on first publish and returned once; only its SHA-256 is stored.
 import crypto from 'node:crypto';
 import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand, QueryCommand, DeleteItemCommand } from '@aws-sdk/client-dynamodb';
-import { S3Client, HeadObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
+import { S3Client, HeadObjectCommand, DeleteObjectsCommand, GetObjectCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
 import { CloudFrontClient, CreateInvalidationCommand } from '@aws-sdk/client-cloudfront';
 
 const { TABLE, BUCKET, DIST_ID, ZONE = 'welcometo.wedding', ADMIN_KEY = '', SALT = '', GOOGLE_CLIENT_ID = '' } = process.env;
@@ -115,6 +117,9 @@ function uploadForm(key, f) {
 
 const live = (slug) => `https://${slug}.${ZONE}/`;
 const forms = (slug) => Object.fromEntries(Object.entries(FILES).map(([n, f]) => [n, uploadForm(`sites/${slug}/${n}`, f)]));
+// the free plain theme: page and preview image go to a staging area that is never served; /done checks the page, then copies them live
+const PLAIN_FILES = ['index.html', 'og.jpg'];
+const plainForms = (slug) => Object.fromEntries(PLAIN_FILES.map((n) => [n, uploadForm(`pending/${slug}/${n}`, n === 'index.html' ? { ...FILES[n], max: 3e5 } : FILES[n])]));
 const refresh = (slug) => cf.send(new CreateInvalidationCommand({
   DistributionId: DIST_ID,
   InvalidationBatch: { CallerReference: `${slug}-${Date.now()}`, Paths: { Quantity: 1, Items: [`/sites/${slug}/*`] } }
@@ -130,7 +135,11 @@ async function publish(b) {
   if (item) {
     if (item.owner?.S !== sub && !owns(item, b.token)) return out(409, { error: 'That address is taken. Try another.' });
     if (!item.owner) await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET #o = :o', ExpressionAttributeNames: { '#o': 'owner' }, ExpressionAttributeValues: { ':o': S(sub) } }));
-    if (!isPaid(item)) { if (await freeUser(sub)) await comp(slug); else return needPay(slug); }
+    if (!isPaid(item)) {
+      if (await freeUser(sub)) await comp(slug);
+      else if (b.theme === 'plain') return out(200, { slug, url: live(slug), uploads: plainForms(slug), plain: true });
+      else return needPay(slug);
+    }
     return out(200, { slug, url: live(slug), uploads: forms(slug) });
   }
   const token = crypto.randomBytes(24).toString('base64url');
@@ -143,7 +152,11 @@ async function publish(b) {
     if (e.name === 'ConditionalCheckFailedException') return out(409, { error: 'That address was just taken. Try another.' });
     throw e;
   }
-  if (PAYMENTS) { if (await freeUser(sub)) await comp(slug); else return needPay(slug, token); }
+  if (PAYMENTS) {
+    if (await freeUser(sub)) await comp(slug);
+    else if (b.theme === 'plain') return out(200, { slug, token, url: live(slug), uploads: plainForms(slug), plain: true });
+    else return needPay(slug, token);
+  }
   return out(200, { slug, token, url: live(slug), uploads: forms(slug) });
 }
 
@@ -218,6 +231,10 @@ async function payWebhook(event, raw) {
 async function done(b) {
   const slug = String(b.slug || ''), item = await site(slug);
   if (!(await mine(item, b))) return out(403, { error: 'Not your site.' });
+  if (!isPaid(item)) {   // unpaid: only the free plain theme goes live, and only after its staged page passes the check
+    const r = await goLivePlain(slug);
+    if (r) return r;
+  }
   try { await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: `sites/${slug}/index.html` })); }
   catch { return out(400, { error: 'The page did not upload. Please try again.' }); }
   await ddb.send(new UpdateItemCommand({
@@ -227,6 +244,42 @@ async function done(b) {
   }));
   await refresh(slug);
   return out(200, { slug, url: live(slug) });
+}
+
+// true when the page is exactly what the builder makes for the plain theme: one config script naming theme 'plain', the
+// theme's own scripts and styles from our domain, and nothing else that could run code or restyle it as a paid theme
+function isPlainPage(html) {
+  if (typeof html !== 'string' || html.length > 3e5) return false;
+  const bodies = html.match(/<body\b[^>]*>/gi) || [];
+  if (bodies.length !== 1 || !/^<body data-theme="plain">$/.test(bodies[0])) return false;
+  const ext = /<script src="https:\/\/welcometo\.wedding\/assets\/(?:wedding|motion)\.js(?:\?v=[\w.-]+)?"><\/script>/g;
+  const inl = /<script>\s*window\.WTW_BASE = ("[^"\\<]*");\s*window\.WEDDING = ([\s\S]*?);\s*<\/script>/g;
+  const cfgs = [...html.matchAll(inl)];
+  if (cfgs.length !== 1) return false;
+  try { if (JSON.parse(cfgs[0][1]) !== 'https://welcometo.wedding' || JSON.parse(cfgs[0][2]).theme !== 'plain') return false; } catch { return false; }
+  const rest = html.replace(inl, '').replace(ext, '')
+    .replace(/<link rel="stylesheet" href="https:\/\/welcometo\.wedding\/assets\/wedding\.css(?:\?v=[\w.-]+)?">/g, '')
+    .replace(/<link href="https:\/\/fonts\.googleapis\.com\/[^"<>]*" rel="stylesheet">/g, '')
+    .replace(/<noscript>[^<]*<p[^>]*>[^<]*<\/p><\/noscript>/g, '');
+  if (/<\s*\/?\s*(script|style|iframe|frame|object|embed|base|form|svg|math|template|link\s+[^>]*rel="?(?:stylesheet|import|preload|modulepreload))\b/i.test(rest)) return false;
+  if (/\son[a-z]+\s*=|javascript:|http-equiv|style\s*=|srcdoc|data-theme=(?!"plain")/i.test(rest)) return false;
+  return true;
+}
+// copies a checked plain page live; returns an error response, or null when it went live
+async function goLivePlain(slug) {
+  let html = '';
+  try { html = await (await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: `pending/${slug}/index.html` }))).Body.transformToString(); }
+  catch { return needPay(slug); }   // nothing staged: this address was published with a paid theme
+  if (!isPlainPage(html)) return needPay(slug);
+  for (const n of PLAIN_FILES) {
+    try {
+      await s3.send(new CopyObjectCommand({ Bucket: BUCKET, CopySource: `${BUCKET}/pending/${slug}/${n}`, Key: `sites/${slug}/${n}`,
+        MetadataDirective: 'REPLACE', ContentType: FILES[n].type, CacheControl: FILES[n].cache }));
+    } catch (e) { if (n === 'index.html') throw e; }   // the preview image is optional
+  }
+  await s3.send(new DeleteObjectsCommand({ Bucket: BUCKET, Delete: { Objects: [...PLAIN_FILES, 'music.mp3', 'music.m4a'].map((n) => ({ Key: n.startsWith('music') ? `sites/${slug}/${n}` : `pending/${slug}/${n}` })) } }));
+  await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET #p = :p', ExpressionAttributeNames: { '#p': 'plan' }, ExpressionAttributeValues: { ':p': S('plain') } }));
+  return null;
 }
 
 async function unpublish(b) {

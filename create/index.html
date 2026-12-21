@@ -64,7 +64,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.1}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.8rem}
 .grid2>*{min-width:0}
 [hidden]{display:none!important}
-.f{display:grid;gap:.3rem;margin-bottom:.9rem}
+.f{display:grid;gap:.3rem;margin-bottom:.9rem}.f[hidden]{display:none}
 .f>span{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .f>span small{text-transform:none;letter-spacing:0;font-size:.78rem;opacity:.8}
 input,select,textarea{width:100%;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:.65rem .8rem;min-height:44px;font-size:1rem;outline:none;transition:border-color .2s,box-shadow .2s}
@@ -103,6 +103,10 @@ body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[lang=
 .tcard[aria-checked=true]{border-color:var(--maroon);box-shadow:0 14px 30px -18px rgba(74,13,22,.55)}
 .tcard[aria-checked=true]::after{content:"✓";position:absolute;top:.5rem;right:.6rem;width:24px;height:24px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-size:.8rem}
 .tcard .art{height:96px;display:flex;align-items:flex-end;justify-content:center;border-radius:12px;margin-bottom:.5rem}
+.tcard .plain-art{align-items:center;border:1px solid #e6e6e6}
+.tcard .plain-art span{font:400 1.35rem/1.1 'Cormorant Garamond',Georgia,serif;color:#222;display:flex;flex-direction:column;gap:.2rem}
+.tcard .plain-art small{font:300 .5rem/1 Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#888}
+.free-tag{position:absolute;top:.5rem;left:.6rem;background:#1f7a4d;color:#fff;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:.18rem .55rem;border-radius:99px}
 .tcard .art img{max-height:100%;max-width:100%;object-fit:contain}
 .tcard b{display:block;font-family:var(--display);font-size:1.2rem;font-weight:600;color:var(--maroon)}
 .tcard small{display:block;color:var(--muted);font-size:.78rem;line-height:1.35}
@@ -235,11 +239,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     <section class="step" data-step="theme">
       <p class="kicker">Step 1 of 6</p>
       <h2>Choose your <em>look</em></h2>
-      <p class="lead">Every theme opens with an animated invitation and a painted scene your guests can play with. You can change it any time.</p>
+      <p class="lead">Every painted theme opens with an animated invitation and a scene your guests can play with. Want something simple? Plain Invitation is free. You can change it any time.</p>
       <div class="themes" id="themes" role="radiogroup" aria-label="Theme"></div>
       <div class="temples" id="temples" role="radiogroup" aria-label="Temple"></div>
       <div class="temples dests" id="dests" role="radiogroup" aria-label="Destination"></div>
-      <div class="f"><span>Music <small>(optional)</small></span>
+      <div class="f" id="music-f"><span>Music <small>(optional)</small></span>
         <div class="music-up"><label class="btn ghost sm">♪ Upload a song<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a" id="music-in"></label><span id="music-name" class="note" style="margin:0"></span><button class="linkbtn" type="button" id="music-rm" hidden>Remove</button></div>
         <small class="note" style="margin:0">MP3 or M4A, up to 12 MB. It plays softly when guests open your site. Please use music you have the right to share.</small></div>
       <div class="nav-row"><span></span><button class="btn" data-go="+1">Next: the couple →</button></div>
@@ -373,7 +377,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     { id: 'marigold', name: 'Marigold Mela', art: '/assets/scenes/marigold-sm.webp', blurb: 'Haveli, dhol & bhangra', bg: '#fff7e6', ink: '#4a1d0f', acc: '#d96a00' },
     { id: 'ivory', name: 'Ivory Bloom', art: '/assets/scenes/ivory-sm.webp', blurb: 'Beach arch, white doves', bg: '#f8f4ee', ink: '#2f2a26', acc: '#9b7a5a' },
     { id: 'destination', name: 'Destination Wedding', art: '/assets/scenes/udaipur-sm.webp', blurb: '7 places: Goa to the Alps', bg: '#f8f4ec', ink: '#1f2a40', acc: '#b5476b' },
-    { id: 'temple', name: 'Sacred Temple', art: '/assets/temples/meenakshi-sm.webp', blurb: '7 temples, aarti & bells', bg: '#fbf3e2', ink: '#3b1408', acc: '#b3261e' }
+    { id: 'temple', name: 'Sacred Temple', art: '/assets/temples/meenakshi-sm.webp', blurb: '7 temples, aarti & bells', bg: '#fbf3e2', ink: '#3b1408', acc: '#b3261e' },
+    { id: 'plain', name: 'Plain Invitation', art: '', blurb: 'Simple and clean', bg: '#ffffff', ink: '#222222', acc: '#444444', free: true }
   ];
   var DESTS = { goa: 'Goa', swiss: 'Switzerland', udaipur: 'Udaipur', kerala: 'Kerala', rishikesh: 'Rishikesh', andaman: 'Andaman', mussoorie: 'Mussoorie' };
   var BLESS = { ganesh: { en: '|| Shri Ganeshaya Namah ||', hi: '|| श्री गणेशाय नमः ||' }, shubh: { en: '|| Shubh Vivah ||', hi: '|| शुभ विवाह ||' }, ikonkar: { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार' }, bismillah: { en: 'Bismillah', hi: 'बिस्मिल्लाह' } };
@@ -474,7 +479,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var title = names + ' · ' + when, desc = names.replace(' & ', ' and ') + ' invite you to celebrate their wedding' + (city ? ' in ' + city.split(',')[0] : '') + '.';
     var url = dom ? 'https://' + dom + '/' : '', img = dom ? url + 'og.jpg' : 'og.jpg';
     var theme = THEMES.filter(function (t) { return t.id === cfg.theme; })[0] || THEMES[0];
-    var scripts = (cfg.theme === 'temple' ? ['temples.js', 'temple-fx.js'] : []).concat(['live-scene.js', 'raag.js', 'wedding.js', 'motion.js']);
+    var scripts = cfg.theme === 'plain' ? ['wedding.js', 'motion.js'] : (cfg.theme === 'temple' ? ['temples.js', 'temple-fx.js'] : []).concat(['live-scene.js', 'raag.js', 'wedding.js', 'motion.js']);
     var json = JSON.stringify(cfg, null, 2).replace(/<\//g, '<\\/').replace(/\u2028|\u2029/g, '');
     return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n' +
@@ -485,11 +490,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220c">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261220d">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220c"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261220d"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
   }
 
   /* ---------- live preview ---------- */
@@ -696,12 +701,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function themes() {
     $('#themes').innerHTML = THEMES.map(function (t) {
-      return '<div class="tcard" role="radio" tabindex="0" data-theme="' + t.id + '" aria-checked="' + (S.theme === t.id) + '"><div class="art" style="background:' + t.bg + '"><img src="' + t.art + '" alt=""></div><b>' + t.name + '</b><small>' + t.blurb + '</small></div>';
+      return '<div class="tcard" role="radio" tabindex="0" data-theme="' + t.id + '" aria-checked="' + (S.theme === t.id) + '"><div class="art' + (t.art ? '' : ' plain-art') + '" style="background:' + t.bg + '">' + (t.art ? '<img src="' + t.art + '" alt="">' : '<span><small>Together with their families</small>A &amp; B<small>Your wedding date</small></span>') + '</div>' +
+        (t.free ? '<span class="free-tag">Free</span>' : '') + '<b>' + t.name + '</b><small>' + t.blurb + '</small></div>';
     }).join('');
     $$('.tcard').forEach(function (c) {
       var pick = function () { S.theme = c.dataset.theme; fitSample(); themes(); changed(true); };
       c.onclick = pick; c.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
     });
+    $('#music-f').hidden = S.theme === 'plain'; $('#replay').hidden = S.theme === 'plain';   // the plain theme has no music or opening
     var tp = $('#temples'); tp.classList.toggle('on', S.theme === 'temple');
     if (window.TEMPLES) tp.innerHTML = TEMPLES.order.map(function (id) {
       return '<button type="button" role="radio" data-t="' + id + '" aria-checked="' + (S.temple === id) + '"><img src="/assets/temples/' + id + '-sm.webp" alt="">' + TEMPLES.list[id].name.en.replace(/ Temple| \(Golden Temple\)/, '') + '</button>';
@@ -850,6 +857,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
   var ZONE = 'welcometo.wedding';
   var PRICE = 0, WAS = 0;  // rupees to publish (0 = free) and the usual price before the discount; the backend says via /check
+  function due() { return S.theme === 'plain' ? 0 : PRICE; }   // the Plain Invitation theme always publishes free
   function hostSlug(v) { return slugify(v).replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 40); }
   function call(path, body) {
     return fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
@@ -867,8 +875,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row"><a class="btn ghost sm" href="/dashboard/">See guest replies on your dashboard</a><button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"><span class="suffix">.' + ZONE + '</span></div></label>' +
-      '<p class="pub-msg" id="sub-msg"></p><div class="sugg" id="sub-sugg" hidden></div><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now') + '</button>' +
-      '<p class="pay-note" id="pay-note"' + (PRICE ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
+      '<p class="pub-msg" id="sub-msg"></p><div class="sugg" id="sub-sugg" hidden></div><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : due() ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish free') + '</button>' +
+      (S.theme === 'plain' ? '<p class="pay-note">The Plain Invitation theme is free. Switch to a painted theme any time.</p>' : '') +
+      '<p class="pay-note" id="pay-note"' + (due() ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
       '<p class="note" style="margin-top:1rem">Guests reply on your site; every reply comes to your <b>dashboard</b>.</p>';
   }
   function setPrice(p, was) {
@@ -876,8 +885,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (p === PRICE && was === WAS) return;
     PRICE = p; WAS = was;
     var b = $('#publish'), n = $('#pay-note');
-    if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : PRICE ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish now';
-    if (n) { n.hidden = !PRICE; n.innerHTML = 'One-time ₹' + PRICE.toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.'; }
+    if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : due() ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : S.theme === 'plain' ? 'Publish free' : 'Publish now';
+    if (n) { n.hidden = !due(); n.innerHTML = 'One-time ₹' + PRICE.toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.'; }
   }
   /* address ideas: built from the names, wedding year and city; only free ones are offered */
   var subChoice = '', autoPick = '', ideaFree = {}, ideaList = [], ideaRun = 0;
@@ -931,7 +940,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var h = S.hosted || {}, sub = $('#sub'), slug = sub ? hostSlug(sub.value) : h.slug, btn = $('#publish'), label = btn.textContent;
     if (!slug || slug.length < 3) { if (sub) sub.focus(); return toast('Pick an address first'); }
     btn.disabled = true; btn.textContent = 'Publishing…';
-    authed('publish', { slug: slug, token: h.slug === slug ? h.token : undefined }).then(function (d) {
+    authed('publish', { slug: slug, token: h.slug === slug ? h.token : undefined, theme: S.theme }).then(function (d) {
       // remember the address (and its edit key when we get one); an owner signed in elsewhere has no key here, the account is enough
       if (!S.hosted || S.hosted.slug !== slug) S.hosted = { slug: slug }; if (d.token) S.hosted.token = d.token; changed(true);
       var cfg = toWedding(S);
