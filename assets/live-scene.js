@@ -54,7 +54,10 @@
       mussoorie: { hint: 'कॉटेज को स्पर्श करें · लालटेन झुलाएँ', tap: 'फूल बिखेरें', prop: 'लालटेन झुलाएँ', act: '✨ परी-रोशनी जलाएँ', again: '✨ फिर से जलाएँ', go: 'देवदारों के बीच रोशनी टिमटिमा रही है', done: 'पहाड़ नवदम्पति के लिए जगमगा उठे ✨' }
     }
   };
-  function L() { return STR[document.documentElement.lang === 'hi' ? 'hi' : 'en']; }
+  function L() {
+    var l = document.documentElement.lang, g = (window.WTW_SCENE || {})[l];
+    return STR[l] || (g ? Object.assign(Object.create(STR.en), g) : STR.en);
+  }
 
   /* ---------- scenes ---------- */
   var SCENES = {

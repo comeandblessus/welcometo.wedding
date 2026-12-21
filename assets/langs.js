@@ -267,3 +267,14 @@ window.WTW_LANGS = {
     waRsvp: 'മറുപടി:', attending: 'വരുന്നു', notAttending: 'വരാൻ കഴിയില്ല', guests: 'അതിഥികൾ', fns: 'ചടങ്ങുകൾ'
   }
 };
+// Painted-scene controls (live-scene.js); the longer per-scene lines stay English for now.
+window.WTW_SCENE = {
+  mr: { day: 'दिवस', night: 'रात्र', light: 'दिवे', done3: 'नवदांपत्याला आशीर्वाद दिल्याबद्दल धन्यवाद 🙏' },
+  gu: { day: 'દિવસ', night: 'રાત', light: 'દીવા', done3: 'નવદંપતીને આશીર્વાદ આપવા બદલ આભાર 🙏' },
+  bn: { day: 'দিন', night: 'রাত', light: 'প্রদীপ', done3: 'নবদম্পতিকে আশীর্বাদ করার জন্য ধন্যবাদ 🙏' },
+  pa: { day: 'ਦਿਨ', night: 'ਰਾਤ', light: 'ਦੀਵੇ', done3: 'ਨਵੀਂ ਜੋੜੀ ਨੂੰ ਅਸੀਸ ਦੇਣ ਲਈ ਧੰਨਵਾਦ 🙏' },
+  ta: { day: 'பகல்', night: 'இரவு', light: 'விளக்குகள்', done3: 'மணமக்களை ஆசீர்வதித்ததற்கு நன்றி 🙏' },
+  te: { day: 'పగలు', night: 'రాత్రి', light: 'దీపాలు', done3: 'నూతన దంపతులను ఆశీర్వదించినందుకు ధన్యవాదాలు 🙏' },
+  kn: { day: 'ಹಗಲು', night: 'ರಾತ್ರಿ', light: 'ದೀಪಗಳು', done3: 'ನವದಂಪತಿಗಳನ್ನು ಆಶೀರ್ವದಿಸಿದ್ದಕ್ಕೆ ಧನ್ಯವಾದಗಳು 🙏' },
+  ml: { day: 'പകൽ', night: 'രാത്രി', light: 'വിളക്കുകൾ', done3: 'നവദമ്പതികളെ അനുഗ്രഹിച്ചതിന് നന്ദി 🙏' }
+};
