@@ -150,6 +150,14 @@ section{padding:6rem 0}
 
 /* features */
 .alt{background:var(--bg2)}
+.tms{display:flex;flex-wrap:wrap;justify-content:center;gap:1.2rem;margin-top:3rem;text-align:left}
+.tm{flex:0 1 330px;margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.6rem 1.5rem 1.4rem;display:flex;flex-direction:column;gap:1rem;position:relative}
+.tm::before{content:"“";display:block;height:1.6rem;margin:-.4rem 0 -.6rem;font:400 3.6rem/1 var(--display);color:var(--gold);opacity:.55}
+.tm blockquote{margin:0;font-family:var(--display);font-size:1.18rem;line-height:1.45;color:var(--ink);flex:1}
+.tm figcaption{display:flex;flex-direction:column;gap:.15rem;border-top:1px solid var(--line);padding-top:.8rem}
+.tm figcaption b{font-weight:500;color:var(--maroon)}
+.tm figcaption span{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:620px){.tms{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;margin-left:-1.25rem;margin-right:-1.25rem;padding:0 1.25rem .6rem;scrollbar-width:none}.tms::-webkit-scrollbar{display:none}.tm{flex:0 0 84%;scroll-snap-align:center}.tm blockquote{font-size:1.08rem}}
 .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-top:3rem}
 .feature{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.7rem}
 .feature .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#f6e9d2;color:var(--maroon);font-size:1.3rem;margin-bottom:1rem}
@@ -373,7 +381,19 @@ footer a.mail{color:var(--maroon)}
   </ol>
 </div></section>
 
-<section id="pricing" class="alt"><div class="wrap center">
+<section id="love" class="alt"><div class="wrap center">
+  <p class="kicker">From our early couples</p>
+  <h2>Families <em>loved</em> it</h2>
+  <div class="tms">
+    <figure class="tm reveal"><blockquote>“We wanted something special for our wedding invitation, and the website exceeded our expectations. Everyone in our family loved it!”</blockquote><figcaption><b>Priya &amp; Rohit Sharma</b><span>Delhi</span></figcaption></figure>
+    <figure class="tm reveal"><blockquote>“The traditional design perfectly complemented our Hindu wedding. Even our parents were impressed with how beautifully everything came together.”</blockquote><figcaption><b>Ananya &amp; Arjun Iyer</b><span>Bengaluru</span></figcaption></figure>
+    <figure class="tm reveal"><blockquote>“Our wedding website felt royal, elegant and personal. We received so many compliments from our relatives and friends.”</blockquote><figcaption><b>Neha &amp; Kunal Agarwal</b><span>Jaipur</span></figcaption></figure>
+    <figure class="tm reveal"><blockquote>“Being able to share our wedding invitation with a single link made everything so convenient. The design beautifully reflected our traditions.”</blockquote><figcaption><b>Sneha &amp; Aditya Mishra</b><span>Lucknow</span></figcaption></figure>
+    <figure class="tm reveal"><blockquote>“We never imagined a digital wedding invitation could feel this personal. It truly captured the excitement and warmth of our special day.”</blockquote><figcaption><b>Ishita &amp; Rohan Banerjee</b><span>Kolkata</span></figcaption></figure>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap center">
   <p class="kicker">Pricing</p>
   <h2>Simple, one-time <em>pricing</em></h2>
   <p class="lead" style="margin:0 auto">Start free with the Lite Invitation, live for 1 month, or pay once by UPI or card for a painted theme, live for 1 year.</p>
@@ -385,7 +405,7 @@ footer a.mail{color:var(--maroon)}
   </div>
 </div></section>
 
-<section id="faq"><div class="wrap">
+<section id="faq" class="alt"><div class="wrap">
   <div class="center"><p class="kicker">Questions</p><h2>Good to <em>know</em></h2></div>
   <div class="faq">
     <details><summary>Do guests need to download an app?</summary><p>No. Your site opens in the browser from a WhatsApp link, an SMS or a QR code on your printed card, on any phone.</p></details>
