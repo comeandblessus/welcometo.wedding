@@ -45,7 +45,7 @@
       thanks: 'Thank you!', thanksYes: 'We can’t wait to celebrate with you.', thanksNo: 'We’ll miss you. Thank you for your blessings.',
       alsoWa: 'Also send on WhatsApp', change: 'Change my reply',
       contactK: 'Questions?', contactH: 'Call the <em>family</em>', call: 'Call', wa: 'WhatsApp',
-      share: 'Share invite', replay: '▶ Replay the opening', made: 'Made with love on', inspired: 'Inspired by',
+      share: 'Share invite', replay: '▶ Replay the opening', made: 'Made with love on', loved: 'Loved this wedding invitation?', yours: 'Create yours for ₹999', inspired: 'Inspired by',
       music: 'Music', live: 'Happening now', next: 'Up next', past: 'Completed', liveBanner: 'is happening now', seeWhere: 'See where',
       streamK: 'Can\u2019t be there?', streamH: 'Watch it <em>live</em>', streamText: 'Join the ceremony from wherever you are.', streamBtn: 'Watch live', streamSoon: 'The live link will appear here on the day',
       wishesK: 'Blessings', wishesH: 'Blessings from our <em>families</em>', addCal: 'Add to calendar', dockEvents: 'Schedule', dockRsvp: 'RSVP', dockCall: 'Family', canJoin: 'Can <b>{g}</b> join us?', guestsN: '{n} guests', guest1: '1 guest', keep: 'Save our family’s wedding card', keepWait: 'Preparing your card…', keepDone: 'Card saved', keepFor: 'at the wedding of', keepTitle: 'Your invitation', soundOn: 'Sound on', soundOff: 'Sound off', wishPending: 'Thank you! Your blessing will appear here once the family has seen it.',
@@ -54,6 +54,7 @@
       waRsvp: 'RSVP for', attending: 'Attending', notAttending: 'Not attending', guests: 'Guests', fns: 'Functions'
     },
     hi: {
+      loved: 'यह शादी का निमंत्रण पसंद आया?', yours: 'अपना बनाइए ₹999 में',
       tap: 'खोलने के लिए मोहर पर टैप करें', dear: 'आदरणीय', invited: 'आपको सादर आमंत्रित करते हैं',
       together: 'अपने परिवारों के साथ', inviteLine: 'अपने विवाह समारोह में आपको सादर आमंत्रित करते हैं',
       scratch: 'तारीख़ देखने के लिए खुरचें', days: 'दिन', hours: 'घंटे', mins: 'मिनट', secs: 'सेकंड',
@@ -366,7 +367,8 @@
       (window.WTW_PREVIEW || PLAIN ? '' : '<button class="btn ghost" id="replay-btn" type="button">' + u('replay') + '</button>') +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
-      '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>';
+      '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>' +
+      (window.WTW_PREVIEW ? '' : '<div class="wtw-cta"><span>' + u('loved') + '</span> <a href="https://welcometo.wedding/create/?ref=' + encodeURIComponent(W.slug || '') + '">' + u('yours') + ' →</a></div>');
   }
 
   /* ---------- behaviour ---------- */
