@@ -42,12 +42,12 @@ case "${1:-}" in
       aws s3api put-public-access-block --bucket "$CODE_BUCKET" --region "$REGION" \
         --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
     fi
-    TMP=$(mktemp -d); (cd api && zip -q -X "$TMP/api.zip" index.mjs)
+    TMP=$(mktemp -d); (cd api && npm ci --omit=dev --no-audit --no-fund --silent && zip -q -X -r "$TMP/api.zip" index.mjs package.json node_modules)
     KEY="api-$(shasum -a 256 "$TMP/api.zip" | cut -c1-16).zip"
     aws s3 cp "$TMP/api.zip" "s3://$CODE_BUCKET/$KEY" --region "$REGION" >/dev/null
     aws cloudformation deploy --region "$REGION" --stack-name "$STACK" --template-file template.yaml \
       --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
-      --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}" RazorpayKeyId="${RAZORPAY_KEY_ID:-}" RazorpayKeySecret="${RAZORPAY_KEY_SECRET:-}" RazorpayWebhookSecret="${RAZORPAY_WEBHOOK_SECRET:-}" FreeEmails="${FREE_EMAILS:-}" PriceInr="${PRICE_INR:-999}" ListPriceInr="${LIST_PRICE_INR:-1999}"
+      --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}" RazorpayKeyId="${RAZORPAY_KEY_ID:-}" RazorpayKeySecret="${RAZORPAY_KEY_SECRET:-}" RazorpayWebhookSecret="${RAZORPAY_WEBHOOK_SECRET:-}" FreeEmails="${FREE_EMAILS:-}" PriceInr="${PRICE_INR:-999}" ListPriceInr="${LIST_PRICE_INR:-1999}" ImportModel="${IMPORT_MODEL:-anthropic.claude-sonnet-5-5}"
     SITES=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='SitesBucket'].OutputValue" --output text)
     aws s3 cp 404.html "s3://$SITES/_404.html" --region "$REGION" --content-type 'text/html; charset=utf-8' --cache-control 'public, max-age=300' >/dev/null
     bash "$(basename "$0")" info

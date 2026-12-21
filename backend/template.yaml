@@ -45,6 +45,10 @@ Parameters:
     Type: String
     Default: '1999'
     Description: usual price, shown struck through
+  ImportModel:
+    Type: String
+    Default: anthropic.claude-sonnet-5-5
+    Description: Claude model on Amazon Bedrock that reads invitation cards for the builder's AI import
   GoogleClientId:
     Type: String
     Default: ''
@@ -162,6 +166,7 @@ Resources:
               - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query, dynamodb:DeleteItem], Resource: !GetAtt Table.Arn }
               - { Effect: Allow, Action: [s3:PutObject, s3:GetObject, s3:DeleteObject], Resource: [!Sub '${Sites.Arn}/sites/*', !Sub '${Sites.Arn}/users/*', !Sub '${Sites.Arn}/pending/*'] }
               - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt Sites.Arn }
+              - { Effect: Allow, Action: bedrock-mantle:CreateInference, Resource: '*' }   # Claude on Bedrock, for the AI import
               - { Effect: Allow, Action: cloudfront:CreateInvalidation, Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CDN}' }
 
   ApiLogs:
@@ -176,12 +181,12 @@ Resources:
       Runtime: nodejs22.x
       Architectures: [arm64]
       Handler: index.handler
-      MemorySize: 256
-      Timeout: 10
+      MemorySize: 512
+      Timeout: 60
       Role: !GetAtt ApiRole.Arn
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }
       Environment:
-        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, FREE_EMAILS: !Ref FreeEmails, PRICE_INR: !Ref PriceInr, LIST_PRICE_INR: !Ref ListPriceInr }
+        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, FREE_EMAILS: !Ref FreeEmails, PRICE_INR: !Ref PriceInr, LIST_PRICE_INR: !Ref ListPriceInr, IMPORT_MODEL: !Ref ImportModel }
 
   ApiUrl:
     Type: AWS::Lambda::Url

@@ -5,6 +5,7 @@
 | Path | What it is |
 |---|---|
 | `/` | Marketing page: themes, features, how it works, pricing, FAQ |
+| `/create/` | Website builder. **Skip the typing**: couples upload a card photo, WhatsApp screenshot, handwritten note or PDF (or paste text) and Claude on Amazon Bedrock fills in the form (`POST /import`, signed-in, 10 a day, files never stored). Model: `ImportModel` stack parameter |
 | `/riddhi-yash/` | Demo: **Royal** theme (Udaipur, 5 functions) |
 | `/ananya-kabir/` | Demo: **Marigold** theme (Amritsar, Punjabi) |
 | `/sakshi-dev/` | Demo: **Ivory** theme (Goa, intimate) |

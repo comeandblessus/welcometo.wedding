@@ -42,6 +42,31 @@ button,input,select,textarea{font:inherit;color:inherit}
 .acct-menu button:hover{background:var(--bg2)}
 dialog.sites{margin:auto;border:0;border-radius:20px;padding:0;width:min(560px,calc(100vw - 32px));max-height:min(640px,calc(100vh - 48px));background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -30px rgba(40,10,5,.5)}
 dialog.sites::backdrop{background:rgba(40,16,10,.45)}
+/* AI import ("Skip the typing") */
+.ai-card{display:flex;gap:.9rem;align-items:center;border:1.5px dashed var(--gold);background:linear-gradient(135deg,#fffaf0,#fbf0dc);border-radius:16px;padding:.9rem 1rem;margin:.2rem 0 1.1rem}
+.ai-card .ai-ic{flex:none;width:44px;height:44px;border-radius:50%;background:var(--maroon);color:#fbefd9;display:grid;place-items:center;font-size:1.25rem}
+.ai-card b{display:block;font-family:var(--display,inherit);font-size:1.12rem;color:var(--maroon)}.ai-card small{color:var(--muted);font-size:.84rem;line-height:1.35;display:block}
+.ai-card .btn{margin-left:auto;flex:none}
+@media (max-width:520px){.ai-card{flex-wrap:wrap}.ai-card .btn{margin-left:0;width:100%}}
+dialog.ai{width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
+.ai .ai-head{text-align:center;display:grid;justify-items:center;gap:.35rem}.ai .ai-head .ai-ic{width:56px;height:56px;border-radius:50%;background:var(--maroon);color:#fbefd9;display:grid;place-items:center;font-size:1.5rem}
+.ai .ai-head h2{margin:0;font-size:1.8rem}.ai .ai-head p{margin:0;color:var(--muted)}
+.ai-steps{list-style:none;margin:0;padding:0;display:grid;gap:.55rem}.ai-steps li{display:grid;grid-template-columns:34px 1fr;gap:.7rem;align-items:center}
+.ai-steps i{font-style:normal;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+.ai-steps small{display:block;color:var(--muted)}.ai-steps em{font-style:normal;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-right:.4rem}
+.ai-kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}.ai-kinds span{border:1px solid var(--line);border-radius:12px;background:#fff;padding:.55rem .3rem;text-align:center;font-size:.76rem;line-height:1.25;color:var(--ink)}.ai-kinds span b{display:block;font-size:1.3rem;font-weight:400}
+@media (max-width:420px){.ai-kinds{grid-template-columns:repeat(2,1fr)}}
+.ai-drop{border:2px dashed var(--line);border-radius:16px;padding:1rem;text-align:center;background:#fff;cursor:pointer;transition:border-color .2s,background .2s}
+.ai-drop.over,.ai-drop:focus-within{border-color:var(--maroon);background:#fff8f0}.ai-drop input{position:absolute;opacity:0;width:1px;height:1px}
+.ai-files{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;margin-top:.5rem}.ai-files span{display:inline-flex;align-items:center;gap:.35rem;background:var(--bg2);border-radius:99px;padding:.25rem .3rem .25rem .7rem;font-size:.8rem;max-width:100%}
+.ai-files span b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px}.ai-files button{border:0;background:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer}
+.ai textarea{width:100%;min-height:84px;font:inherit;border:1px solid var(--line);border-radius:12px;padding:.6rem .7rem;box-sizing:border-box;resize:vertical}
+.ai-sub{display:block;color:var(--muted);font-size:.8rem;margin-top:.2rem}
+.ai-go{width:100%;min-height:50px}.ai-note{margin:0;text-align:center;color:var(--muted);font-size:.8rem}
+.ai-busy{display:flex;align-items:center;gap:.6rem;justify-content:center;color:var(--maroon)}.ai-busy i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--maroon);animation:aispin .8s linear infinite}
+@keyframes aispin{to{transform:rotate(360deg)}}
+.ai-done{border:1px solid #cfe5d6;background:#f1faf4;border-radius:14px;padding:.75rem .9rem;margin:0 0 1rem;font-size:.9rem}.ai-done b{color:var(--ok)}.ai-done p{margin:.25rem 0 0;color:var(--muted)}
+
 .sites-in{padding:1.3rem;display:grid;gap:.8rem}
 .sites-top{display:flex;justify-content:space-between;align-items:center}.sites-top h2{margin:0;font-size:1.6rem}
 .site-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.6rem;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.7rem .8rem}
@@ -231,6 +256,21 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   <div class="acct" id="acct" hidden></div>
 </header>
 <dialog class="sites gate" id="gate" aria-labelledby="gate-h"><div class="sites-in"><div class="sites-top"><h2 id="gate-h">Create your free account</h2><button class="linkbtn" type="button" id="gate-x" aria-label="Close">✕</button></div><p style="margin:0" id="gate-p">Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.</p><div id="gate-btn" style="min-height:44px;display:flex;justify-content:center;margin:.4rem 0"></div><p class="note" style="margin:0;font-size:.78rem">We only receive your name, email and photo from Google. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p></div></dialog>
+<dialog class="sites ai" id="ai" aria-labelledby="ai-h"><form class="sites-in" id="ai-form" method="dialog" novalidate>
+  <div class="sites-top" style="justify-content:flex-end"><button class="linkbtn" type="button" id="ai-x" aria-label="Close">✕</button></div>
+  <div class="ai-head"><span class="ai-ic" aria-hidden="true">✨</span><h2 id="ai-h">Skip the typing</h2><p>Share what you already have. We'll fill in your wedding website for you.</p></div>
+  <ol class="ai-steps"><li><i aria-hidden="true">⇪</i><span><em>Step 1</em><b>Upload or paste</b><small>A card photo, screenshot, PDF or note</small></span></li>
+    <li><i aria-hidden="true">✨</i><span><em>Step 2</em><b>AI fills it in</b><small>Names, dates, venues and functions</small></span></li>
+    <li><i aria-hidden="true">👁</i><span><em>Step 3</em><b>You review</b><small>Everything stays editable</small></span></li></ol>
+  <div class="ai-kinds" aria-label="What you can upload"><span><b>💌</b>Wedding card</span><span><b>💬</b>WhatsApp chat</span><span><b>✍️</b>Handwritten note</span><span><b>📄</b>Invitation PDF</span></div>
+  <label class="ai-drop" id="ai-drop"><input type="file" id="ai-in" accept="image/*,application/pdf" multiple><b>Tap to choose photos or a PDF</b><small class="ai-sub">or drop them here · up to 4 files</small><div class="ai-files" id="ai-files"></div></label>
+  <label class="f" style="margin:0"><span>Or paste the details <small>(a WhatsApp message, an email…)</small></span><textarea id="ai-text" placeholder="Priya &amp; Rohan, wedding 18 April 2027 at Shubhankar Hall, Pune…"></textarea></label>
+  <p class="pub-msg bad" id="ai-err" role="alert" hidden></p>
+  <button class="btn ai-go" type="submit" id="ai-go">Fill it in for me →</button>
+  <div class="ai-busy" id="ai-busy" hidden><i aria-hidden="true"></i><span>Reading your invitation… this takes about 10–20 seconds</span></div>
+  <p class="ai-note">Nothing to upload? Close this and fill in the form yourself.</p>
+  <p class="ai-note">🔒 Your files are read once to fill in your form. We don't keep them.</p>
+</form></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">Your sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
 <div class="app">
@@ -253,6 +293,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <p class="kicker">Step 2 of 6</p>
       <h2>The <em>couple</em></h2>
       <p class="lead">Names, families and the main ceremony. Everything is in English; add Hindi if your family would like it.</p>
+      <div class="ai-card"><span class="ai-ic" aria-hidden="true">✨</span><span><b>Skip the typing</b><small>Upload your wedding card, a WhatsApp screenshot, a handwritten note or a PDF, and AI fills this in for you.</small></span><button class="btn sm" type="button" id="ai-open">Upload or paste</button></div>
+      <div class="ai-done" id="ai-done" hidden></div>
       <div class="lang-row" role="group" aria-label="Languages on your site"><span>Languages on your site</span>
         <div class="seg"><button type="button" data-lang2="off">English only</button><button type="button" data-lang2="hi">English + हिंदी</button></div></div>
       <div class="grid2">
@@ -1167,6 +1209,93 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       S = o; S.pid = id; $('#sites').close(); init(); changed(true); toast('Opened ' + title() + (S.hosted && S.hosted.live ? '. Make your changes, then press Update on the Publish step.' : '')); if (after) after();
     }).catch(function (e) { toast(e.message); openSites(); });
   }
+  /* ---------- AI import: fill the form from a card photo, screenshot, handwritten note, PDF or pasted text ---------- */
+  var aiFiles = [];
+  function aiErr(t) { var e = $('#ai-err'); e.textContent = t || ''; e.hidden = !t; }
+  function aiShowFiles() {
+    $('#ai-files').innerHTML = aiFiles.map(function (f, i) { return '<span><b>' + esc(f.name) + '</b><button type="button" data-i="' + i + '" aria-label="Remove ' + esc(f.name) + '">✕</button></span>'; }).join('');
+    $$('#ai-files button').forEach(function (b) { b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); aiFiles.splice(+b.dataset.i, 1); aiShowFiles(); }; });
+  }
+  function aiAdd(list) {
+    [].slice.call(list || []).forEach(function (f) {
+      if (aiFiles.length >= 4) return aiErr('Add up to 4 files at a time.');
+      if (!/^image\//.test(f.type) && f.type !== 'application/pdf') return aiErr(f.name + ' is not a photo or PDF.');
+      if (f.type === 'application/pdf' && f.size > 4e6) return aiErr('That PDF is too big (max 4 MB). Try a photo of the card instead.');
+      aiErr(''); aiFiles.push(f);
+    });
+    aiShowFiles();
+  }
+  // photos are shrunk on this device first (max 2000px), so uploads are quick and stay under the size limit
+  function aiRead(f) {
+    return new Promise(function (ok, no) {
+      if (f.type === 'application/pdf') { var r = new FileReader(); r.onload = function () { ok({ type: 'application/pdf', data: String(r.result).split(',')[1] }); }; r.onerror = no; r.readAsDataURL(f); return; }
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        ok({ type: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('We could not open ' + f.name + '. Try a JPG or PNG.')); };
+      img.src = url;
+    });
+  }
+  function aiOpen() {
+    if (needAuth(aiOpen)) return;
+    aiErr(''); var d = $('#ai'); if (!d.open) d.showModal();
+  }
+  function aiApply(d) {
+    var got = [], put = function (o, k, v) { if (v) { o[k] = v; return 1; } return 0; };
+    var sampleStory = sample().story;
+    ['bride', 'groom'].forEach(function (r) { var p = d[r] || {}; put(S[r], 'name', p.name); put(S[r], 'nameHi', p.nameHi); put(S[r], 'parents', p.parents); put(S[r], 'parentsHi', p.parentsHi); });
+    if (d.bride.name || d.groom.name) got.push('names');
+    if (d.bride.parents || d.groom.parents) got.push('parents');
+    if (put(S, 'date', d.date) + put(S, 'time', d.time)) got.push('wedding date');
+    if (put(S, 'city', d.city)) got.push('city'); put(S, 'cityHi', d.cityHi);
+    if (d.blessing === 'custom' && d.blessingText) { S.blessing = 'custom'; S.blessingText = d.blessingText; } else if (d.blessing && d.blessing !== 'custom') S.blessing = d.blessing;
+    if (put(S, 'hashtag', d.hashtag)) got.push('hashtag');
+    if (d.story) { S.story = d.story; got.push('message'); } else if (S.story === sampleStory) S.story = '';
+    if (d.events.length) {
+      S.events = d.events.map(function (e) {
+        var p = FN.filter(function (f) { return f[0].toLowerCase() === e.name.toLowerCase(); })[0];
+        return { name: e.name || 'Function', nameHi: e.nameHi || (p ? p[1] : ''), nameHiAuto: !e.nameHi, date: e.date || S.date, start: e.start || '', end: e.end || '', venue: e.venue, address: e.address, map: '', dress: e.dress, c1: p ? p[2] : '#c0392b', c2: p ? p[3] : '#d8a846', note: '' };
+      });
+      got.push(d.events.length + (d.events.length > 1 ? ' functions' : ' function'));
+    }
+    if (d.contacts.length) { S.contacts = d.contacts.map(function (c) { return { name: c.name, role: c.role, phone: c.phone }; }); got.push('contacts'); }
+    if (d.rsvpDeadline) { S.rsvp.deadline = d.rsvpDeadline; got.push('reply-by date'); }
+    if (d.bride.nameHi || d.groom.nameHi || d.cityHi) S.hindi = true;
+    S.touched = true;
+    return got;
+  }
+  $('#ai-open').onclick = aiOpen;
+  $('#ai-x').onclick = function () { $('#ai').close(); };
+  $('#ai').addEventListener('click', function (e) { if (e.target === this && $('#ai-busy').hidden) this.close(); });
+  $('#ai-in').onchange = function () { aiAdd(this.files); this.value = ''; };
+  var drop = $('#ai-drop');
+  ['dragenter', 'dragover'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
+  drop.addEventListener('drop', function (e) { aiAdd(e.dataTransfer && e.dataTransfer.files); });
+  $('#ai-form').onsubmit = function (e) {
+    e.preventDefault();
+    var text = $('#ai-text').value.trim();
+    if (!aiFiles.length && text.length < 20) return aiErr('Add a photo or PDF, or paste a few lines with the names and date.');
+    aiErr(''); $('#ai-go').hidden = true; $('#ai-busy').hidden = false; $('#ai-busy').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    Promise.all(aiFiles.map(aiRead)).then(function (files) {
+      return authed('import', { files: files, text: text });
+    }).then(function (r) {
+      var got = aiApply(r.data);
+      if (!got.length) throw new Error('We could not find wedding details in that. Try a clearer photo, or paste the text.');
+      init(); changed(true); $('#ai').close(); aiFiles = []; aiShowFiles(); $('#ai-text').value = '';
+      go(STEPS.map(function (x) { return x[0]; }).indexOf('couple'));
+      var box = $('#ai-done'); box.hidden = false;
+      box.innerHTML = '<b>✓ Filled in from your invitation:</b> ' + esc(got.join(', ')) + '.<p>Please check every detail, especially dates and times, before you publish.' + (r.data.unclear ? ' Note: ' + esc(r.data.unclear) : '') + '</p>';
+      toast('Filled in ' + got.length + ' kinds of details. Please check them.');
+      if (window.wtwTrack) wtwTrack('ai_import');
+    }).catch(function (err) {
+      aiErr(err.message || 'Something went wrong. Please try again.'); $('#ai-err').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }).then(function () { $('#ai-go').hidden = false; $('#ai-busy').hidden = true; });
+  };
   $('#sites-x').onclick = function () { $('#sites').close(); };
   $('#gate-x').onclick = function () { pending = null; $('#gate').close(); };
   $('#gate').addEventListener('cancel', function (e) { if (this.dataset.required) e.preventDefault(); });
