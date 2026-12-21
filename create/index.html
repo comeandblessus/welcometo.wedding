@@ -317,7 +317,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       </div>
       <div class="grid2">
         <label class="f"><span>Blessing at the top</span>
-          <select data-k="blessing"><option value="ganesh">|| Shri Ganeshaya Namah ||</option><option value="shubh">|| Shubh Vivah ||</option><option value="ikonkar">ੴ Ik Onkar</option><option value="bismillah">Bismillah</option><option value="none">No blessing</option><option value="custom">Write my own…</option></select></label>
+          <select data-k="blessing"><option value="ganesh">|| Shri Ganeshaya Namah ||</option><option value="shubh">|| Shubh Vivah ||</option><option value="ikonkar">ੴ Ik Onkar</option><option value="none">No blessing</option><option value="custom">Write my own…</option></select></label>
         <label class="f"><span>Hashtag <small>(optional)</small></span><input data-k="hashtag" placeholder="#RiddhiWedsYash"></label>
       </div>
       <label class="f" id="blessing-custom" hidden><span>Your blessing line</span><input data-k="blessingText"></label>
@@ -435,7 +435,6 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     ganesh: { en: '|| Shri Ganeshaya Namah ||', hi: '|| श्री गणेशाय नमः ||', mr: '|| श्री गणेशाय नमः ||', gu: '|| શ્રી ગણેશાય નમઃ ||', bn: '|| শ্রী গণেশায় নমঃ ||', pa: '|| ਸ੍ਰੀ ਗਣੇਸ਼ਾਯ ਨਮਃ ||', ta: '|| ஸ்ரீ கணேசாய நமஹ ||', te: '|| శ్రీ గణేశాయ నమః ||', kn: '|| ಶ್ರೀ ಗಣೇಶಾಯ ನಮಃ ||', ml: '|| ശ്രീ ഗണേശായ നമഃ ||' },
     shubh: { en: '|| Shubh Vivah ||', hi: '|| शुभ विवाह ||', mr: '|| शुभ विवाह ||', gu: '|| શુભ લગ્ન ||', bn: '|| শুভ বিবাহ ||', pa: '|| ਸ਼ੁਭ ਵਿਆਹ ||', ta: '|| சுப விவாகம் ||', te: '|| శుభ వివాహం ||', kn: '|| ಶುಭ ವಿವಾಹ ||', ml: '|| ശുഭ വിവാഹം ||' },
     ikonkar: { en: 'ੴ Ik Onkar', hi: 'ੴ इक ओंकार', mr: 'ੴ इक ओंकार', gu: 'ੴ ઇક ઓંકાર', bn: 'ੴ ইক ওঙ্কার', pa: 'ੴ ਇਕ ਓਅੰਕਾਰ', ta: 'ੴ இக் ஓங்கார்', te: 'ੴ ఇక్ ఓంకార్', kn: 'ੴ ಇಕ್ ಓಂಕಾರ್', ml: 'ੴ ഇക് ഓംകാർ' },
-    bismillah: { en: 'Bismillah', hi: 'बिस्मिल्लाह', mr: 'बिस्मिल्लाह', gu: 'બિસ્મિલ્લાહ', bn: 'বিসমিল্লাহ', pa: 'ਬਿਸਮਿੱਲਾਹ', ta: 'பிஸ்மில்லாஹ்', te: 'బిస్మిల్లాహ్', kn: 'ಬಿಸ್ಮಿಲ್ಲಾಹ್', ml: 'ബിസ്മില്ലാഹ്' }
   };
   var FN = [
     ['Roka', 'रोका', '#c2185b', '#f4c430'], ['Engagement', 'सगाई', '#7b5cd6', '#d8a846'], ['Mehendi', 'मेहंदी', '#3f7d3a', '#e75a8a'], ['Haldi', 'हल्दी', '#f4c430', '#ffffff'],
@@ -463,6 +462,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var S;
   try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!S || !S.events) S = sample();
+  if (S.blessing && S.blessing !== 'custom' && S.blessing !== 'none' && !BLESS[S.blessing]) S.blessing = 'none';   // a blessing we no longer offer
   var qp = new URLSearchParams(location.search);
   if (qp.get('sites') === '1') { location.replace('/dashboard/'); return; }   // old 'Your sites' links
   if (qp.get('theme') && THEMES.some(function (t) { return t.id === qp.get('theme'); })) S.theme = qp.get('theme');
@@ -1307,7 +1307,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (d.bride.parents || d.groom.parents) got.push('parents');
     if (put(S, 'date', d.date) + put(S, 'time', d.time)) got.push('wedding date');
     if (put(S, 'city', d.city)) got.push('city'); if (hiOk) put(S, 'cityHi', d.cityHi);
-    if (d.blessing === 'custom' && d.blessingText) { S.blessing = 'custom'; S.blessingText = d.blessingText; } else if (d.blessing && d.blessing !== 'custom') S.blessing = d.blessing;
+    if (d.blessing === 'custom' && d.blessingText) { S.blessing = 'custom'; S.blessingText = d.blessingText; } else if (BLESS[d.blessing]) S.blessing = d.blessing;
     if (put(S, 'hashtag', d.hashtag)) got.push('hashtag');
     if (d.story) { S.story = d.story; got.push('message'); } else if (S.story === sampleStory) S.story = '';
     if (d.events.length) {

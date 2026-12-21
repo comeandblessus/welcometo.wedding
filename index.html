@@ -8,10 +8,10 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Welcome To Wedding · Wedding websites for Indian families</title>
-<meta name="description" content="One beautiful link for every function — haldi to reception. Dates, venues, maps, dress codes and RSVPs per function, in English and Hindi. Opens straight from WhatsApp.">
+<meta name="description" content="One beautiful link for every function — haldi to reception. Dates, venues, maps, dress codes and RSVPs per function, in English plus Hindi or your own language. Opens straight from WhatsApp.">
 <meta name="theme-color" content="#4a0d16">
 <meta property="og:title" content="Welcome To Wedding · Wedding websites for Indian families">
-<meta property="og:description" content="One beautiful link for every function, with RSVPs per function. English + हिंदी.">
+<meta property="og:description" content="One beautiful link for every function, with RSVPs per function. English + Hindi, Tamil, Bengali and more.">
 <meta property="og:image" content="https://welcometo.wedding/lakshmi-karthik/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -169,6 +169,7 @@ section{padding:6rem 0}
 .feature{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:1.7rem}
 .feature .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#f6e9d2;color:var(--maroon);font-size:1.3rem;margin-bottom:1rem}
 .feature h3{font-size:1.45rem;font-weight:600;margin-bottom:.35rem}
+.l2w,#l2-ic{display:inline-block;transition:opacity .25s,transform .25s}.l2w.out,#l2-ic.out{opacity:0;transform:translateY(6px)}
 .feature p{color:var(--muted);font-size:.95rem}
 
 
@@ -309,7 +310,7 @@ footer a.mail{color:var(--maroon)}
 <section id="themes"><div class="wrap center">
   <p class="kicker">Themes</p>
   <h2>Pick a look your <em>family</em> will love</h2>
-  <p class="lead">Every theme has a living, painted scene that guests can play with, plus the envelope opening, scratch-to-reveal date, function cards, RSVP and Hindi. Open a demo and try it.</p>
+  <p class="lead">Every theme has a living, painted scene that guests can play with, plus the envelope opening, scratch-to-reveal date, function cards, RSVP and a second language. Open a demo and try it.</p>
   <div class="themes">
     <article class="theme reveal" id="temple-card">
       <div class="preview p-temple"><div class="crest" id="temple-crest" aria-hidden="true"></div><small id="temple-bless">Shubha Vivaham</small><span class="n" id="temple-couple">Bhavi &amp; Nishant</span><small id="temple-name">Kedarnath Temple, Uttarakhand</small></div>
@@ -360,7 +361,19 @@ footer a.mail{color:var(--maroon)}
     <div class="feature reveal"><div class="ic">◷</div><h3>Every function, its own card</h3><p>Mehendi, haldi, sangeet, pheras and reception each get a time, venue, Google Maps link, dress-code colours and an add-to-calendar button.</p></div>
     <div class="feature reveal"><div class="ic">✓</div><h3>RSVP for each function</h3><p>Families reply in two taps and say how many are coming to each function. You see the replies in a sheet and on WhatsApp.</p></div>
     <div class="feature reveal"><div class="ic">♡</div><h3>“Dear Sharma Family”</h3><p>Make a personal link for every household. Each one greets the family by name and fills in their RSVP form for them.</p></div>
-    <div class="feature reveal"><div class="ic">अ</div><h3>English + हिंदी</h3><p>One tap switches the whole site to Hindi, so your parents' generation can read every detail comfortably.</p></div>
+    <div class="feature reveal" id="l2-feat"><div class="ic" id="l2-ic" aria-hidden="true">अ</div><h3>English + <span class="l2w" id="l2-w">हिंदी</span></h3><p>One tap switches the whole site to Hindi, Marathi, Gujarati, Bengali, Punjabi, Tamil, Telugu, Kannada or Malayalam, so your parents' generation can read every detail comfortably.</p></div>
+    <script>
+    (function () {   // language card: cycle the second language through each script
+      var L = [['हिंदी','अ'],['मराठी','म'],['ગુજરાતી','ગ'],['বাংলা','ব'],['ਪੰਜਾਬੀ','ਪ'],['தமிழ்','த'],['తెలుగు','త'],['ಕನ್ನಡ','ಕ'],['മലയാളം','മ']];
+      var w = document.getElementById('l2-w'), ic = document.getElementById('l2-ic'), i = 0;
+      if (!w || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      setInterval(function () {
+        if (document.hidden) return;
+        w.classList.add('out'); ic.classList.add('out');
+        setTimeout(function () { i = (i + 1) % L.length; w.textContent = L[i][0]; ic.textContent = L[i][1]; w.classList.remove('out'); ic.classList.remove('out'); }, 260);
+      }, 1800);
+    })();
+    </script>
   </div>
 </div></section>
 
@@ -408,8 +421,8 @@ footer a.mail{color:var(--maroon)}
   <p class="lead" style="margin:0 auto">Start free with the Lite Invitation, live for 1 month, or pay once by UPI or card for a painted theme, live for 1 year.</p>
   <p class="offer">Wedding Season Offer: 50% off every package</p>
   <div class="prices three" style="text-align:left">
-    <div class="price reveal"><h3>Lite invitation</h3><p class="muted">A simple, clean page with all the details</p><p class="amt">Free</p><ul><li>Lite Invitation theme, English + Hindi</li><li>Each function's date, time and venue</li><li>Live for 1 month</li></ul><a class="btn ghost" href="/create/?theme=plain&amp;signup=1">Make it free →</a></div>
-    <div class="price hot reveal"><span class="badge">50% off</span><h3>Wedding website</h3><p class="muted">The interactive website you just tried, made by you in minutes</p><div class="amt-row"><p class="amt">₹999</p><s class="was" aria-label="usual price ₹1,999">₹1,999</s></div><ul><li>Any painted theme, English + Hindi</li><li>Opening animation, living scene and music</li><li>Unlimited functions with maps</li><li>RSVP for each function, replies in one place</li><li>Gallery, countdown, travel info</li><li>Your own address, live the same minute</li><li>Live for 1 year</li></ul><a class="btn" href="/create/?signup=1">Open website builder →</a></div>
+    <div class="price reveal"><h3>Lite invitation</h3><p class="muted">A simple, clean page with all the details</p><p class="amt">Free</p><ul><li>Lite Invitation theme, English + Hindi or a regional language</li><li>Each function's date, time and venue</li><li>Live for 1 month</li></ul><a class="btn ghost" href="/create/?theme=plain&amp;signup=1">Make it free →</a></div>
+    <div class="price hot reveal"><span class="badge">50% off</span><h3>Wedding website</h3><p class="muted">The interactive website you just tried, made by you in minutes</p><div class="amt-row"><p class="amt">₹999</p><s class="was" aria-label="usual price ₹1,999">₹1,999</s></div><ul><li>Any painted theme, English + Hindi or a regional language</li><li>Opening animation, living scene and music</li><li>Unlimited functions with maps</li><li>RSVP for each function, replies in one place</li><li>Gallery, countdown, travel info</li><li>Your own address, live the same minute</li><li>Live for 1 year</li></ul><a class="btn" href="/create/?signup=1">Open website builder →</a></div>
     <div class="price reveal"><span class="badge">50% off</span><h3>Specialized website</h3><p class="muted">Something only you have, designed with our specialist</p><div class="amt-row"><p class="amt">₹4,999</p><s class="was" aria-label="usual price ₹9,999">₹9,999</s></div><ul><li>Designed around your ideas and story</li><li>Custom theme, colours and artwork</li><li>Special features made to order</li><li>A specialist helps you from start to finish</li><li>Live forever</li></ul><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website" data-spec>Contact our specialist</a></div>
   </div>
 </div></section>
@@ -418,7 +431,7 @@ footer a.mail{color:var(--maroon)}
   <div class="center"><p class="kicker">Questions</p><h2>Good to <em>know</em></h2></div>
   <div class="faq">
     <details><summary>Do guests need to download an app?</summary><p>No. Your site opens in the browser from a WhatsApp link, an SMS or a QR code on your printed card, on any phone.</p></details>
-    <details><summary>Can my parents read it in Hindi?</summary><p>Yes. One tap switches every label and detail to Hindi. You can also send a link that opens in Hindi by default.</p></details>
+    <details><summary>Can my parents read it in Hindi or our own language?</summary><p>Yes. Pick Hindi, Marathi, Gujarati, Bengali, Punjabi, Tamil, Telugu, Kannada or Malayalam as your second language, and one tap switches every label and detail to it. You can also send a link that opens in that language by default.</p></details>
     <details><summary>How do I see who's coming?</summary><p>Every RSVP is saved with the family name, phone number, headcount and the functions they'll attend. You can see the replies in a Google Sheet, and each one can be forwarded to you on WhatsApp too.</p></details>
     <details><summary>Can I change details after it goes live?</summary><p>Yes. Venues change and functions move, so text edits are free until the wedding.</p></details>
     <details><summary>Is our site private?</summary><p>Wedding sites are hidden from Google, so only people with your link can find them.</p></details>
