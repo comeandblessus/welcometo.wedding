@@ -1,9 +1,0 @@
-{
-  "name": "wtw-api",
-  "private": true,
-  "type": "module",
-  "description": "Welcome To Wedding hosting API (AWS Lambda)",
-  "dependencies": {
-    "@anthropic-ai/bedrock-sdk": "1.4.0"
-  }
-}

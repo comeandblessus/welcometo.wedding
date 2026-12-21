@@ -47,8 +47,8 @@ Parameters:
     Description: usual price, shown struck through
   ImportModel:
     Type: String
-    Default: anthropic.claude-sonnet-5-5
-    Description: Claude model on Amazon Bedrock that reads invitation cards for the builder's AI import
+    Default: us.amazon.nova-pro-v1:0
+    Description: Amazon Bedrock model (inference profile) that reads invitation cards for the builder's AI import
   GoogleClientId:
     Type: String
     Default: ''
@@ -166,7 +166,7 @@ Resources:
               - { Effect: Allow, Action: [dynamodb:GetItem, dynamodb:PutItem, dynamodb:UpdateItem, dynamodb:Query, dynamodb:DeleteItem], Resource: !GetAtt Table.Arn }
               - { Effect: Allow, Action: [s3:PutObject, s3:GetObject, s3:DeleteObject], Resource: [!Sub '${Sites.Arn}/sites/*', !Sub '${Sites.Arn}/users/*', !Sub '${Sites.Arn}/pending/*'] }
               - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt Sites.Arn }
-              - { Effect: Allow, Action: bedrock-mantle:CreateInference, Resource: '*' }   # Claude on Bedrock, for the AI import
+              - { Effect: Allow, Action: bedrock:InvokeModel, Resource: [!Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-*', !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-*'] }   # Nova on Bedrock, for the AI import
               - { Effect: Allow, Action: cloudfront:CreateInvalidation, Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CDN}' }
 
   ApiLogs:
