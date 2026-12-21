@@ -116,9 +116,8 @@ section{padding:6rem 0}
 .temple-picks{display:flex;flex-wrap:wrap;gap:.35rem;margin:.2rem 0 .3rem}
 .temple-picks button{font:inherit;font-size:.78rem;padding:.3rem .65rem;min-height:32px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .temple-picks button[aria-checked=true]{background:var(--maroon);border-color:var(--maroon);color:#fbefd9}
-.temple-acts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.9rem;width:100%;max-width:440px;align-self:center}
+.temple-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:.6rem;margin-top:auto;padding-top:.9rem;width:100%;max-width:440px;align-self:center}
 .temple-acts .btn{margin-top:0;min-height:48px;padding:.7rem 1rem;font-size:.72rem;white-space:nowrap}
-@media (max-width:380px){.temple-acts{grid-template-columns:1fr}}
 .temple-music{display:flex;align-items:center;gap:.75rem;width:100%;max-width:440px;align-self:center;margin-top:.5rem;padding:.55rem .9rem .55rem .55rem;border:1px solid var(--line);border-radius:99px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
 .temple-music:hover{border-color:var(--gold)}
 .temple-music .tm-play{flex:none;width:40px;height:40px;border-radius:50%;background:var(--maroon);position:relative;transition:transform .2s}
@@ -210,9 +209,6 @@ footer a.mail{color:var(--maroon)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}.reveal{opacity:1;transform:none}}
 
 /* ---------- UX round (Codex review) ---------- */
-.theme-acts{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-top:.4rem}
-.linkbtn.use{font-size:.85rem;color:var(--maroon);text-decoration:none;font-weight:500;padding:.5rem 0}
-.temple-acts .linkbtn.use{display:block;margin-bottom:.3rem}
 .spec{margin:auto;border:0;padding:2rem 1.6rem 1.6rem;border-radius:22px;width:min(640px,calc(100vw - 2rem));max-height:calc(100dvh - 2rem);overflow:auto;background:radial-gradient(circle at 50% 0,#6b1622,#3a0911 75%);color:#f6e7c8;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .spec::backdrop{background:rgba(30,8,12,.6);backdrop-filter:blur(3px)}
 .spec h2{color:#f6e7c8;font-size:clamp(1.6rem,4.5vw,2.3rem);margin:.2rem 0 .5rem}
@@ -256,7 +252,7 @@ footer a.mail{color:var(--maroon)}
   .theme-body h3{font-size:1.25rem}
   .theme-body>p:not(.ritual):not(.pick-lbl){display:none}
   .theme-body p.ritual{font-size:.82rem}
-  .theme-acts .btn{padding:.55rem .9rem;font-size:.66rem}
+  .temple-acts .btn{padding:.55rem .5rem;font-size:.62rem;letter-spacing:.1em;min-height:44px;white-space:normal;line-height:1.25}
   #temple-card,#dest-card{grid-column:1/-1}
   #dest-card .preview .crest.scene{height:130px}
 }
@@ -313,21 +309,21 @@ footer a.mail{color:var(--maroon)}
     </article>
     <article class="theme reveal">
       <div class="preview p-royal"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/royal-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/royal-night-sm.webp" alt="" loading="lazy"></div><small>Together with their families</small><span class="n">Riddhi &amp; Yash</span><span class="d">14 · 02 · 2027</span><small>Udaipur</small></div>
-      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><p class="ritual">🏮 Guests release sky lanterns over a palace that lights up</p><div class="theme-acts"><a class="btn ghost" href="/riddhi-yash/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=royal&amp;signup=1">Use this theme →</a></div></div>
+      <div class="theme-body"><h3>Royal Rajputana</h3><p>Deep maroon and gold under a jharokha arch. Made for palace weddings and grand five-day celebrations.</p><p class="ritual">🏮 Guests release sky lanterns over a palace that lights up</p><div class="temple-acts"><a class="btn" href="/create/?theme=royal&amp;signup=1">Use this theme <span aria-hidden="true">→</span></a><a class="btn ghost" href="/riddhi-yash/?to=Your%20Family">Open live demo</a></div></div>
     </article>
     <article class="theme reveal">
       <div class="preview p-marigold"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/marigold-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/marigold-night-sm.webp" alt="" loading="lazy"></div><small>Shaadi di khushiyan</small><span class="n">Ananya &amp; Kabir</span><span class="d">21 · 11 · 2027</span><small>Amritsar</small></div>
-      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><p class="ritual">🥁 Guests play a real dhol and set off a bhangra beat</p><div class="theme-acts"><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=marigold&amp;signup=1">Use this theme →</a></div></div>
+      <div class="theme-body"><h3>Marigold Mela</h3><p>Genda-phool torans, haldi yellow and rani pink. Loud, joyful and built for the dhol.</p><p class="ritual">🥁 Guests play a real dhol and set off a bhangra beat</p><div class="temple-acts"><a class="btn" href="/create/?theme=marigold&amp;signup=1">Use this theme <span aria-hidden="true">→</span></a><a class="btn ghost" href="/ananya-kabir/?to=Your%20Family">Open live demo</a></div></div>
     </article>
     <article class="theme reveal" id="ivory-card">
       <div class="preview p-ivory"><div class="crest scene" aria-hidden="true"><img src="/assets/scenes/ivory-sm.webp" alt="" loading="lazy"><img class="n" src="/assets/scenes/ivory-night-sm.webp" alt="" loading="lazy"></div><small>A small wedding in Goa</small><span class="n">Sakshi &amp; Dev</span><span class="d">06 · 03 · 2027</span><small>Assagao</small></div>
-      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🕊️ Guests release white doves from the arch over the sea</p><div class="theme-acts"><a class="btn ghost" href="/sakshi-dev/?to=Your%20Family">Try the demo</a><a class="linkbtn use" href="/create/?theme=ivory&amp;signup=1">Use this theme →</a></div></div>
+      <div class="theme-body"><h3>Ivory Bloom</h3><p>Soft pastels and a quiet arch. Perfect for intimate and destination weddings.</p><p class="ritual">🕊️ Guests release white doves from the arch over the sea</p><div class="temple-acts"><a class="btn" href="/create/?theme=ivory&amp;signup=1">Use this theme <span aria-hidden="true">→</span></a><a class="btn ghost" href="/sakshi-dev/?to=Your%20Family">Open live demo</a></div></div>
     </article>
     <article class="theme reveal" id="dest-card">
       <div class="preview p-dest"><div class="crest scene" aria-hidden="true"><img id="dest-img" src="/assets/scenes/udaipur-sm.webp" alt="" loading="lazy"><img class="n" id="dest-img-n" src="/assets/scenes/udaipur-night-sm.webp" alt="" loading="lazy"></div><small>Pack your bags</small><span class="n">Meera &amp; Aditya</span><span class="d">13 · 02 · 2027</span><small id="dest-city">Udaipur</small></div>
       <div class="theme-body"><h3>Destination Wedding</h3><p>Opens like an airmail envelope, then walks your guests into the place you chose: Goa, the Alps, Udaipur, Kerala, Rishikesh, the Andamans or Mussoorie.</p><p class="ritual" id="dest-ritual">🪔 Guests float diyas on Lake Pichola</p><p class="pick-lbl">Choose your destination:</p>
         <div class="dest-picks" role="radiogroup" aria-label="Choose a destination" id="dest-picks"><button type="button" role="radio" data-d="goa" aria-checked="false">Goa</button><button type="button" role="radio" data-d="swiss" aria-checked="false">Switzerland</button><button type="button" role="radio" data-d="udaipur" aria-checked="true">Udaipur</button><button type="button" role="radio" data-d="kerala" aria-checked="false">Kerala</button><button type="button" role="radio" data-d="rishikesh" aria-checked="false">Rishikesh</button><button type="button" role="radio" data-d="andaman" aria-checked="false">Andaman</button><button type="button" role="radio" data-d="mussoorie" aria-checked="false">Mussoorie</button></div>
-        <div class="theme-acts"><a class="btn ghost" id="dest-demo" href="/meera-aditya/?dest=udaipur&amp;to=Your%20Family">Try the demo</a><a class="linkbtn use" id="dest-use" href="/create/?dest=udaipur&amp;signup=1">Use this theme →</a></div></div>
+        <div class="temple-acts"><a class="btn" id="dest-use" href="/create/?dest=udaipur&amp;signup=1">Use this theme <span aria-hidden="true">→</span></a><a class="btn ghost" id="dest-demo" href="/meera-aditya/?dest=udaipur&amp;to=Your%20Family">Open live demo</a></div></div>
     </article>
     <script>
     (function () {   // destination card: switch the place shown, its ritual and the demo link
