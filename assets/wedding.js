@@ -16,9 +16,10 @@
   if (lang !== 'en' && lang !== 'hi') lang = 'en';
   if (W.hindi === false) lang = 'en';   // English-only site
   // plain (shown as "Lite Invitation"): the free theme. Just the details on a clean page: no opening, painted scene,
-  // petals, sparkles, music or RSVP
+  // petals, sparkles, music, RSVP, maps, countdown, family contacts or personal greeting
   var PLAIN = W.theme === 'plain';
-  if (PLAIN) { W.music = ''; W.ambientPetals = 0; W.skipIntro = true; }
+  // the free Lite Invitation also leaves out maps, the countdown, family contacts and the personal "Dear …" greeting
+  if (PLAIN) { W.music = ''; W.ambientPetals = 0; W.skipIntro = true; W.contacts = []; (W.events || []).forEach(function (e) { delete e.map; }); guest = ''; }
   var revealed = PLAIN || get('revealed') === '1';
   var root, cdTimer;
 
@@ -192,7 +193,7 @@
       (revealed ? '' : '<canvas class="scratch" tabindex="0" aria-hidden="true" title="' + esc(u('scratch')) + '"></canvas><span class="scratch-hint" aria-hidden="true"></span>') + '</div>' +
       '<p class="city">' + te(W.city) + '</p>' +
       (W.theme === 'temple' && T ? '<p class="temple-cap">' + u('inspired') + ' ' + te(T.list[templeId].name) + ', ' + te(T.list[templeId].place) + '</p>' : '') +
-      '<div class="countdown" id="countdown" aria-live="off"></div>' +
+      (PLAIN ? '' : '<div class="countdown" id="countdown" aria-live="off"></div>') +
       (liveEvent() ? '<a class="live-pill" href="#events"><i></i>' + te(liveEvent().name) + ' ' + u('liveBanner') + ' \u00b7 ' + u('seeWhere') + ' \u2192</a>' : '') +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
       (W.theme !== 'ivory' && W.theme !== 'destination' && !PLAIN ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
@@ -391,6 +392,7 @@
 
   function countdown() {
     var el = document.getElementById('countdown'), keys = ['days', 'hours', 'mins'], last = [];
+    if (!el) return;
     el.innerHTML = keys.map(function (k) { return '<div><span class="num"></span><small>' + u(k) + '</small></div>'; }).join('');
     var nums = el.querySelectorAll('.num');
     function tick() {
