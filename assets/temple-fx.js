@@ -133,7 +133,7 @@
     '.tfx.s-kolam .tfx-kolam path{stroke-dashoffset:0}.tfx.s-kolam .tfx-kolam circle{opacity:1}',
     '.tfx-enter{margin-top:1.3rem;pointer-events:auto;border:1px solid rgba(246,217,138,.6);background:none;color:#f6d98a;border-radius:99px;padding:.65rem 1.4rem;font:400 .74rem/1 Jost,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity 1s ease}',
     '.tfx.s-cta .tfx-enter{opacity:1}',
-    'html[lang=hi] .tfx-reveal small,html[lang=hi] .tfx-place,html[lang=hi] .tfx-open,html[lang=hi] .tfx-enter{letter-spacing:.04em}',
+    'html:not([lang=en]) .tfx-reveal small,html:not([lang=en]) .tfx-place,html:not([lang=en]) .tfx-open,html:not([lang=en]) .tfx-enter{letter-spacing:.04em}',
     /* on-site extras */
     'body[data-theme=temple] .temple-crest{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     'body[data-theme=temple] .temple-crest::before{content:"";position:absolute;left:50%;top:55%;width:440px;height:440px;margin:-220px 0 0 -220px;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(200,150,46,.28) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,#000 0 10%,transparent 62%);mask:radial-gradient(circle,#000 0 10%,transparent 62%);animation:tfxSpin 60s linear infinite}',
@@ -141,7 +141,7 @@
     'body[data-theme=temple] .temple-crest:active .temple-art{transform:scale(.97)}',
     '.temple-art{transition:transform .2s}',
     '.tfx-offer{display:block;margin:-.2rem auto .8rem;border:0;background:none;font:italic .95rem "Cormorant Garamond",Georgia,serif;color:var(--muted);cursor:pointer;animation:tfxPulseT 2.6s ease-in-out infinite}',
-    'html[lang=hi] .tfx-offer{font-style:normal}',
+    'html:not([lang=en]) .tfx-offer{font-style:normal}',
     '@keyframes tfxPulseT{0%,100%{opacity:.6}50%{opacity:1}}',
     '.tfx-lanterns{position:absolute;inset:0;pointer-events:none;overflow:hidden}',
     '.tfx-lantern{position:absolute;bottom:-60px;width:22px;height:30px;border-radius:40% 40% 20% 20%;background:linear-gradient(#ffd27a,#f08a24);box-shadow:0 0 18px 6px rgba(255,170,60,.45);opacity:.85;animation:tfxRise var(--d) linear var(--dl) infinite}',

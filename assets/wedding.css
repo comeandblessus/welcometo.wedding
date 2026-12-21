@@ -1,10 +1,11 @@
+:root{--l2f:'Tiro Devanagari Hindi'}
 /* Welcome To Wedding — wedding site template (themes: royal, marigold, ivory, destination, temple, plain) */
 :root{
   --bg:#f8f4ee;--bg2:#efe8de;--ink:#2f2a26;--muted:#7c7067;--accent:#9b7a5a;--accent2:#c48e86;
   --card:#fff;--line:#e4d9cb;--petal:#e8b4ad;--btn-ink:#fff;
   --env:#e9dfd1;--env-flap:#dfd2c0;--seal:#9b4d4a;--seal-ink:#f8e9d2;--intro-bg:#efe8de;
-  --display:'Cormorant Garamond','Tiro Devanagari Hindi',Georgia,serif;
-  --script:'Great Vibes','Tiro Devanagari Hindi',cursive;
+  --display:'Cormorant Garamond',var(--l2f),Georgia,serif;
+  --script:'Great Vibes',var(--l2f),cursive;
   --sans:'Jost','Noto Sans Devanagari',system-ui,sans-serif;
 }
 body[data-theme=royal]{
@@ -18,7 +19,7 @@ body[data-theme=plain]{
   --bg:#ffffff;--bg2:#f6f6f4;--ink:#222222;--muted:#6b6b6b;--accent:#444444;--accent2:#9a9a9a;
   --card:#ffffff;--line:#e3e3e3;--petal:#dddddd;--btn-ink:#ffffff;
   --env:#f2f2f2;--env-flap:#e8e8e8;--seal:#333333;--seal-ink:#ffffff;--intro-bg:#ffffff;
-  --script:'Cormorant Garamond','Tiro Devanagari Hindi',Georgia,serif;
+  --script:'Cormorant Garamond',var(--l2f),Georgia,serif;
 }
 body[data-theme=plain] .hero-art,body[data-theme=plain] .dust,body[data-theme=plain] .diyas,body[data-theme=plain] .petal,body[data-theme=plain] .spark,body[data-theme=plain] .scroll-cue::after{display:none!important}
 body[data-theme=plain] .hero{min-height:88svh}
@@ -56,7 +57,7 @@ body{font-family:var(--sans);font-weight:300;font-size:17px;color:var(--ink);bac
 body.locked{overflow:hidden}
 img{max-width:100%;display:block}
 a{color:inherit}
-:lang(hi) body,html[lang=hi] body{font-size:18px}
+html:not([lang=en]) body{font-size:18px}
 
 /* ---------- Intro / envelope ---------- */
 .intro{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;background:var(--intro-bg);padding:2rem 1rem;text-align:center;transition:opacity .9s ease,visibility .9s}
@@ -122,7 +123,7 @@ a{color:inherit}
 .names{font-family:var(--script);font-weight:400;font-size:clamp(3.6rem,15vw,6.4rem);line-height:1;margin:.8rem 0 .4rem;color:var(--ink)}
 .names span{display:block}
 .names .amp{display:block;font-family:var(--display);font-style:italic;font-size:.42em;color:var(--accent);margin:.15em 0}
-html[lang=hi] .names{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(3rem,12vw,5rem);line-height:1.25}
+html:not([lang=en]) .names{font-family:var(--l2f),serif;font-size:clamp(3rem,12vw,5rem);line-height:1.25}
 .invite-line{font-family:var(--display);font-size:1.25rem;font-style:italic;color:var(--muted)}
 .scratch-wrap{position:relative;width:min(280px,80vw);margin:2rem auto 1.2rem;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
 .scratch-date{padding:1.1rem 1rem;display:flex;flex-direction:column;align-items:center;font-family:var(--display)}
@@ -145,7 +146,7 @@ html[lang=hi] .names{font-family:'Tiro Devanagari Hindi',serif;font-size:clamp(3
 .portrait>*{width:100%;height:100%;object-fit:cover;object-position:50% 15%;border-radius:999px 999px 8px 8px}
 .ph{display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 22%,var(--bg)),color-mix(in srgb,var(--accent2) 26%,var(--bg)));color:var(--accent);font-family:var(--script);font-size:3.2rem}
 .person h3{font-family:var(--script);font-weight:400;font-size:2.4rem;line-height:1.1;color:var(--accent)}
-html[lang=hi] .person h3{font-family:'Tiro Devanagari Hindi',serif;font-size:1.9rem}
+html:not([lang=en]) .person h3{font-family:var(--l2f),serif;font-size:1.9rem}
 .person p{font-size:.92rem;color:var(--muted)}
 .couple-amp{font-family:var(--script);font-size:3rem;color:var(--accent);align-self:center}
 .story{max-width:620px;margin:2.5rem auto 0;font-family:var(--display);font-size:1.3rem;line-height:1.6}
@@ -356,7 +357,7 @@ body[data-theme=ivory] .spark{background:var(--accent)}
 .event.past.in{opacity:.62}
 @keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 .live-pill{display:flex;width:max-content;max-width:100%;margin:1.2rem auto 0;align-items:center;gap:.5rem;padding:.55rem 1.1rem;border-radius:99px;background:#d62f2f;color:#fff;text-decoration:none;font-size:.85rem;box-shadow:0 10px 24px -10px rgba(214,47,47,.7)}
-html[lang=hi] .ev-badge{letter-spacing:.02em}
+html:not([lang=en]) .ev-badge{letter-spacing:.02em}
 
 /* ---------- Livestream ---------- */
 .stream{display:grid;grid-template-columns:auto 1fr;gap:1.4rem;align-items:center;text-align:left;margin-top:1.6rem;padding:1.6rem;border-radius:20px;border:1px dashed var(--accent);background:var(--card)}
@@ -413,9 +414,9 @@ body.card-mode{overflow:hidden}
 }
 
 /* Devanagari: letter-spacing breaks conjuncts and there is no true italic */
-html[lang=hi] :is(.kicker,.city,.sd-wk,.countdown small,.scroll-cue,.field>span,.ev-kicker,.ev-meta .lbl,.intro-hint,.nav-links,.btn,.env-card small,.foot .tag){letter-spacing:.02em;text-transform:none}
-html[lang=hi] :is(.kicker,.ev-kicker,.field>span,.ev-meta .lbl){font-size:.85rem}
-html[lang=hi] :is(.invite-line,.ev-local,.gallery figcaption){font-style:normal}
+html:not([lang=en]) :is(.kicker,.city,.sd-wk,.countdown small,.scroll-cue,.field>span,.ev-kicker,.ev-meta .lbl,.intro-hint,.nav-links,.btn,.env-card small,.foot .tag){letter-spacing:.02em;text-transform:none}
+html:not([lang=en]) :is(.kicker,.ev-kicker,.field>span,.ev-meta .lbl){font-size:.85rem}
+html:not([lang=en]) :is(.invite-line,.ev-local,.gallery figcaption){font-style:normal}
 body[data-theme=marigold] .hero{padding-top:10rem}
 
 /* ---------- Temple theme: one of 7 temple silhouettes (assets/temples.js), temple bells, zari bands ---------- */
@@ -433,7 +434,7 @@ body[data-theme=temple] .hero{padding-top:5.5rem;background:linear-gradient(180d
 .temple-crest .temple-art path,.temple-crest .temple-art rect,.temple-crest .temple-art ellipse,.temple-crest .temple-art circle{stroke:#a87a1c}
 .hero-art .bells{position:absolute;top:0;left:0;right:0;height:62px;background:repeat-x 50% 0/auto 62px}
 .temple-cap{margin-top:.5rem;font-family:var(--display);font-style:italic;font-size:.95rem;color:var(--muted)}
-html[lang=hi] .temple-cap{font-style:normal}
+html:not([lang=en]) .temple-cap{font-style:normal}
 body[data-theme=temple] .petal{border:1px solid #e9dcc0;width:9px;height:12px;opacity:.95}
 body[data-theme=temple] .sec::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
   background:linear-gradient(var(--accent),var(--accent)) 0 0/100% 3px no-repeat,

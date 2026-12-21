@@ -158,10 +158,10 @@
     '.tlv-prop:focus-visible{outline:2px solid #c8962e;outline-offset:4px;border-radius:8px}',
     '.tlv-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.55rem .7rem;margin:.2rem auto .3rem;max-width:36rem}',
     '.tlv-hint{flex-basis:100%;text-align:center;font:italic .95rem "Cormorant Garamond",Georgia,serif;color:var(--muted)}',
-    'html[lang=hi] .tlv-hint{font-style:normal;font-size:.88rem}',
+    'html:not([lang=en]) .tlv-hint{font-style:normal;font-size:.88rem}',
     '.tlv-seg{display:inline-flex;border:1px solid rgba(168,122,28,.45);border-radius:99px;padding:3px;background:rgba(255,250,238,.6)}',
     '.tlv-seg button,.tlv-act{border:0;background:none;font:400 .74rem/1 Jost,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#7a5418;padding:.5rem .85rem;min-height:38px;border-radius:99px;cursor:pointer}',
-    'html[lang=hi] .tlv-seg button,html[lang=hi] .tlv-act{letter-spacing:.03em;font-size:.82rem}',
+    'html:not([lang=en]) .tlv-seg button,html:not([lang=en]) .tlv-act{letter-spacing:.03em;font-size:.82rem}',
     '.tlv-seg button[aria-pressed=true]{background:#7a1f12;color:#fbefd9}',
     '.tlv-act{--pr:0;position:relative;border:1px solid rgba(168,122,28,.55);background:conic-gradient(rgba(242,169,0,.35) calc(var(--pr) * 1turn),rgba(255,250,238,.6) 0)}',
     '.tlv-act[aria-pressed=true]{color:#3a0b05;border-color:#c8962e}',
@@ -169,7 +169,7 @@
     'body[data-theme=royal] .tlv-act{background:conic-gradient(rgba(242,169,0,.45) calc(var(--pr) * 1turn),rgba(40,8,10,.35) 0)}body[data-theme=royal] .tlv-seg button[aria-pressed=true]{background:#e9c46a;color:#3a0b05}',
     '.tlv-msg{min-height:1.4em;text-align:center;font:italic 1.05rem "Cormorant Garamond",Georgia,serif;color:var(--accent);margin:.1rem 0 .2rem;opacity:0;transition:opacity .8s}',
     '.tlv-msg.on{opacity:1}',
-    'html[lang=hi] .tlv-msg{font-style:normal}',
+    'html:not([lang=en]) .tlv-msg{font-style:normal}',
     'body.opening .tlv{animation:rise 1.4s .2s both}',
     '@media (prefers-reduced-motion:reduce){.tlv-float,.tlv-halo,.tlv-shine::before,.tlv-sky.n i{animation:none}}'
   ].join('\n');

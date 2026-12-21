@@ -41,7 +41,7 @@
 - Scratch-to-reveal date card and a live countdown
 - A card for every function: IST time, the guest's local time when they're abroad, venue, Maps link, dress-code colours, Google Calendar and .ics buttons
 - RSVP for each function with headcount, no login, remembered on the device, sent to a Google Sheet and/or WhatsApp
-- English ⇄ हिंदी toggle; `?lang=hi` opens the site in Hindi
+- English ⇄ second-language toggle: Hindi by default, or Marathi, Gujarati, Bengali, Punjabi, Tamil, Telugu, Kannada or Malayalam (`WEDDING.lang2`; those sites also load `assets/langs.js`). `?lang=hi` (or the site's language code) opens it in that language
 - `?to=Sharma%20Family` greets the family by name and pre-fills their RSVP
 - `noindex` on every wedding page; `prefers-reduced-motion` is respected
 - Linking to a section (for example `#rsvp`) skips the envelope and jumps straight there
@@ -60,7 +60,7 @@
 Couples design their own site at https://welcometo.wedding/create/ :
 
 1. **Theme**: Royal, Marigold, Ivory or Sacred Temple (with the 7 temples), and music.
-2. **Couple**: names, parents, date and muhurat time, city, blessing line, optional Hindi, portraits.
+2. **Couple**: names, parents, date and muhurat time, city, blessing line, an optional second language (written automatically from the English), portraits.
 3. **Functions**: one tap adds Mehendi, Haldi, Sangeet, Baraat, Pheras, Anand Karaj, Nikah, Muhurtham, Reception…, each with venue, map, dress-code colours and notes.
 4. **Story**: a few lines and up to 8 gallery photos (resized on the device and embedded).
 5. **Guests**: RSVP deadline, WhatsApp number or Google Sheet, family contacts, travel notes, livestream link.

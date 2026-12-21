@@ -1,7 +1,9 @@
 /* welcometo.wedding — wedding site engine.
  * A wedding page sets window.WEDDING (see /riddhi-yash/index.html for the full shape)
  * and loads this file. Text fields may be a plain string or {en:'…', hi:'…'}.
- * Guest links: ?to=Sharma%20Family greets the guest by name.  ?lang=hi opens in Hindi.
+ * The second language is Hindi unless WEDDING.lang2 names another (mr gu bn pa ta te kn ml; text then sits under that
+ * code, and /assets/langs.js must load first for the site's own words).
+ * Guest links: ?to=Sharma%20Family greets the guest by name.  ?lang=hi (or the site's lang2) opens in that language.
  */
 (function () {
   'use strict';
@@ -12,8 +14,18 @@
   var AB = (window.WTW_BASE || '').replace(/\/$/, '');   // asset base ('' here, the full origin on a couple's own domain)
   var params = new URLSearchParams(location.search);
   var guest = (params.get('to') || '').trim().slice(0, 60);
+  // the second language: [button label, locale, font family, Google Fonts name ('' = already in the page)]
+  var LANGS = { hi: ['हिंदी', 'hi-IN', 'Tiro Devanagari Hindi', ''], mr: ['मराठी', 'mr-IN', 'Tiro Devanagari Marathi', 'Tiro+Devanagari+Marathi'],
+    gu: ['ગુજરાતી', 'gu-IN', 'Noto Serif Gujarati', 'Noto+Serif+Gujarati:wght@400;600'], bn: ['বাংলা', 'bn-IN', 'Tiro Bangla', 'Tiro+Bangla'],
+    pa: ['ਪੰਜਾਬੀ', 'pa-IN', 'Tiro Gurmukhi', 'Tiro+Gurmukhi'], ta: ['தமிழ்', 'ta-IN', 'Tiro Tamil', 'Tiro+Tamil'], te: ['తెలుగు', 'te-IN', 'Tiro Telugu', 'Tiro+Telugu'],
+    kn: ['ಕನ್ನಡ', 'kn-IN', 'Tiro Kannada', 'Tiro+Kannada'], ml: ['മലയാളം', 'ml-IN', 'Noto Serif Malayalam', 'Noto+Serif+Malayalam:wght@400;600'] };
+  var L2 = LANGS[W.lang2] ? W.lang2 : 'hi';
   var lang = params.get('lang') || get('lang') || W.defaultLang || 'en';
-  if (lang !== 'en' && lang !== 'hi') lang = 'en';
+  if (lang !== 'en' && lang !== L2) lang = 'en';
+  if (L2 !== 'hi') {   // that language's font, and the script's letters in every font stack
+    document.documentElement.style.setProperty('--l2f', "'" + LANGS[L2][2] + "'");
+    if (!document.querySelector('link[href*="' + LANGS[L2][3].split(':')[0] + '"]')) { var fl = document.createElement('link'); fl.rel = 'stylesheet'; fl.href = 'https://fonts.googleapis.com/css2?family=' + LANGS[L2][3] + '&display=swap'; document.head.appendChild(fl); }
+  }
   if (W.hindi === false) lang = 'en';   // English-only site
   // plain (shown as "Lite Invitation"): the free theme. Just the details on a clean page: no opening, painted scene,
   // petals, sparkles, music, RSVP, maps, countdown, family contacts or personal greeting
@@ -84,19 +96,20 @@
       waRsvp: 'आर.एस.वी.पी.', attending: 'आ रहे हैं', notAttending: 'नहीं आ पाएँगे', guests: 'मेहमान', fns: 'समारोह'
     }
   };
+  if (L2 !== 'hi') UI[L2] = (window.WTW_LANGS || {})[L2] || {};   // words from /assets/langs.js; English for anything missing
 
   /* ---------- helpers ---------- */
   function t(v) { if (v == null) return ''; if (typeof v !== 'object') return String(v); return v[lang] || v.en || ''; }
-  function u(k) { return UI[lang][k] != null ? UI[lang][k] : UI.en[k]; }
+  function u(k) { var d = UI[lang] || {}; return d[k] != null ? d[k] : UI.en[k]; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function te(v) { return esc(t(v)); }
   function key(k) { return 'wtw:' + W.slug + ':' + k; }
   function get(k) { try { return localStorage.getItem(key(k)); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(key(k), v); } catch (e) {} }
-  function locale() { return lang === 'hi' ? 'hi-IN' : 'en-IN'; }
+  function locale() { return lang === 'en' ? 'en-IN' : LANGS[lang][1] + '-u-nu-latn'; }   // dates in the language, digits as 0-9
   function fmt(d, o, tz) { o = Object.assign({ timeZone: tz || TZ }, o); return new Intl.DateTimeFormat(locale(), o).format(d); }
   function time(d, tz) { return fmt(d, { hour: 'numeric', minute: '2-digit' }, tz); }
-  function digits(n) { return lang === 'hi' ? n.toLocaleString('hi-IN', { useGrouping: false }) : String(n); }
+  function digits(n) { return lang !== 'en' ? n.toLocaleString(locale(), { useGrouping: false }) : String(n); }
   function endOf(ev) { return ev.end ? new Date(ev.end) : new Date(new Date(ev.start).getTime() + 3 * 36e5); }
   function wa(num, text) { return 'https://wa.me/' + (num ? String(num).replace(/\D/g, '') : '') + '?text=' + encodeURIComponent(text); }
   var localTZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return TZ; } })();
@@ -174,7 +187,7 @@
       '<div class="nav-links"><a href="#events">' + n[0] + '</a><a href="#story">' + n[1] + '</a>' +
       (W.travel && W.travel.length ? '<a href="#travel">' + n[2] + '</a>' : '') + (PLAIN ? '' : '<a href="#rsvp">' + n[3] + '</a>') + '</div>' +
       '<div class="nav-tools">' +
-      (W.hindi === false ? '' : '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? 'hi' : 'en') + '">' + (lang === 'en' ? 'हिंदी' : 'English') + '</button>') + '</div></nav>';
+      (W.hindi === false ? '' : '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? L2 : 'en') + '">' + (lang === 'en' ? LANGS[L2][0] : 'English') + '</button>') + '</div></nav>';
   }
 
   function heroHtml() {
@@ -384,7 +397,7 @@
     var sc = root.querySelector('.scene-crest');
     if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(SK), { petals: petals, sparks: sparks });
     observe();
-    if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? 'hi' : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
+    if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? L2 : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
     root.querySelector('#share-btn').onclick = share;
     var rb = root.querySelector('#replay-btn');
     if (rb) rb.onclick = function () { var q = new URLSearchParams(location.search); q.set('intro', '1'); q.delete('skip'); location.href = location.pathname + '?' + q.toString(); };
@@ -815,15 +828,15 @@
       var room = H2 - 150 - y - 330 - list.length * rowH;
       if (img && room > 120) { var ih = Math.min(380, room), iw = Math.min(W2 - 200, ih * img.width / img.height); ih = iw * img.height / img.width; g.drawImage(img, (W2 - iw) / 2, y, iw, ih); y += ih + 46; }
       g.textAlign = 'center'; g.fillStyle = muted; g.font = '500 30px Jost, sans-serif'; g.fillText(u('keepTitle').toUpperCase(), W2 / 2, y); y += 70;
-      g.fillStyle = acc; g.font = '64px "Great Vibes", "Tiro Devanagari Hindi", cursive'; g.fillText(p.invitedAs || p.name, W2 / 2, y); y += 56;
-      var forLine = function () { g.fillStyle = muted; g.font = 'italic 34px "Cormorant Garamond", "Tiro Devanagari Hindi", serif'; g.fillText(u('keepFor'), W2 / 2, y); };
-      var names = function () { g.fillStyle = ink; g.font = '600 58px "Cormorant Garamond", "Tiro Devanagari Hindi", serif'; g.fillText(t(bride.name) + ' & ' + t(groom.name), W2 / 2, y); };
+      g.fillStyle = acc; g.font = '64px "Great Vibes", "' + LANGS[L2][2] + '", cursive'; g.fillText(p.invitedAs || p.name, W2 / 2, y); y += 56;
+      var forLine = function () { g.fillStyle = muted; g.font = 'italic 34px "Cormorant Garamond", "' + LANGS[L2][2] + '", serif'; g.fillText(u('keepFor'), W2 / 2, y); };
+      var names = function () { g.fillStyle = ink; g.font = '600 58px "Cormorant Garamond", "' + LANGS[L2][2] + '", serif'; g.fillText(t(bride.name) + ' & ' + t(groom.name), W2 / 2, y); };
       // English: "at the wedding of Riddhi & Yash"; Hindi: "लक्ष्मी & कार्तिक के शुभ विवाह में"
-      if (lang === 'hi') { y += 14; names(); y += 52; forLine(); y += 58; } else { forLine(); y += 70; names(); y += 60; }
+      if (lang !== 'en') { y += 14; names(); y += 52; forLine(); y += 58; } else { forLine(); y += 70; names(); y += 60; }
       g.strokeStyle = acc; g.beginPath(); g.moveTo(W2 / 2 - 120, y); g.lineTo(W2 / 2 + 120, y); g.stroke(); y += 60;
       list.forEach(function (e) {
         var sd = new Date(e.start);
-        g.fillStyle = ink; g.font = '600 38px "Cormorant Garamond", "Tiro Devanagari Hindi", serif'; g.fillText(t(e.name), W2 / 2, y); y += 40;
+        g.fillStyle = ink; g.font = '600 38px "Cormorant Garamond", "' + LANGS[L2][2] + '", serif'; g.fillText(t(e.name), W2 / 2, y); y += 40;
         g.fillStyle = muted; g.font = '28px Jost, "Noto Sans Devanagari", sans-serif';
         g.fillText(fmt(sd, { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + time(sd) + ' \u00b7 ' + t(e.venue), W2 / 2, y, W2 - 200); y += rowH - 40;
       });
