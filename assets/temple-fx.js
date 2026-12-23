@@ -359,7 +359,7 @@
     el.addEventListener('click', function (e) { if (!finished && el.classList.contains('s-reveal') && !e.target.closest('.tfx-skip')) finish(); });
     el.querySelector('.tfx-skip').addEventListener('click', function (e) { e.stopPropagation(); finish(); });
     el.addEventListener('keydown', function (e) { if (!finished && e.key === 'Escape') finish(); });
-    el.querySelector('.tfx-open').focus({ preventScroll: true });
+    if (sc.auto) sc.auto(el, open); else el.querySelector('.tfx-open').focus({ preventScroll: true });
     return true;
   }
 

@@ -689,7 +689,7 @@
         svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp',
         scene: templeScene(templeId), golden: templeId === 'golden', still: still,
         settle: function (el) { settle(el, again); }, onSeen: markSeen,
-        onOpen: function () { markSeen(); if (W.music) toggleMusic(true); }
+        onOpen: function () { markSeen(); if (W.music && !AUTO) toggleMusic(true); }, auto: AUTO ? autoOpen : null
       });
     }
     return gate(GATES[W.theme], still, again);
@@ -812,7 +812,7 @@
     function open() {
       if (opened) return; opened = true; markSeen();
       var sr = el.querySelector('.gate-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 40);
-      if (W.music) toggleMusic(true);
+      if (W.music && !AUTO) toggleMusic(true);
       var wk = aim();
       el.classList.add('s-open');
       later(1350, function () { el.classList.add('s-enter'); petals(26, false); });
@@ -823,7 +823,15 @@
     el.querySelector('.gate-skip').onclick = function (e) { e.stopPropagation(); finish(); };
     el.addEventListener('click', function (e) { if (!done && el.classList.contains('s-reveal') && !e.target.closest('.gate-skip')) finish(); });
     el.addEventListener('keydown', function (e) { if (!done && e.key === 'Escape') finish(); });
-    el.querySelector('.gate-open').focus({ preventScroll: true });
+    if (AUTO) autoOpen(el, open); else el.querySelector('.gate-open').focus({ preventScroll: true });
+  }
+  // ?auto=1 (the homepage's phone demo): the opening plays by itself, silently, once the phone is on screen
+  var AUTO = params.has('auto');
+  function autoOpen(el, open) {
+    var go = function () { setTimeout(open, 1100); };
+    if (!window.IntersectionObserver) return go();
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); go(); } }, { threshold: .5 });
+    io.observe(el);
   }
 
   // aim the glide at the point where the aisle meets the arch: the painting is shown like background-size:cover, so map
