@@ -20,6 +20,8 @@
 //   POST /project/delete {session, id}
 //   POST /import {session, files?: [{type, data(base64)}], text?}   Amazon Nova Pro fills the builder from a card photo, screenshot, note, PDF or text (10/day)
 //   POST /pay/order {session, slug}        Razorpay order for publishing this address (price set on the server)
+//   POST /pay/coupon {code}                check a coupon: the price it brings this address to (nothing is used up)
+//   POST /pay/order {session, slug, coupon?} takes an optional coupon; a coupon that brings the price to 0 publishes without payment
 //   POST /pay/verify {session, slug, razorpay_order_id, razorpay_payment_id, razorpay_signature}
 //   POST /pay/webhook                      Razorpay webhook (payment.captured / order.paid), signed with RAZORPAY_WEBHOOK_SECRET
 //
@@ -306,6 +308,28 @@ async function markPaid(slug, info) {
   }));
   await ddb.send(new PutItemCommand({ TableName: TABLE, Item: { pk: S('PAY#' + info.paymentId), sk: S('META'), slug: S(slug), orderId: S(info.orderId || ''), amount: { N: String(info.amount) }, at: S(new Date().toISOString()), via: S(info.via) } }));
 }
+/* coupons: one item per code, added by hand (no deploy needed):
+     pk COUPON#<CODE>  sk META  pct N (percent off, 1-100)  or  off N (rupees off)
+     optional: active BOOL (false switches it off), expires S (ISO date, last valid day), max N (uses allowed); used N is counted here */
+const codeOf = (c) => String(c || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, 32);
+async function coupon(raw) {
+  const code = codeOf(raw); if (!code || !/^[A-Z0-9_-]{3,32}$/.test(code)) return { error: 'That coupon code is not valid.' };
+  const c = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('COUPON#' + code), sk: S('META') } }))).Item;
+  if (!c || c.active?.BOOL === false) return { error: 'That coupon code is not valid.' };
+  if (c.expires?.S && new Date().toISOString().slice(0, 10) > c.expires.S.slice(0, 10)) return { error: 'That coupon has expired.' };
+  if (c.max?.N && +(c.used?.N || 0) >= +c.max.N) return { error: 'That coupon has been fully used.' };
+  const pct = Math.min(100, Math.max(0, +(c.pct?.N || 0))), off = Math.max(0, +(c.off?.N || 0));
+  let amount = pct ? Math.round(PRICE * (100 - pct) / 100) : PRICE - off;
+  amount = Math.max(0, Math.min(PRICE, amount)); if (amount > 0 && amount < 1) amount = 1;
+  return { code, amount, pct, off };
+}
+const useCoupon = (code) => code ? ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: S('COUPON#' + code), sk: S('META') }, UpdateExpression: 'ADD used :one', ExpressionAttributeValues: { ':one': { N: '1' } } })).catch((e) => console.error('coupon count', code, e)) : null;
+async function payCoupon(b) {
+  if (!PAYMENTS) return out(400, { error: 'Payments are not switched on yet.' });
+  const c = await coupon(b.code);
+  if (c.error) return out(400, { error: c.error });
+  return out(200, { code: c.code, amount: c.amount, price: PRICE, was: WAS, pct: c.pct, off: c.off, free: c.amount === 0 });
+}
 async function payOrder(b) {
   if (!PAYMENTS) return out(400, { error: 'Payments are not switched on yet.' });
   const sub = await who(b.session); if (!sub) return out(401, { error: 'Please sign in again.' });
@@ -313,8 +337,18 @@ async function payOrder(b) {
   if (!item || item.owner?.S !== sub) return out(403, { error: 'Not your site.' });
   if (isPaid(item)) return out(200, { paid: true });
   if (await freeUser(sub)) { await comp(slug); return out(200, { paid: true }); }
-  const order = await rz('orders', { amount: PRICE * 100, currency: 'INR', receipt: ('site-' + slug).slice(0, 40), notes: { slug, sub } });
-  await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET orderId = :o', ExpressionAttributeValues: { ':o': S(order.id) } }));
+  let amount = PRICE, code = '';
+  if (b.coupon) {
+    const c = await coupon(b.coupon); if (c.error) return out(400, { error: c.error, coupon: true });
+    amount = c.amount; code = c.code;
+    if (amount === 0) {   // a 100%-off coupon: publish without payment
+      await markPaid(slug, { paymentId: 'coupon-' + code + '-' + slug + '-' + Date.now(), amount: 0, via: 'coupon:' + code });
+      await useCoupon(code);
+      return out(200, { paid: true });
+    }
+  }
+  const order = await rz('orders', { amount: amount * 100, currency: 'INR', receipt: ('site-' + slug).slice(0, 40), notes: code ? { slug, sub, coupon: code } : { slug, sub } });
+  await ddb.send(new UpdateItemCommand({ TableName: TABLE, Key: { pk: pk(slug), sk: S('META') }, UpdateExpression: 'SET orderId = :o, coupon = :c', ExpressionAttributeValues: { ':o': S(order.id), ':c': S(code) } }));
   const u = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('USER#' + sub), sk: S('META') } }))).Item || {};
   return out(200, { keyId: RAZORPAY_KEY_ID, orderId: order.id, amount: order.amount, currency: order.currency, slug, email: u.email?.S || '', name: u.name?.S || '' });
 }
@@ -331,6 +365,7 @@ async function payVerify(b) {
   const p = await rz('payments/' + encodeURIComponent(pid));
   if (p.order_id !== oid || !['captured', 'authorized'].includes(p.status)) return out(400, { error: 'That payment has not gone through yet.' });
   await markPaid(slug, { paymentId: pid, orderId: oid, amount: p.amount, via: 'checkout' });
+  await useCoupon(item.coupon?.S);
   return out(200, { paid: true });
 }
 async function payWebhook(event, raw) {
@@ -341,7 +376,7 @@ async function payWebhook(event, raw) {
   const e = JSON.parse(raw), pay = e.payload?.payment?.entity;
   if (!pay || !['payment.captured', 'order.paid'].includes(e.event)) return out(200, { ok: true });
   const slug = String(pay.notes?.slug || ''), item = slug && await site(slug);
-  if (item && !item.paid?.BOOL && item.orderId?.S === pay.order_id) await markPaid(slug, { paymentId: pay.id, orderId: pay.order_id, amount: pay.amount, via: 'webhook' });
+  if (item && !item.paid?.BOOL && item.orderId?.S === pay.order_id) { await markPaid(slug, { paymentId: pay.id, orderId: pay.order_id, amount: pay.amount, via: 'webhook' }); await useCoupon(item.coupon?.S); }
   return out(200, { ok: true });
 }
 
@@ -645,6 +680,7 @@ export async function handler(event) {
     if (method === 'POST' && path === '/unpublish') return await unpublish(b);
     if (method === 'POST' && path === '/replies') return await replies(b);
     if (method === 'POST' && path === '/approve') return await approve(b);
+    if (method === 'POST' && path === '/pay/coupon') return await payCoupon(b);
     if (method === 'POST' && path === '/pay/order') return await payOrder(b);
     if (method === 'POST' && path === '/pay/verify') return await payVerify(b);
     if (method === 'POST' && path === '/stats') return await stats(b);

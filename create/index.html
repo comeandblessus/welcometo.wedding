@@ -196,6 +196,7 @@ table.dns th,table.dns td{text-align:left;padding:.45rem .6rem;border-bottom:1px
 table.dns th{font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;background:var(--bg2)}
 .sub-row .suffix{align-self:center;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .pay-note{font-size:.8rem;color:var(--muted);margin:.5rem 0 0}.pay-note s{opacity:.7}.pay-note .off{color:#2e7d4f;font-weight:500}
+.coupon{margin-top:.5rem}.coupon .linkbtn{font-size:.82rem}.cp-box{display:flex;gap:.5rem;align-items:stretch;margin-top:.4rem;max-width:22rem}.cp-box input{flex:1;min-width:0;min-height:44px;padding:.5rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;text-transform:uppercase;letter-spacing:.06em;background:#fff}.pay-note.ok{color:#2e7d4f}.pay-note.bad{color:#a3262f}.pay-note .linkbtn{font-size:inherit}
 .pub-msg{font-size:.82rem;margin:-.6rem 0 .9rem;min-height:1.1em;color:var(--muted)}.pub-msg.ok{color:#2e7d4f}.pub-msg.bad{color:#b3261e}
 .live{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1rem 1.1rem;margin:.2rem 0 1rem;display:grid;gap:.6rem}
 .live a.url{font-size:1.05rem;color:var(--maroon);word-break:break-all;font-weight:500}
@@ -559,14 +560,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi' + (l2f ? '&family=' + l2f : '') + '&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261222h">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261223a">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding).' + (opt.locked ? ' This invitation is private.' : ' Edit the details below; everything else comes from the theme.') + ' -->\n' +
       (opt.locked ?
-        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261222h'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
-        '\x3Cscript src="' + base + '/assets/lock.js?v=20261222h"><\/script>\n</body>\n</html>\n' :
+        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261223a'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
+        '\x3Cscript src="' + base + '/assets/lock.js?v=20261223a"><\/script>\n</body>\n</html>\n' :
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261222h"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261223a"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
 
   /* ---------- live preview ---------- */
@@ -1001,7 +1002,44 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/';
   var ZONE = 'welcometo.wedding';
   var PRICE = 0, WAS = 0;  // rupees to publish (0 = free) and the usual price before the discount; the backend says via /check
-  function due() { return S.theme === 'plain' ? 0 : PRICE; }   // the Lite Invitation theme (id 'plain') always publishes free
+  function due() { return S.theme === 'plain' ? 0 : PRICE; }
+  // a coupon (checked by the server) lowers the price shown here; the server charges the same amount
+  var COUPON = null, COUPONS_ON = false;   // switched on once the backend with /pay/coupon is deployed
+  function payNow() { return COUPON ? COUPON.amount : PRICE; }
+  function payLabel() { return payNow() ? 'Publish for ₹' + payNow().toLocaleString('en-IN') : 'Publish free with coupon'; }
+  function noteHtml() {
+    if (COUPON) return 'One-time ₹' + payNow().toLocaleString('en-IN') + ' <s>₹' + PRICE.toLocaleString('en-IN') + '</s> <b class="off">coupon ' + esc(COUPON.code) + ' applied</b> · <button class="linkbtn" type="button" id="cp-remove">Remove</button>' +
+      (payNow() ? ' · pay securely by UPI, card or netbanking (Razorpay).' : '');
+    return 'One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.';
+  }
+  function couponHtml() {
+    return '<div class="coupon" id="coupon"' + (due() && COUPONS_ON ? '' : ' hidden') + '>' + (COUPON ? '' : '<button class="linkbtn" type="button" id="cp-open">Have a coupon code?</button>') +
+      '<div class="cp-box" id="cp-box" hidden><input id="cp-code" placeholder="Coupon code" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="32" aria-label="Coupon code">' +
+      '<button class="btn ghost sm" type="button" id="cp-apply">Apply</button></div><p class="pay-note" id="cp-msg" role="status"></p></div>';
+  }
+  function refreshPrice() {
+    var b = $('#publish'), n = $('#pay-note'), c = $('#coupon');
+    if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : due() ? payLabel() : S.theme === 'plain' ? 'Publish free' : 'Publish now';
+    if (n) { n.hidden = !due(); n.innerHTML = noteHtml(); }
+    if (c) { c.outerHTML = couponHtml(); }
+    bindCoupon();
+  }
+  function bindCoupon() {
+    var o = $('#cp-open'), box = $('#cp-box'), inp = $('#cp-code'), ap = $('#cp-apply'), msg = $('#cp-msg'), rm = $('#cp-remove');
+    if (rm) rm.onclick = function () { COUPON = null; refreshPrice(); };
+    if (!o || !box) return;
+    o.onclick = function () { o.hidden = true; box.hidden = false; inp.focus(); };
+    var apply = function () {
+      var code = inp.value.trim(); if (!code) { inp.focus(); return; }
+      ap.disabled = true; ap.textContent = 'Checking…'; msg.className = 'pay-note'; msg.textContent = '';
+      call('pay/coupon', { code: code }).then(function (d) {
+        COUPON = { code: d.code, amount: d.amount }; refreshPrice();
+        var m = $('#cp-msg'); if (m) { m.className = 'pay-note ok'; m.textContent = d.amount ? 'Coupon applied: you pay ₹' + d.amount.toLocaleString('en-IN') + '.' : 'Coupon applied: publishing is free.'; }
+        if (window.wtwTrack) wtwTrack('coupon');
+      }).catch(function (e) { ap.disabled = false; ap.textContent = 'Apply'; msg.className = 'pay-note bad'; msg.textContent = e.message; inp.select(); });
+    };
+    ap.onclick = apply; inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); apply(); } };
+  }   // the Lite Invitation theme (id 'plain') always publishes free
   function hostSlug(v) { return slugify(v).replace(/[^a-z0-9-]/g, '').replace(/^-+|-+$/g, '').slice(0, 40); }
   function call(path, body) {
     return fetch(API + path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {})
@@ -1020,18 +1058,16 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<div class="row">' + (S.theme === 'plain' ? '' : '<a class="btn ghost sm" href="/dashboard/">See guest replies on your dashboard</a>') + '<button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"><span class="suffix">.' + ZONE + '</span></div></label>' +
-      '<p class="pub-msg" id="sub-msg"></p><div class="sugg" id="sub-sugg" hidden></div><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : due() ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : 'Publish free') + '</button>' +
+      '<p class="pub-msg" id="sub-msg"></p><div class="sugg" id="sub-sugg" hidden></div><button class="btn gold" type="button" id="publish">' + (needsSignIn() ? 'Sign in with Google & publish' : due() ? payLabel() : 'Publish free') + '</button>' +
       (S.theme === 'plain' ? '<p class="pay-note">The Lite Invitation is free and stays live for 1 month. It has no RSVP, maps, countdown or family contacts; switch to a painted theme any time for those.</p>' : '') +
-      '<p class="pay-note" id="pay-note"' + (due() ? '' : ' hidden') + '>One-time ₹' + (PRICE || 0).toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.</p>' +
+      '<p class="pay-note" id="pay-note"' + (due() ? '' : ' hidden') + '>' + noteHtml() + '</p>' + couponHtml() +
       (S.theme === 'plain' ? '' : '<p class="note" style="margin-top:1rem">Guests reply on your site; every reply comes to your <b>dashboard</b>.</p>');
   }
   function setPrice(p, was) {
     p = p || 0; was = was || 0; if (acct && acct.free) p = was = 0;   // complimentary account
     if (p === PRICE && was === WAS) return;
     PRICE = p; WAS = was;
-    var b = $('#publish'), n = $('#pay-note');
-    if (b && !b.disabled && !(S.hosted && S.hosted.live)) b.textContent = needsSignIn() ? 'Sign in with Google & publish' : due() ? 'Publish for ₹' + PRICE.toLocaleString('en-IN') : S.theme === 'plain' ? 'Publish free' : 'Publish now';
-    if (n) { n.hidden = !due(); n.innerHTML = 'One-time ₹' + PRICE.toLocaleString('en-IN') + (WAS > PRICE ? ' <s>₹' + WAS.toLocaleString('en-IN') + '</s> <b class="off">' + Math.round((1 - PRICE / WAS) * 100) + '% off</b>' : '') + ' · pay securely by UPI, card or netbanking (Razorpay). Later updates are free.'; }
+    refreshPrice();
   }
   /* address ideas: built from the names, wedding year and city; only free ones are offered */
   var subChoice = '', autoPick = '', ideaFree = {}, ideaList = [], ideaRun = 0;
@@ -1115,9 +1151,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function payFor(slug) {
     if (!rzLoad) rzLoad = new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = ok; sc.onerror = function () { rzLoad = null; no(new Error('Could not load the payment page. Check your connection and try again.')); }; document.head.appendChild(sc); });
     var btn = $('#publish'); if (btn) { btn.disabled = true; btn.textContent = 'Opening payment…'; }
-    var reset = function () { var b = $('#publish'); if (b) { b.disabled = false; b.textContent = 'Publish for ₹' + PRICE.toLocaleString('en-IN'); } };
-    return rzLoad.then(function () { return authed('pay/order', { slug: slug }); }).then(function (o) {
-      if (o.paid) return true;
+    var reset = function () { var b = $('#publish'); if (b) { b.disabled = false; b.textContent = payLabel(); } };
+    return rzLoad.then(function () { return authed('pay/order', COUPON ? { slug: slug, coupon: COUPON.code } : { slug: slug }); }).then(function (o) {
+      if (o.paid) { if (S.hosted) S.hosted.paid = true; changed(true); if (COUPON) toast('Coupon applied. Publishing your site…'); return true; }
       return new Promise(function (resolve) {
         var rp = new window.Razorpay({
           key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
@@ -1134,9 +1170,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         rp.on('payment.failed', function (r) { toast('Payment failed: ' + ((r.error && r.error.description) || 'please try again')); });
         rp.open();
       });
-    }).catch(function (e) { reset(); toast(e.message); return false; });
+    }).catch(function (e) { if (e.data && e.data.coupon) { COUPON = null; refreshPrice(); } reset(); toast(e.message); return false; });
   }
   function bindPub() {
+    bindCoupon();
     var sub = $('#sub'); if (sub) { sub.oninput = function () { subChoice = hostSlug(sub.value); checkSub(); showIdeas(); }; checkSub(); findIdeas(); }
     $('#publish').onclick = publishSite;
     var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = shareUrl(S.hosted.slug); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
