@@ -770,13 +770,13 @@
     el.innerHTML = (g.walk ? '<div class="gate-walk" aria-hidden="true"><div class="gw-bg" style="--w:url(' + OA + g.walk.img + '-wide.webp);--t:url(' + OA + g.walk.img + '-tall.webp)"></div>' +
       (g.walk.near ? '<div class="gw-bg gw-near" style="--w:url(' + OA + g.walk.near + '-wide.webp);--t:url(' + OA + g.walk.near + '-tall.webp)"></div>' : '') + '</div>' : '') +
       '<div class="gate-light"></div>' +
-      '<div class="gate-reveal" aria-live="polite">' + (W.blessing ? '<small style="--i:0">' + te(W.blessing) + '</small>' : '') +
+      '<div class="gate-reveal" aria-live="polite"><div class="gate-panel">' + (W.blessing ? '<small style="--i:0">' + te(W.blessing) + '</small>' : '') +
         (guest ? '<p class="gate-hi" style="--i:1">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
         '<p class="gate-kick" style="--i:1">' + u('together') + '</p>' +
         '<h1 class="gate-names" style="--i:0">' + te(bride.name) + ' <span>&amp;</span> ' + te(groom.name) + '</h1>' +
         '<p class="gate-inv2" style="--i:2">' + u('inviteLine') + '</p>' +
         '<p class="gate-date" style="--i:3">' + esc(fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
-        '<p class="gate-place" style="--i:4">' + esc(place) + '</p></div>' +
+        '<p class="gate-place" style="--i:4">' + esc(place) + '</p></div></div>' +
       '<div class="gate-doors">' + leaf('l') + leaf('r') + '<span class="gate-seam"></span></div>' + g.top +
       '<div class="gate-card">' + (guest ? '<p class="gate-dear">' + u('dear') + ' <b>' + esc(guest) + ',</b></p><p class="gate-inv">' + u('invited') + '</p>' : '<p class="gate-dear"><b>' + u('youreInvited') + '</b></p>') +
         '<button class="gate-seal" type="button" aria-label="' + esc(u('openInvite')) + '"><b>' + esc(initialsEn.replace(/ /g, '')) + '</b></button>' +

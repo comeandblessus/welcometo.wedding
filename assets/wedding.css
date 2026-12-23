@@ -532,27 +532,32 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 .gate-open:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
 .gate-skip{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:6;min-height:36px;padding:.35rem .9rem;border-radius:99px;border:0;background:rgba(0,0,0,.35);color:#fff;font:500 .68rem var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(4px)}
 /* the reveal: names in gold, date, place */
-.gate-reveal{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55rem;padding:2rem 1.2rem;text-align:center;opacity:0;pointer-events:none}
+.gate-reveal{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(1rem + env(safe-area-inset-top,0px)) 16px calc(132px + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;pointer-events:none}
+/* the details sit on a translucent card in the theme's colours, so they read on any part of any painting */
+.gate-panel{display:flex;flex-direction:column;align-items:center;gap:clamp(.25rem,1.1vh,.55rem);width:min(100%,34rem);max-height:100%;padding:clamp(1rem,3.2vh,1.9rem) clamp(1.1rem,4vw,2.4rem);border-radius:24px;color:var(--ink);
+  background:rgba(255,251,243,.86);border:1px solid rgba(200,150,46,.5);box-shadow:0 0 0 5px rgba(255,251,243,.35),0 24px 60px -24px rgba(40,20,5,.55);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);
+  opacity:0;transform:scale(.97);transition:opacity .9s ease,transform .9s ease}
+.gate.s-reveal .gate-panel{opacity:1;transform:none}
 .gate.s-reveal .gate-reveal{opacity:1;pointer-events:auto}
-.gate-reveal>*{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
-.gate.s-reveal .gate-reveal>*{opacity:1;transform:none}
-.gate.s-reveal .gate-reveal>*{transition-delay:calc(var(--i,0) * .3s)}
-.gate-reveal small{font-family:var(--display);font-size:.95rem;letter-spacing:.12em;color:var(--accent)}
-.gate-names{margin:0;font:400 clamp(3.4rem,16vw,6.2rem)/1 var(--script);background:linear-gradient(100deg,#9a6a1c 10%,#f6dc8c 35%,#c8962e 50%,#fff0c0 62%,#b07d22 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 10px rgba(120,70,10,.25))}
+.gate-panel>*{margin:0;opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
+.gate.s-reveal .gate-panel>*{opacity:1;transform:none}
+.gate.s-reveal .gate-panel>*{transition-delay:calc(var(--i,0) * .3s + .2s)}
+.gate-reveal small{font-family:var(--display);font-size:.95rem;letter-spacing:.12em;color:#9a2f3c}
+.gate-names{margin:0;font:400 clamp(2.6rem,min(15vw,10.5vh),5.6rem)/1 var(--script);background:linear-gradient(100deg,#7a4e0c 10%,#c8962e 35%,#8a5a10 50%,#d9ad4f 62%,#6e440a 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
 .gate.s-reveal .gate-names{animation:gateFoil 3.5s ease .4s both}
 @keyframes gateFoil{from{background-position:100% 0}to{background-position:0 0}}
 .gate-names span{font-size:.6em;display:block;line-height:1.2}
-.gate-date{font-family:var(--display);font-size:1.25rem}
-.gate-place{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-.gate-hi,.gate-inv2{font-family:var(--display);font-style:italic;font-size:1.1rem;line-height:1.35;max-width:24rem}
+.gate-date{font-family:var(--display);font-size:clamp(1.05rem,2.8vh,1.3rem);font-weight:600}
+.gate-place{font-size:.74rem;font-weight:400;letter-spacing:.2em;text-transform:uppercase;opacity:.85;text-wrap:balance}
+.gate-hi,.gate-inv2{font-family:var(--display);font-style:italic;font-size:clamp(.95rem,2.4vh,1.15rem);line-height:1.35;max-width:24rem}
 .gate-hi b{font-style:normal;font-weight:600}
-.gate-kick{font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+.gate-kick{font-size:.7rem;font-weight:400;letter-spacing:.28em;text-transform:uppercase;opacity:.85}
 html:not([lang=en]) .gate-kick,html:not([lang=en]) .gate-place{letter-spacing:.04em}
 .gate.ff,.gate.ff *{transition:none!important}
 /* the opening's last frame, settled in as the top of the invitation (it scrolls away with the page) */
 .gate.scene-top,.tfx.scene-top{position:absolute!important;inset:0 0 auto 0!important;z-index:0!important;opacity:1!important;visibility:visible!important}
-.scene-top .gate-reveal{pointer-events:auto}
+.scene-top .gate-reveal{pointer-events:none}.scene-top .gate-panel{pointer-events:auto}
 body.scene-hero .hero .blessing,body.scene-hero .hero .dear,body.scene-hero .hero .kicker,body.scene-hero .hero .names,body.scene-hero .hero .invite-line,body.scene-hero .hero .date-line{display:none}
 body.scene-hero .hero{min-height:0;padding-top:3.5rem;padding-bottom:3.5rem}
 body.scene-hero[data-theme=marigold] .hero{padding-top:8rem}
@@ -597,8 +602,6 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 .g-destination.s-open .gate-leaf.l{transform:translateX(-102%) rotate(-3deg)}.g-destination.s-open .gate-leaf.r{transform:translateX(102%) rotate(3deg)}
 .g-destination .gate-leaf{transition:transform 1.7s cubic-bezier(.6,.05,.25,1);box-shadow:0 0 30px rgba(0,0,0,.25)}
 .g-destination .gate-seam{background:linear-gradient(transparent,rgba(180,40,50,.6) 25%,rgba(30,50,110,.6) 80%,transparent);box-shadow:none}
-.g-destination .gate-names{background-image:linear-gradient(100deg,#7a4e0c 10%,#c8962e 35%,#8a5a10 50%,#d9ad4f 62%,#6e440a 85%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
-.g-destination .gate-place{color:var(--ink);opacity:.8}
 .g-destination.walk .gate-light{background:radial-gradient(ellipse 70% 52% at 50% 50%,rgba(255,251,242,.94),rgba(255,248,236,.78) 50%,rgba(255,244,228,.28) 80%,transparent)}
 /* ivory walk: a petal aisle to the wedding arch by the sea, behind the cascades; an even glide towards the arch once they part */
 .gate-walk{position:absolute;inset:0;z-index:0;overflow:hidden}
@@ -608,12 +611,15 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 .gate.walk.s-open .gw-bg{transform:scale(1.5)}.gate.walk.s-open .gw-near{transform:none;opacity:1}
 .gate.walk .dust{display:none}
 .gate.walk .gate-light{background:radial-gradient(ellipse 55% 45% at 50% 50%,rgba(255,252,247,.9),rgba(255,248,240,.5) 55%,transparent 85%)}
-.gate.walk.s-open .gate-light{opacity:0}.gate.walk.s-reveal .gate-light{opacity:.85}
+.gate.walk.s-open .gate-light{opacity:0}.gate.walk.s-reveal .gate-light{opacity:.4}
 .gate.walk .gate-doors{transition:transform 2.6s cubic-bezier(.4,0,.2,1),opacity 1.4s ease .4s}
 .g-royal.walk .gate-light{background:radial-gradient(ellipse 70% 52% at 50% 50%,rgba(30,5,9,.9),rgba(30,5,9,.72) 50%,rgba(30,5,9,.25) 80%,transparent)}
-.g-royal.walk .gate-names{filter:drop-shadow(0 2px 6px rgba(0,0,0,.65))}
+
 .g-marigold.walk .gate-light{background:radial-gradient(ellipse 70% 52% at 50% 50%,rgba(255,248,232,.95),rgba(255,244,224,.8) 50%,rgba(255,240,215,.3) 80%,transparent)}
-.g-royal.walk .gate-place{color:#f3d9a0}.g-royal.walk .gate-date{color:#f6e7c8}.g-royal.walk .gate-reveal small{color:#e9c46a}
+/* royal: a deep maroon card with a gold rule and bright gold names */
+.g-royal .gate-panel{background:rgba(52,8,16,.8);border-color:rgba(216,168,70,.7);box-shadow:0 0 0 4px rgba(52,8,16,.4),0 0 0 5px rgba(216,168,70,.35),0 24px 60px -20px rgba(0,0,0,.7);color:#f6e7c8}
+.g-royal .gate-names{background-image:linear-gradient(100deg,#c8962e 10%,#f6dc8c 35%,#d8a846 50%,#fff0c0 62%,#c08a2a 85%);filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.g-royal .gate-reveal small{color:#f0d58c}
 @media (prefers-reduced-motion:reduce){.gate.walk .gw-bg{transform:none!important}.gate.walk .gw-near{opacity:0!important}}
 @media (prefers-reduced-motion:reduce){.gate *,.gate{transition-duration:.01s!important;animation:none!important}}
 .g-marigold .gate-names,.g-ivory .gate-names{background-image:linear-gradient(100deg,#7a4e0c 10%,#c8962e 35%,#8a5a10 50%,#d9ad4f 62%,#6e440a 85%);filter:drop-shadow(0 1px 0 rgba(255,255,255,.6))}
@@ -626,3 +632,5 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 /* site-wide ad strip under every invitation */
 .wtw-cta{background:#3b1408;color:#fbf3e2;text-align:center;padding:.9rem 1rem calc(5.6rem + env(safe-area-inset-bottom,0px));font-family:Jost,system-ui,sans-serif;font-size:.92rem;line-height:1.5;letter-spacing:0;text-transform:none}
 .wtw-cta a{color:#f1c869;font-weight:500;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:.25rem .1rem}
+.g-marigold .gate-panel{border:2px solid #f0b44c;box-shadow:0 0 0 5px rgba(255,250,238,.45),0 24px 60px -22px rgba(120,50,0,.5)}
+.g-ivory .gate-panel{background:rgba(255,253,250,.84);border-color:rgba(201,163,118,.5)}

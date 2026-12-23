@@ -115,10 +115,12 @@
     /* scene 04: the grand reveal */
     '.tfx-veil{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 85% 42% at 50% 25%,rgba(22,6,4,.78),rgba(22,6,4,.35) 60%,transparent 80%);opacity:0;transition:opacity 1.2s ease}',
     '.tfx.s-reveal .tfx-veil{opacity:1}',
-    '.tfx-reveal{position:absolute;left:0;right:0;top:calc(7vh + env(safe-area-inset-top,0px));z-index:7;text-align:center;padding:0 16px;pointer-events:none}',
+    '.tfx-reveal{position:absolute;left:50%;top:calc(4vh + env(safe-area-inset-top,0px));z-index:7;width:min(calc(100% - 32px),36rem);max-height:calc(100% - 4vh - 140px);box-sizing:border-box;transform:translateX(-50%);text-align:center;padding:clamp(.9rem,2.6vh,1.6rem) clamp(1rem,4vw,2.2rem);pointer-events:none;'+
+      'border-radius:24px;border:1px solid rgba(233,196,106,0);background:rgba(26,8,6,0);transition:background 1.2s ease,border-color 1.2s ease,box-shadow 1.2s ease}',
+    '.tfx.s-reveal .tfx-reveal{background:rgba(26,8,6,.7);border-color:rgba(233,196,106,.55);box-shadow:0 0 0 4px rgba(26,8,6,.3),0 24px 60px -20px rgba(0,0,0,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}',
     '.tfx-reveal small{display:block;font:400 .72rem/1.4 Jost,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#f6d98a;opacity:0;transition:opacity 1.2s ease}',
     '.tfx.s-reveal .tfx-reveal small{opacity:.9}',
-    '.tfx-foil{display:inline-block;padding:.08em .35em .18em;font:400 clamp(2.7rem,11.5vw,5rem)/1.12 "Great Vibes","Tiro Devanagari Hindi",cursive;color:transparent;-webkit-background-clip:text;background-clip:text;',
+    '.tfx-foil{display:inline-block;padding:.08em .35em .18em;font:400 clamp(2.3rem,min(11vw,9vh),4.6rem)/1.12 "Great Vibes","Tiro Devanagari Hindi",cursive;color:transparent;-webkit-background-clip:text;background-clip:text;',
     'background-image:linear-gradient(100deg,#9a6a1c 0%,#d9a441 30%,#f3d27c 40%,#fff6d8 46%,#f3d27c 52%,#c8962e 62%,#e9c46a 80%,#a8761f 100%);background-size:300% 100%;background-position:100% 0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));opacity:0}',
     '.tfx.s-reveal .tfx-foil{animation:tfxName 1.4s ease forwards,tfxFoil 2.6s cubic-bezier(.4,0,.2,1) .3s forwards}',
     '@keyframes tfxName{from{opacity:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55)) blur(6px);letter-spacing:.06em}to{opacity:1;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55)) blur(0);letter-spacing:0}}',
@@ -127,7 +129,7 @@
     '.tfx-date{font:400 1.25rem/1.4 "Cormorant Garamond",Georgia,serif;color:#fbefd9;margin-top:.15rem}',
     '.tfx-place{font:400 .75rem/1.5 Jost,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f6d98a;margin-top:.3rem;padding:0 18px;max-width:100vw;text-wrap:balance}',
     '.tfx.s-date .tfx-date,.tfx.s-place .tfx-place{opacity:1;transform:none}',
-    '.tfx-kolam{display:block;width:min(250px,68vw);margin:.9rem auto 0;color:#e9c46a;overflow:visible}',
+    '.tfx-kolam{display:block;width:min(220px,60vw);margin:clamp(.4rem,1.4vh,.9rem) auto 0;color:#e9c46a;overflow:visible}',
     '.tfx-kolam path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.45,0,.25,1)}',
     '.tfx-kolam circle{opacity:0;transition:opacity .6s ease}',
     '.tfx.s-kolam .tfx-kolam path{stroke-dashoffset:0}.tfx.s-kolam .tfx-kolam circle{opacity:1}',
