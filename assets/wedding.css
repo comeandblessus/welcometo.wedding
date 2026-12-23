@@ -99,7 +99,7 @@ html:not([lang=en]) body{font-size:18px}
 .wrap{max-width:860px;margin:0 auto}
 .kicker{font-size:.72rem;letter-spacing:.32em;text-transform:uppercase;color:var(--muted)}
 .h2{font-family:var(--display);font-weight:400;font-size:clamp(2.3rem,7vw,3.3rem);line-height:1.1;margin:.4rem 0 1rem}
-.h2 em{font-family:var(--script);font-style:normal;color:var(--accent);font-size:1.15em}
+.h2 em{font-family:var(--script);font-style:normal;color:var(--accent);font-size:1.15em;max-width:100%}
 .lead{max-width:600px;margin:0 auto;color:var(--muted)}
 .divider{display:flex;align-items:center;justify-content:center;gap:1rem;color:var(--accent);margin:1.6rem auto}
 .divider::before,.divider::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--accent))}

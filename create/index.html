@@ -560,14 +560,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi' + (l2f ? '&family=' + l2f : '') + '&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261223b">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261223c">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding).' + (opt.locked ? ' This invitation is private.' : ' Edit the details below; everything else comes from the theme.') + ' -->\n' +
       (opt.locked ?
-        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261223b'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
-        '\x3Cscript src="' + base + '/assets/lock.js?v=20261223b"><\/script>\n</body>\n</html>\n' :
+        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261223c'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
+        '\x3Cscript src="' + base + '/assets/lock.js?v=20261223c"><\/script>\n</body>\n</html>\n' :
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261223b"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261223c"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
 
   /* ---------- live preview ---------- */

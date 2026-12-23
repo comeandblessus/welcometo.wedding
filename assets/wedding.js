@@ -49,7 +49,7 @@
       yourTime: 'Your local time:',
       galleryK: 'Moments', galleryH: 'Our <em>story</em> in pictures', photo: 'Photo coming soon',
       travelK: 'For our guests', travelH: 'Travel & <em>Stay</em>',
-      rsvpK: 'Kindly reply', rsvpH: 'Will you <em>bless</em> us?', rsvpBy: 'Please reply by',
+      rsvpK: 'Kindly reply', rsvpH: 'Can your <em>family</em> join us?', rsvpBy: 'Please reply by',
       name: 'Your name / family name', phone: 'Phone (WhatsApp)', party: 'How many of you are coming?',
       which: 'Which functions will you attend?', msg: 'Your blessings (optional)',
       send: 'Send RSVP', sending: 'Sending…', decline: 'Sorry, we can’t make it',
@@ -79,7 +79,7 @@
       yourTime: 'आपके समय अनुसार:',
       galleryK: 'यादें', galleryH: 'तस्वीरों में <em>हमारी कहानी</em>', photo: 'तस्वीर जल्द ही',
       travelK: 'मेहमानों के लिए', travelH: 'यात्रा और <em>ठहराव</em>',
-      rsvpK: 'कृपया उत्तर दें', rsvpH: 'क्या आप <em>आशीर्वाद</em> देने आएँगे?', rsvpBy: 'कृपया उत्तर दें, इस तारीख़ तक:',
+      rsvpK: 'कृपया उत्तर दें', rsvpH: 'क्या आपका <em>परिवार</em> हमारे साथ होगा?', rsvpBy: 'कृपया उत्तर दें, इस तारीख़ तक:',
       name: 'आपका / परिवार का नाम', phone: 'फ़ोन (व्हाट्सऐप)', party: 'आप कितने लोग आ रहे हैं?',
       which: 'आप किन समारोहों में आएँगे?', msg: 'आपका आशीर्वाद (वैकल्पिक)',
       send: 'उत्तर भेजें', sending: 'भेजा जा रहा है…', decline: 'क्षमा करें, हम नहीं आ पाएँगे',
@@ -324,7 +324,7 @@
 
   function rsvpHtml() {
     var r = W.rsvp || {};
-    return '<section class="sec alt" id="rsvp"><div class="wrap"><p class="kicker">' + u('rsvpK') + '</p><h2 class="h2">' + u('rsvpH') + '</h2>' +
+    return '<section class="sec alt" id="rsvp"><div class="wrap"><p class="kicker">' + u('rsvpK') + '</p><h2 class="h2">' + (guest ? u('canJoin').replace('{g}', esc(guest)).replace('<b>', '<em>').replace('</b>', '</em>') : u('rsvpH')) + '</h2>' +
       (r.deadline ? '<p class="lead">' + u('rsvpBy') + ' ' + esc(fmt(new Date(r.deadline + 'T12:00:00+05:30'), { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' : '') +
       '<div class="rsvp" id="rsvp-box"></div></div></section>';
   }
@@ -332,7 +332,7 @@
   function rsvpForm(prev) {
     prev = prev || {};
     var chosen = prev.events || W.events.map(function (e) { return e.id; });
-    return '<form id="rsvp-form" novalidate>' + (guest ? '<p class="rsvp-who">' + u('canJoin').replace('{g}', esc(guest)) + '</p>' : '') +
+    return '<form id="rsvp-form" novalidate>' +
       '<label class="field"><span>' + u('name') + '</span><input name="name" autocomplete="name" required value="' + esc(prev.name || guest) + '"></label>' +
       '<label class="field"><span>' + u('phone') + '</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(prev.phone || '') + '"></label>' +
       '<div class="field"><span>' + u('party') + '</span><div class="stepper"><button type="button" data-step="-1" aria-label="−">−</button>' +
