@@ -433,8 +433,6 @@ body[data-theme=temple] .hero{padding-top:5.5rem;background:linear-gradient(180d
 .temple-crest .temple-art{height:clamp(190px,30vh,300px);width:auto;max-width:92vw;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(200,150,46,.18))}
 .temple-crest .temple-art path,.temple-crest .temple-art rect,.temple-crest .temple-art ellipse,.temple-crest .temple-art circle{stroke:#a87a1c}
 .hero-art .bells{position:absolute;top:0;left:0;right:0;height:62px;background:repeat-x 50% 0/auto 62px}
-.temple-cap{margin-top:.5rem;font-family:var(--display);font-style:italic;font-size:.95rem;color:var(--muted)}
-html:not([lang=en]) .temple-cap{font-style:normal}
 body[data-theme=temple] .petal{border:1px solid #e9dcc0;width:9px;height:12px;opacity:.95}
 body[data-theme=temple] .sec::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;
   background:linear-gradient(var(--accent),var(--accent)) 0 0/100% 3px no-repeat,

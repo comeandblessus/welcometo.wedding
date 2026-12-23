@@ -235,7 +235,6 @@
       '<span class="sd-wk">' + fmt(d, { weekday: 'long' }) + '</span></div>' +
       (revealed ? '' : '<canvas class="scratch" tabindex="0" aria-hidden="true" title="' + esc(u('scratch')) + '"></canvas><span class="scratch-hint" aria-hidden="true"></span>') + '</div>' +
       '<p class="city">' + te(W.city) + '</p>' +
-      (W.theme === 'temple' && T ? '<p class="temple-cap">' + u('inspired') + ' ' + te(T.list[templeId].name) + ', ' + te(T.list[templeId].place) + '</p>' : '') +
       (PLAIN ? '' : '<div class="countdown" id="countdown" aria-live="off"></div>') +
       (liveEvent() ? '<a class="live-pill" href="#events"><i></i>' + te(liveEvent().name) + ' ' + u('liveBanner') + ' \u00b7 ' + u('seeWhere') + ' \u2192</a>' : '') +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
