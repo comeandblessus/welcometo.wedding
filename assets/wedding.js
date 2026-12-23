@@ -823,7 +823,7 @@
     el.querySelector('.gate-skip').onclick = function (e) { e.stopPropagation(); finish(); };
     el.addEventListener('click', function (e) { if (!done && el.classList.contains('s-reveal') && !e.target.closest('.gate-skip')) finish(); });
     el.addEventListener('keydown', function (e) { if (!done && e.key === 'Escape') finish(); });
-    if (AUTO) autoOpen(el, open); else el.querySelector('.gate-open').focus({ preventScroll: true });
+    if (AUTO) { el.querySelector('.gate-skip').remove(); autoOpen(el, open); } else el.querySelector('.gate-open').focus({ preventScroll: true });
   }
   // ?auto=1 (the homepage's phone demo): the opening plays by itself, silently, once the phone is on screen
   var AUTO = params.has('auto');

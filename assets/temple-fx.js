@@ -115,9 +115,9 @@
     /* scene 04: the grand reveal */
     '.tfx-veil{position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse 85% 42% at 50% 25%,rgba(22,6,4,.78),rgba(22,6,4,.35) 60%,transparent 80%);opacity:0;transition:opacity 1.2s ease}',
     '.tfx.s-reveal .tfx-veil{opacity:1}',
-    '.tfx-reveal{position:absolute;left:50%;top:calc(4vh + env(safe-area-inset-top,0px));z-index:7;width:min(calc(100% - 32px),36rem);max-height:calc(100% - 4vh - 140px);box-sizing:border-box;transform:translateX(-50%);text-align:center;padding:clamp(.9rem,2.6vh,1.6rem) clamp(1rem,4vw,2.2rem);pointer-events:none;'+
+    '.tfx-reveal{position:absolute;left:16px;right:16px;margin:0 auto;top:calc(4vh + env(safe-area-inset-top,0px));z-index:7;max-width:36rem;max-height:calc(100% - 4vh - 140px);box-sizing:border-box;text-align:center;padding:clamp(.9rem,2.6vh,1.6rem) clamp(1rem,4vw,2.2rem);pointer-events:none;'+
       'border-radius:24px;border:1px solid rgba(233,196,106,0);background:rgba(26,8,6,0);transition:background 1.2s ease,border-color 1.2s ease,box-shadow 1.2s ease}',
-    '.tfx.s-reveal .tfx-reveal{background:rgba(26,8,6,.7);border-color:rgba(233,196,106,.55);box-shadow:0 0 0 4px rgba(26,8,6,.3),0 24px 60px -20px rgba(0,0,0,.7);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}',
+    '.tfx.s-reveal .tfx-reveal{background:rgba(26,8,6,.76);border-color:rgba(233,196,106,.55);box-shadow:0 0 0 4px rgba(26,8,6,.3),0 24px 60px -20px rgba(0,0,0,.7)}',
     '.tfx-reveal small{display:block;font:400 .72rem/1.4 Jost,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#f6d98a;opacity:0;transition:opacity 1.2s ease}',
     '.tfx.s-reveal .tfx-reveal small{opacity:.9}',
     '.tfx-foil{display:inline-block;padding:.08em .35em .18em;font:400 clamp(2.3rem,min(11vw,9vh),4.6rem)/1.12 "Great Vibes","Tiro Devanagari Hindi",cursive;color:transparent;-webkit-background-clip:text;background-clip:text;',
@@ -359,7 +359,7 @@
     el.addEventListener('click', function (e) { if (!finished && el.classList.contains('s-reveal') && !e.target.closest('.tfx-skip')) finish(); });
     el.querySelector('.tfx-skip').addEventListener('click', function (e) { e.stopPropagation(); finish(); });
     el.addEventListener('keydown', function (e) { if (!finished && e.key === 'Escape') finish(); });
-    if (sc.auto) sc.auto(el, open); else el.querySelector('.tfx-open').focus({ preventScroll: true });
+    if (sc.auto) { el.querySelector('.tfx-skip').remove(); sc.auto(el, open); } else el.querySelector('.tfx-open').focus({ preventScroll: true });
     return true;
   }
 
