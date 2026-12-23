@@ -41,7 +41,7 @@
       together: 'Together with their families', inviteLine: 'invite you to celebrate their wedding',
       scratch: 'Scratch to reveal the date', days: 'Days', hours: 'Hours', mins: 'Minutes', secs: 'Seconds',
       married: 'Just married!', scroll: 'Scroll', nav: ['Celebrations', 'Our Story', 'Travel', 'RSVP'],
-      coupleK: 'The bride & groom', coupleH: 'Two hearts, <em>one</em> journey', playK: 'Celebrate with us', playH: 'Light up <em>our</em> day', aartiK: 'With folded hands', aartiH: 'Perform <em>aarti</em> for the couple', aartiAct: '🪔 Perform aarti', aartiAgain: '🪔 Aarti again', aartiDone: 'Thank you for blessing the couple 🙏', ringBell: 'Ring the temple bell',
+      coupleK: 'The bride & groom', coupleH: 'Two hearts, <em>one</em> journey', playK: 'Celebrate with us', playH: 'Light up <em>our</em> day', ringBell: 'Ring the temple bell',
       daughter: 'Daughter of', son: 'Son of',
       eventsK: 'Save the dates', eventsH: 'The <em>Celebrations</em>',
       eventsLead: 'All times are in Indian Standard Time (IST).',
@@ -71,7 +71,7 @@
       together: 'अपने परिवारों के साथ', inviteLine: 'अपने विवाह समारोह में आपको सादर आमंत्रित करते हैं',
       scratch: 'तारीख़ देखने के लिए खुरचें', days: 'दिन', hours: 'घंटे', mins: 'मिनट', secs: 'सेकंड',
       married: 'शुभ विवाह सम्पन्न!', scroll: 'नीचे देखें', nav: ['समारोह', 'हमारी कहानी', 'यात्रा', 'आर.एस.वी.पी.'],
-      coupleK: 'वर और वधू', coupleH: 'दो दिल, <em>एक</em> सफ़र', playK: 'हमारे साथ जश्न मनाइए', playH: 'हमारे दिन को <em>रोशन</em> कीजिए', aartiK: 'हाथ जोड़कर', aartiH: 'नवदम्पति के लिए <em>आरती</em> करें', aartiAct: '🪔 आरती करें', aartiAgain: '🪔 फिर से आरती', aartiDone: 'नवदम्पति को आशीर्वाद देने के लिए धन्यवाद 🙏', ringBell: 'मंदिर की घंटी बजाएँ',
+      coupleK: 'वर और वधू', coupleH: 'दो दिल, <em>एक</em> सफ़र', playK: 'हमारे साथ जश्न मनाइए', playH: 'हमारे दिन को <em>रोशन</em> कीजिए', ringBell: 'मंदिर की घंटी बजाएँ',
       daughter: 'सुपुत्री', son: 'सुपुत्र',
       eventsK: 'तारीख़ें याद रखें', eventsH: 'शुभ <em>समारोह</em>',
       eventsLead: 'सभी समय भारतीय मानक समय (IST) में हैं।',
@@ -196,17 +196,10 @@
     return (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
       (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(SK) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(SK).base + '.webp" alt=""></div>' : '');
   }
-  function aartiOn() { return W.theme === 'temple' && T && templeId !== 'golden' && hasScene(); }
-  function aartiHtml() {
-    if (!aartiOn()) return '';
-    var d = ''; for (var i = 0; i < 9; i++) d += '<i class="diya"></i>';
-    return '<section class="sec aarti" id="aarti"><div class="wrap"><p class="kicker">' + u('aartiK') + '</p><h2 class="h2">' + u('aartiH') + '</h2>' +
-      '<div class="aarti-stage" aria-hidden="true"><div class="aarti-orbit"><img class="aarti-thali" src="' + AB + '/assets/temples/thali.webp" alt="" draggable="false"></div><div class="aarti-row">' + d + '</div></div>' +
-      '<button class="aarti-go" type="button">' + u('aartiAct') + '</button><p class="aarti-msg" aria-live="polite"></p></div></section>';
-  }
-  function bellHtml() { return aartiOn() ? '<button class="hero-bell" type="button" aria-label="' + esc(u('ringBell')) + '"><img src="' + AB + '/assets/temples/bell.webp" alt="" draggable="false"></button>' : ''; }
+  function bellOn() { return W.theme === 'temple' && T && templeId !== 'golden' && hasScene(); }
+  function bellHtml() { return bellOn() ? '<button class="hero-bell" type="button" aria-label="' + esc(u('ringBell')) + '"><img src="' + AB + '/assets/temples/bell.webp" alt="" draggable="false"></button>' : ''; }
   function ring(v) { if (window.TempleFX && TempleFX.bell) TempleFX.bell(v); }
-  // the temple bell: a damped pendulum; tap to strike it, and it rings again as it swings fast through the bottom
+  // temples (not the gurdwara): the bell hangs over the date. The temple bell: a damped pendulum; tap to strike it, and it rings again as it swings fast through the bottom
   function hangBell(b) {
     if (!b) return;
     var img = b.querySelector('img'), a = 0, w = 0, raf = 0, last = 0, lastRing = 0;
@@ -221,26 +214,8 @@
     b.onclick = function (e) { var r = b.getBoundingClientRect(); kick(((e.clientX || r.left) < r.left + r.width / 2 ? 1 : -1) * (reduced ? 0 : 3.4)); ring(.17); lastRing = performance.now(); };
     if (!reduced) setTimeout(function () { kick(.9); }, 1400);
   }
-  // perform aarti: the thali circles three times; a diya lights across the row as it goes, a bell each round
-  function aarti(sec) {
-    if (!sec) return;
-    var btn = sec.querySelector('.aarti-go'), msg = sec.querySelector('.aarti-msg'), busy = false;
-    btn.onclick = function () {
-      if (busy) return; busy = true;
-      var ds = [].filter.call(sec.querySelectorAll('.aarti-row .diya'), function (d) { return d.offsetParent; }), T0 = reduced ? 2400 : 6000;
-      ds.forEach(function (d) { d.classList.remove('lit'); });
-      sec.classList.remove('done'); sec.classList.add('on'); btn.disabled = true; msg.textContent = '';
-      ring(.12); [1, 2].forEach(function (k) { setTimeout(function () { ring(.12); }, k * T0 / 3); });
-      ds.forEach(function (d, i) { setTimeout(function () { d.classList.add('lit'); }, 300 + i * (T0 - 600) / ds.length); });
-      setTimeout(function () {
-        busy = false; sec.classList.remove('on'); sec.classList.add('done'); btn.disabled = false; btn.textContent = u('aartiAgain'); msg.textContent = u('aartiDone');
-        [0, 380, 760].forEach(function (ms) { setTimeout(function () { ring(.2); }, ms); });
-        petals(46, false); var r = sec.querySelector('.aarti-stage').getBoundingClientRect(); sparks(r.left + r.width / 2, r.top + r.height * .4, 40);
-      }, T0);
-    };
-  }
   function playHtml() {
-    if (aartiOn()) return '';
+    if (bellOn()) return '';
     var c = hasScene() ? crestHtml() : ''; if (!c) return '';
     return '<section class="sec play" id="play"><div class="wrap"><p class="kicker">' + u('playK') + '</p><h2 class="h2">' + u('playH') + '</h2>' + c + '</div></section>';
   }
@@ -442,13 +417,13 @@
   function render() {
     document.documentElement.lang = lang;
     clearInterval(cdTimer);
-    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + playHtml() + (PLAIN ? '' : rsvpHtml() + wishesHtml() + aartiHtml()) + contactsHtml() + '</main>' + footHtml();
+    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + playHtml() + (PLAIN ? '' : rsvpHtml() + wishesHtml()) + contactsHtml() + '</main>' + footHtml();
     countdown();
     if (!revealed) scratch(root.querySelector('.scratch'));
     if (!PLAIN) { var prev = savedRsvp(); showRsvp(prev && prev.done ? 'thanks' : 'form', prev); }   // Lite Invitation has no RSVP
     motion();
     if (FX) FX.decorate(root);
-    hangBell(root.querySelector('.hero-bell')); aarti(root.querySelector('.aarti'));
+    hangBell(root.querySelector('.hero-bell'));
     var sc = root.querySelector('.scene-crest');
     if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(SK), { petals: petals, sparks: sparks });
     observe();

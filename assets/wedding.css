@@ -647,22 +647,7 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
   .gate-date{font-size:1.02rem}
   .gate-place{font-size:.62rem;letter-spacing:.12em}
 }
-/* temple: the bell over the date (tap to ring), and the aarti strip near the end */
+/* temple: the bell over the date (tap to ring) */
 .hero-bell{display:block;margin:-3.5rem auto .4rem;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hero-bell img{display:block;height:clamp(110px,17vh,150px);width:auto;transform-origin:50% 0;filter:drop-shadow(0 10px 12px rgba(90,50,10,.3));pointer-events:none}
 .hero-bell:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
-.aarti-stage{position:relative;height:clamp(220px,34vh,290px);width:min(calc(100vw - 32px),72rem);left:50%;transform:translateX(-50%);margin:1.2rem 0 .6rem;border-radius:28px;transition:background 1.6s ease}
-.aarti.on .aarti-stage,.aarti.done .aarti-stage{background:radial-gradient(ellipse 70% 80% at 50% 62%,rgba(255,186,80,.3),transparent 72%)}
-.aarti-orbit{position:absolute;left:50%;top:50%;width:0;height:0;--r:clamp(46px,12vw,92px)}
-.aarti-thali{position:absolute;left:0;top:0;width:clamp(86px,22vw,124px);max-width:none;height:auto;transform:translate(-50%,-55%);filter:drop-shadow(0 8px 14px rgba(120,60,10,.35));pointer-events:none}
-.aarti.on .aarti-orbit{animation:aartiOrbit 2s linear 3}
-@keyframes aartiOrbit{from{transform:rotate(90deg) translateX(var(--r)) rotate(-90deg)}to{transform:rotate(450deg) translateX(var(--r)) rotate(-450deg)}}
-.aarti-row{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:space-between;padding:0 3%}
-.aarti-row .diya::before,.aarti-row .diya::after{opacity:0;transition:opacity .7s ease}
-.aarti-row .diya.lit::before,.aarti-row .diya.lit::after{opacity:1}
-.aarti-go{min-height:48px;padding:.7rem 1.6rem;border-radius:99px;border:1px solid var(--line);background:var(--card,#fffaf0);color:var(--ink);font:500 .82rem var(--sans);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 20px -12px rgba(90,40,10,.35)}
-.aarti-go[disabled]{opacity:.6;cursor:default}
-html:not([lang=en]) .aarti-go{letter-spacing:.04em}
-.aarti-msg{min-height:1.6em;margin:.9rem auto 0;font-family:var(--display);font-style:italic;font-size:1.15rem;color:var(--accent)}
-@media (max-width:520px){.aarti-row .diya:nth-child(n+8){display:none}}
-@media (prefers-reduced-motion:reduce){.aarti.on .aarti-orbit{animation:none}}
