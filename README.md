@@ -54,6 +54,7 @@
 - `livestream: { url }`: a "Watch it live" card that pulses LIVE while a function is on
 - Blessings wall: `wishes: [...]` samples plus RSVP messages approved in the sheet (tick **Show on wall**)
 - `cardImage: 'card.jpg'` adds a "Save invitation card" button for elders
+- Private sites (builder, painted themes): the details are encrypted with the couple's passcode (AES-GCM, key from PBKDF2-SHA256, 300k rounds) and shipped as `window.WTW_LOCKED`; `assets/lock.js` asks for the passcode, unlocks the page and then loads the theme scripts listed in `window.WTW_SCRIPTS`. The shared link carries the passcode as `#k=…` (never sent to a server; removed from the address bar on open), and a device that opened it once remembers it. The title, description and WhatsApp preview image show no names or dates. Not on the free Lite theme, whose page the server checks before publishing.
 
 ## Website builder (`/create/`)
 

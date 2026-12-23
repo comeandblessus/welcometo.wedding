@@ -109,6 +109,8 @@ details.more[open]{padding-bottom:.6rem}
 .seg{display:inline-flex;background:color-mix(in srgb,var(--line) 45%,transparent);border-radius:99px;padding:3px}
 .seg button{border:0;background:transparent;border-radius:99px;padding:.45rem .95rem;min-height:38px;font:inherit;font-size:.86rem;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--maroon);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seg button[disabled]{opacity:.45;cursor:not-allowed}
+.priv .domain-row{display:flex;gap:.5rem;align-items:center}.priv .domain-row input{flex:1;min-width:0;letter-spacing:.04em}
 body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[data-k$=Hi]),body.no-hi label.f:has(> textarea[data-k$=Hi]),body.no-hi .l2-picks{display:none!important}
 .l2-picks{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.35rem}
 .l2-picks button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.35rem .8rem;min-height:36px;font:inherit;font-size:.9rem;cursor:pointer;color:var(--ink)}
@@ -380,6 +382,15 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         <button class="btn ghost sm" type="button" id="add-travel">+ Add a note</button>
       </div>
       <label class="f"><span>Livestream link <small>(optional; it shows as LIVE during the ceremony)</small></span><input data-k="livestream" type="url" placeholder="https://youtube.com/live/…"></label>
+      <div class="box priv" id="priv-box">
+        <h3>Who can open your site</h3>
+        <div class="seg" role="group" aria-label="Who can open your site"><button type="button" data-priv="off">Anyone with the link</button><button type="button" data-priv="on">🔒 Passcode</button></div>
+        <div id="priv-on" hidden>
+          <label class="f" style="margin-top:.9rem"><span>Passcode</span><div class="domain-row"><input id="passcode" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40"><button class="btn ghost sm" type="button" id="new-code">New passcode</button></div></label>
+          <p class="note" style="margin:.2rem 0 0">The link you share has the passcode built in, so families open it in one tap. Anyone who only knows your address sees a passcode screen, and the WhatsApp preview shows no names or dates.</p>
+        </div>
+        <p class="note" id="priv-plain" style="margin:.7rem 0 0" hidden>A passcode needs one of the painted themes. The free Lite Invitation is open to anyone with the link.</p>
+      </div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: publish →</button></div>
     </section>
 
@@ -533,6 +544,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var when = new Date(cfg.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
     var city = typeof cfg.city === 'object' ? cfg.city.en : cfg.city;
     var title = names + ' · ' + when, desc = names.replace(' & ', ' and ') + ' invite you to celebrate their wedding' + (city ? ' in ' + city.split(',')[0] : '') + '.';
+    if (opt.locked) { title = 'You’re invited'; desc = 'A private wedding invitation. Open it with the link or passcode the couple shared with you.'; }
     var url = dom ? 'https://' + dom + '/' : '', img = dom ? url + 'og.jpg' : 'og.jpg';
     var theme = THEMES.filter(function (t) { return t.id === cfg.theme; })[0] || THEMES[0];
     var scripts = cfg.theme === 'plain' ? ['wedding.js', 'motion.js'] : (cfg.theme === 'temple' ? ['temples.js', 'temple-fx.js'] : []).concat(['live-scene.js', 'raag.js', 'wedding.js', 'motion.js']);
@@ -550,9 +562,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi' + (l2f ? '&family=' + l2f : '') + '&display=swap" rel="stylesheet">\n' +
       '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261221a">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
-      '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding). Edit the details below; everything else comes from the theme. -->\n' +
+      '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding).' + (opt.locked ? ' This invitation is private.' : ' Edit the details below; everything else comes from the theme.') + ' -->\n' +
+      (opt.locked ?
+        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261221a'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
+        '\x3Cscript src="' + base + '/assets/lock.js?v=20261221a"><\/script>\n</body>\n</html>\n' :
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261221a"><\/script>'; }).join('\n') + '\n</body>\n</html>\n';
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261221a"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
 
   /* ---------- live preview ---------- */
@@ -620,6 +635,37 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   bindFields(document);
   side('music'); side('blessing');
+
+  /* ---------- private site: the page's details are encrypted with a passcode (assets/lock.js opens them) ---------- */
+  var CODE_W = ['shaadi', 'mehendi', 'haldi', 'baraat', 'sangeet', 'shehnai', 'mandap', 'kesar', 'gulab', 'chandan', 'mogra', 'jhumka', 'doli', 'phera', 'dholak', 'rangoli'];
+  function newCode() { var r = new Uint32Array(3); crypto.getRandomValues(r); return CODE_W[r[0] % 16] + '-' + CODE_W[r[1] % 16] + '-' + (1000 + r[2] % 9000); }
+  function pnorm(c) { return String(c || '').trim().toLowerCase().replace(/\s+/g, ''); }
+  function isPrivate() { return !!(S.private && S.theme !== 'plain' && pnorm(S.passcode).length >= 4); }
+  function privUI() {
+    var plain = S.theme === 'plain', on = !!S.private && !plain, inp = $('#passcode');
+    $$('[data-priv]').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.priv === 'on') === on)); b.disabled = plain && b.dataset.priv === 'on'; });
+    $('#priv-on').hidden = !on; $('#priv-plain').hidden = !plain;
+    if (inp && document.activeElement !== inp) inp.value = S.passcode || '';
+  }
+  $$('[data-priv]').forEach(function (b) { b.onclick = function () {
+    S.private = b.dataset.priv === 'on'; if (S.private && pnorm(S.passcode).length < 4) S.passcode = newCode();
+    privUI(); changed(); hosts(); toast(S.private ? 'Private: only people with your link or passcode can open it' : 'Anyone with the link can open your site');
+  }; });
+  $('#passcode').addEventListener('input', function () { S.passcode = this.value.trim(); changed(); });
+  $('#passcode').addEventListener('blur', function () { if (S.private && pnorm(S.passcode).length < 4) { S.passcode = newCode(); privUI(); changed(); toast('A passcode needs at least 4 letters or numbers, so we made one for you'); } hosts(); });
+  $('#new-code').onclick = function () { S.passcode = newCode(); privUI(); changed(); hosts(); };
+  function b64(u8) { var s = ''; for (var i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+  function lockData(cfg) {
+    var c = crypto.subtle, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 300000;
+    return c.importKey('raw', new TextEncoder().encode(pnorm(S.passcode)), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) { return c.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']); })
+      .then(function (key) { return c.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(JSON.stringify(cfg))); })
+      .then(function (buf) { return { v: 1, iter: iter, salt: b64(salt), iv: b64(iv), data: b64(new Uint8Array(buf)) }; });
+  }
+  // the page as published: encrypted when the site is private
+  function pageHtml(cfg) { return isPrivate() ? lockData(cfg).then(function (lk) { return buildHtml(cfg, { locked: lk }); }) : Promise.resolve(buildHtml(cfg)); }
+  // the link to share: it carries the passcode after #, which browsers never send to a server
+  function shareUrl(slug) { var u = 'https://' + slug + '.' + ZONE + '/'; return isPrivate() ? u + '#k=' + encodeURIComponent(pnorm(S.passcode)) : u; }
 
   /* ---------- languages: English only, or English + one Indian language (Hindi by default) ---------- */
   function langUI() {
@@ -797,6 +843,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (golden && S.blessing === 'ganesh') { S.blessing = 'ikonkar'; var bs = $('[data-k=blessing]'); if (bs) bs.value = 'ikonkar'; }
   }
   function themes() {
+    if ($('#priv-box')) privUI();
     $('#themes').innerHTML = THEMES.map(function (t) {
       return '<div class="tcard" role="radio" tabindex="0" data-theme="' + t.id + '" aria-checked="' + (S.theme === t.id) + '"><div class="art' + (t.art ? '' : ' plain-art') + '" style="background:' + t.bg + '">' + (t.art ? '<img src="' + t.art + '" alt="">' : '<span><small>Together with their families</small>A &amp; B<small>Your wedding date</small></span>') + '</div>' +
         (t.free ? '<span class="free-tag">Free</span>' : '') + '<b>' + t.name + '</b><small>' + t.blurb + '</small></div>';
@@ -969,7 +1016,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var h = S.hosted || {}, slug = h.slug || subChoice || autoPick || hostSlug(toWedding(S).slug), url = 'https://' + slug + '.' + ZONE + '/';
     if (h.slug && h.live) return '<div class="live"><span style="font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)">Your site is live</span>' +
       '<a class="url" href="' + url + '" target="_blank" rel="noopener">' + esc(slug + '.' + ZONE) + '</a>' +
-      '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(url) + '">Share on WhatsApp</a></div>' +
+      '<div class="row"><button class="btn gold sm" type="button" id="publish">⟳ Update with my changes</button><button class="btn ghost sm" type="button" id="copy-url">Copy link</button><a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(shareUrl(slug)) + '">Share on WhatsApp</a></div>' +
+      (isPrivate() ? '<p class="note" style="margin:0">🔒 Private. The link you copy or share opens your site in one tap. Anyone with just the address needs the passcode: <b>' + esc(pnorm(S.passcode)) + '</b>. If you change it, press Update; old links will ask for the new one.</p>' : '') +
       '<div class="row">' + (S.theme === 'plain' ? '' : '<a class="btn ghost sm" href="/dashboard/">See guest replies on your dashboard</a>') + '<button class="linkbtn" type="button" id="offline">Take offline</button></div>' +
       '<p class="note" style="margin:0">Changes you make here go live when you press <b>Update</b>. It is saved to your Google account, so you can edit it from any device by signing in.</p></div><div id="replies"></div>';
     return '<label class="f"><span>Your address</span><div class="domain-row sub-row"><input id="sub" value="' + esc(slug) + '" autocapitalize="off" spellcheck="false"><span class="suffix">.' + ZONE + '</span></div></label>' +
@@ -1035,6 +1083,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function publishSite() {
     if (!ready() || needAuth(publishSite)) return;
+    if (S.private && S.theme !== 'plain' && pnorm(S.passcode).length < 4) { go(4); var pc = $('#passcode'); if (pc) pc.focus(); return toast('Add a passcode of at least 4 letters or numbers, or switch to Anyone with the link'); }
     var h = S.hosted || {}, sub = $('#sub'), slug = sub ? hostSlug(sub.value) : h.slug, btn = $('#publish'), label = btn.textContent;
     if (!slug || slug.length < 3) { if (sub) sub.focus(); return toast('Pick an address first'); }
     btn.disabled = true; btn.textContent = 'Publishing…';
@@ -1044,11 +1093,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       var cfg = toWedding(S);
       if (!cfg.domain) cfg.domain = slug + '.' + ZONE;
       cfg.rsvp.endpoint = API + 'rsvp?site=' + slug;   // replies always reach the couple's dashboard
-      return ogImage(cfg).then(function (og) {
-        var songKey = audioFile ? (/\.m4a$/i.test(audioFile.name) || /mp4|m4a|aac/.test(audioFile.type) ? 'music.m4a' : 'music.mp3') : '';
-        if (songKey && d.uploads[songKey]) { cfg.music = 'https://' + slug + '.' + ZONE + '/' + songKey; S.musicUrl = cfg.music; }
-        else if (/^blob:/.test(cfg.music || '')) cfg.music = S.musicUrl || '';   // never publish a link that only works on this device
-        return Promise.all([upload(d.uploads['index.html'], new Blob([buildHtml(cfg)], { type: 'text/html' })), og ? upload(d.uploads['og.jpg'], og) : null, songKey && d.uploads[songKey] ? upload(d.uploads[songKey], audioFile) : null]);
+      var songKey = audioFile ? (/\.m4a$/i.test(audioFile.name) || /mp4|m4a|aac/.test(audioFile.type) ? 'music.m4a' : 'music.mp3') : '';
+      if (songKey && d.uploads[songKey]) { cfg.music = 'https://' + slug + '.' + ZONE + '/' + songKey; S.musicUrl = cfg.music; }
+      else if (/^blob:/.test(cfg.music || '')) cfg.music = S.musicUrl || '';   // never publish a link that only works on this device
+      return Promise.all([ogImage(cfg, isPrivate()), pageHtml(cfg)]).then(function (r) {
+        return Promise.all([upload(d.uploads['index.html'], new Blob([r[1]], { type: 'text/html' })), r[0] ? upload(d.uploads['og.jpg'], r[0]) : null, songKey && d.uploads[songKey] ? upload(d.uploads[songKey], audioFile) : null]);
       });
     }).then(function () { return authed('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
       S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast('Live at ' + slug + '.' + ZONE);
@@ -1091,7 +1140,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function bindPub() {
     var sub = $('#sub'); if (sub) { sub.oninput = function () { subChoice = hostSlug(sub.value); checkSub(); showIdeas(); }; checkSub(); findIdeas(); }
     $('#publish').onclick = publishSite;
-    var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = 'https://' + S.hosted.slug + '.' + ZONE + '/'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
+    var cp = $('#copy-url'); if (cp) cp.onclick = function () { var u = shareUrl(S.hosted.slug); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(u); }); };
     var off = $('#offline'); if (off) off.onclick = function () {
       if (!off.dataset.sure) { off.dataset.sure = '1'; off.textContent = 'Tap again to take your site offline'; setTimeout(function () { if (off.isConnected) { off.textContent = 'Take offline'; delete off.dataset.sure; } }, 3500); return; }
       authed('unpublish', { slug: S.hosted.slug, token: S.hosted.token }).then(function () { S.hosted.live = false; changed(true); hosts(); toast('Your site is offline. Publish again any time.'); }).catch(function (e) { toast(e.message); });
@@ -1100,7 +1149,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   function dns(rows) { return '<table class="dns"><tr><th>Type</th><th>Name</th><th>Value</th></tr>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td><code>' + esc(r[1]) + '</code></td><td><code>' + esc(r[2]) + '</code></td></tr>'; }).join('') + '</table>'; }
 
   // link preview image (1200x630) for WhatsApp, drawn from the theme's artwork
-  function ogImage(cfg) {
+  function ogImage(cfg, priv) {
     return new Promise(function (resolve) {
       var t = THEMES.filter(function (x) { return x.id === cfg.theme; })[0] || THEMES[0];
       var c = document.createElement('canvas'); c.width = 1200; c.height = 630; var g = c.getContext('2d');
@@ -1114,6 +1163,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         var nm = function (v) { return typeof v === 'object' ? v.en : v; };
         g.textAlign = 'center'; var x = 880;
         g.fillStyle = t.acc; g.font = '500 22px Jost, sans-serif'; g.fillText('YOU’RE INVITED', x, 190);
+        if (priv) { g.fillStyle = t.ink; g.font = '92px "Great Vibes", cursive'; g.fillText('A wedding', x, 320); g.fillText('invitation', x, 420); g.fillStyle = t.acc; g.font = '22px Jost, sans-serif'; g.fillText('🔒  PRIVATE · OPEN WITH YOUR LINK', x, 500); c.toBlob(resolve, 'image/jpeg', .88); return; }
         g.fillStyle = t.ink; g.font = '84px "Great Vibes", cursive'; g.fillText(nm(cfg.couple.bride.name), x, 290); g.font = '54px "Great Vibes", cursive'; g.fillStyle = t.acc; g.fillText('&', x, 350); g.fillStyle = t.ink; g.font = '84px "Great Vibes", cursive'; g.fillText(nm(cfg.couple.groom.name), x, 430);
         g.font = '600 34px "Cormorant Garamond", serif'; g.fillText(new Date(cfg.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' }), x, 495);
         g.fillStyle = t.acc; g.font = '22px Jost, sans-serif'; g.fillText(String(nm(cfg.city) || '').toUpperCase(), x, 540);
@@ -1133,12 +1183,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (!ready() || needAuth(function () { $('#dl-zip').click(); })) return;
     if (!window.JSZip) { toast('Could not load the ZIP tool. Use "Only index.html".'); return; }
     var cfg = toWedding(S), z = new JSZip(), btn = this; btn.disabled = true; btn.textContent = 'Preparing…';
-    z.file('index.html', buildHtml(cfg)); if (cfg.domain) z.file('CNAME', cfg.domain + '\n'); z.file('README.txt', readme(cfg));
-    ogImage(cfg).then(function (og) { if (og) z.file('og.jpg', og); return z.generateAsync({ type: 'blob' }); }).then(function (b) {
+    if (cfg.domain) z.file('CNAME', cfg.domain + '\n'); z.file('README.txt', readme(cfg));
+    Promise.all([ogImage(cfg, isPrivate()), pageHtml(cfg)]).then(function (r) { z.file('index.html', r[1]); if (r[0]) z.file('og.jpg', r[0]); return z.generateAsync({ type: 'blob' }); }).then(function (b) {
       save(b, cfg.slug + '-wedding-site.zip'); btn.disabled = false; btn.textContent = '⬇ Download your site (ZIP)'; toast('Downloaded. Next: put it online, below.');
     });
   };
-  if ($('#dl-html')) $('#dl-html').onclick = function () { if (!ready() || needAuth(function () { $('#dl-html').click(); })) return; var cfg = toWedding(S); save(new Blob([buildHtml(cfg)], { type: 'text/html' }), 'index.html'); };
+  if ($('#dl-html')) $('#dl-html').onclick = function () { if (!ready() || needAuth(function () { $('#dl-html').click(); })) return; pageHtml(toWedding(S)).then(function (h) { save(new Blob([h], { type: 'text/html' }), 'index.html'); }); };
   $('#dl-json').onclick = function () { save(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), toWedding(S).slug + '-project.json'); toast('Project saved. Open it here any time to edit.'); };
   $('#open-json').onchange = function () {
     var f = this.files[0]; if (!f) return; var r = new FileReader();
@@ -1152,7 +1202,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 
   function init() {
     $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
-    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); langUI(); hiAll();
+    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); langUI(); privUI(); hiAll();
     // a song on this device belongs to the site it was added to
     if (audioFile && (S.music !== 'upload' || !S.musicName || audioFile.name.indexOf(S.musicName) !== 0)) setAudio(null, true); else musicUI();
   }
