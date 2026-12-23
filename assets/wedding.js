@@ -41,7 +41,7 @@
       together: 'Together with their families', inviteLine: 'invite you to celebrate their wedding',
       scratch: 'Scratch to reveal the date', days: 'Days', hours: 'Hours', mins: 'Minutes', secs: 'Seconds',
       married: 'Just married!', scroll: 'Scroll', nav: ['Celebrations', 'Our Story', 'Travel', 'RSVP'],
-      coupleK: 'The bride & groom', coupleH: 'Two hearts, <em>one</em> journey',
+      coupleK: 'The bride & groom', coupleH: 'Two hearts, <em>one</em> journey', playK: 'Celebrate with us', playH: 'Light up <em>our</em> day',
       daughter: 'Daughter of', son: 'Son of',
       eventsK: 'Save the dates', eventsH: 'The <em>Celebrations</em>',
       eventsLead: 'All times are in Indian Standard Time (IST).',
@@ -71,7 +71,7 @@
       together: 'अपने परिवारों के साथ', inviteLine: 'अपने विवाह समारोह में आपको सादर आमंत्रित करते हैं',
       scratch: 'तारीख़ देखने के लिए खुरचें', days: 'दिन', hours: 'घंटे', mins: 'मिनट', secs: 'सेकंड',
       married: 'शुभ विवाह सम्पन्न!', scroll: 'नीचे देखें', nav: ['समारोह', 'हमारी कहानी', 'यात्रा', 'आर.एस.वी.पी.'],
-      coupleK: 'वर और वधू', coupleH: 'दो दिल, <em>एक</em> सफ़र',
+      coupleK: 'वर और वधू', coupleH: 'दो दिल, <em>एक</em> सफ़र', playK: 'हमारे साथ जश्न मनाइए', playH: 'हमारे दिन को <em>रोशन</em> कीजिए',
       daughter: 'सुपुत्री', son: 'सुपुत्र',
       eventsK: 'तारीख़ें याद रखें', eventsH: 'शुभ <em>समारोह</em>',
       eventsLead: 'सभी समय भारतीय मानक समय (IST) में हैं।',
@@ -190,11 +190,20 @@
       (W.hindi === false ? '' : '<button class="chip" id="lang-btn" lang="' + (lang === 'en' ? L2 : 'en') + '">' + (lang === 'en' ? LANGS[L2][0] : 'English') + '</button>') + '</div></nav>';
   }
 
+  // the living scene (tap, day / night, the theme's little ritual). With a painted opening, the first screen is already
+  // the painting, so the scene gets its own section further down instead of repeating a picture straight after it
+  function crestHtml() {
+    return (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
+      (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(SK) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(SK).base + '.webp" alt=""></div>' : '');
+  }
+  function playHtml() {
+    var c = hasScene() ? crestHtml() : ''; if (!c) return '';
+    return '<section class="sec play" id="play"><div class="wrap"><p class="kicker">' + u('playK') + '</p><h2 class="h2">' + u('playH') + '</h2>' + c + '</div></section>';
+  }
   function heroHtml() {
     var d = mainDate;
     return '<header class="hero" id="top"><div class="hero-art">' + heroArt() + (PLAIN ? '' : dust(18)) + '</div><div class="hero-in">' +
-      (W.theme === 'temple' && T ? '<div class="temple-crest">' + T.svg(templeId, 'temple-art') + '</div>' : '') +
-      (W.theme !== 'temple' && window.LiveScene && LiveScene.scene(SK) ? '<div class="scene-crest"><img class="scene-art" src="' + LiveScene.scene(SK).base + '.webp" alt=""></div>' : '') +
+      (hasScene() ? '' : crestHtml()) +
       (W.blessing ? '<p class="blessing">' + te(W.blessing) + '</p>' : '') +
       (guest ? '<p class="dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
       '<p class="kicker">' + u('together') + '</p>' +
@@ -388,7 +397,7 @@
   function render() {
     document.documentElement.lang = lang;
     clearInterval(cdTimer);
-    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + (PLAIN ? '' : rsvpHtml() + wishesHtml()) + contactsHtml() + '</main>' + footHtml();
+    root.innerHTML = navHtml() + '<main>' + heroHtml() + eventsHtml() + coupleHtml() + galleryHtml() + travelHtml() + playHtml() + (PLAIN ? '' : rsvpHtml() + wishesHtml()) + contactsHtml() + '</main>' + footHtml();
     countdown();
     if (!revealed) scratch(root.querySelector('.scratch'));
     if (!PLAIN) { var prev = savedRsvp(); showRsvp(prev && prev.done ? 'thanks' : 'form', prev); }   // Lite Invitation has no RSVP

@@ -634,3 +634,4 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 .wtw-cta a{color:#f1c869;font-weight:500;text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:.25rem .1rem}
 .g-marigold .gate-panel{border:2px solid #f0b44c;box-shadow:0 0 0 5px rgba(255,250,238,.45),0 24px 60px -22px rgba(120,50,0,.5)}
 .g-ivory .gate-panel{background:rgba(255,253,250,.84);border-color:rgba(201,163,118,.5)}
+.play .scene-crest,.play .temple-crest{margin-top:1.6rem}
