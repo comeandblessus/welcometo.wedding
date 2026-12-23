@@ -534,7 +534,7 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 /* the reveal: names in gold, date, place */
 .gate-reveal{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(1rem + env(safe-area-inset-top,0px)) 16px calc(132px + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;pointer-events:none}
 /* the details sit on a translucent card in the theme's colours, so they read on any part of any painting */
-.gate-panel{display:flex;flex-direction:column;align-items:center;gap:clamp(.25rem,1.1vh,.55rem);width:min(100%,34rem);max-height:100%;padding:clamp(1rem,3.2vh,1.9rem) clamp(1.1rem,4vw,2.4rem);border-radius:24px;color:var(--ink);
+.gate-panel{display:flex;flex-direction:column;align-items:center;gap:clamp(.25rem,1.1vh,.55rem);width:auto;max-width:min(100%,34rem);max-height:100%;padding:clamp(1rem,3.2vh,1.9rem) clamp(1.1rem,4vw,2.4rem);border-radius:24px;color:var(--ink);
   background:rgba(255,251,243,.86);border:1px solid rgba(200,150,46,.5);box-shadow:0 0 0 5px rgba(255,251,243,.35),0 24px 60px -24px rgba(40,20,5,.55);backdrop-filter:blur(12px) saturate(1.15);-webkit-backdrop-filter:blur(12px) saturate(1.15);
   opacity:0;transform:scale(.97);transition:opacity .9s ease,transform .9s ease}
 .gate.s-reveal .gate-panel{opacity:1;transform:none}
@@ -635,3 +635,15 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 .g-marigold .gate-panel{border:2px solid #f0b44c;box-shadow:0 0 0 5px rgba(255,250,238,.45),0 24px 60px -22px rgba(120,50,0,.5)}
 .g-ivory .gate-panel{background:rgba(255,253,250,.84);border-color:rgba(201,163,118,.5)}
 .play .scene-crest,.play .temple-crest{margin-top:1.6rem}
+/* phones: a compact card in the lower part of the screen, so the painting shows above it */
+@media (orientation:portrait){.gate-reveal{justify-content:flex-end;padding-bottom:calc(128px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:520px){
+  .gate-panel{gap:.28rem;padding:.95rem 1.1rem 1.05rem;border-radius:20px;max-width:min(100%,21rem)}
+  .gate-reveal small{font-size:.8rem;letter-spacing:.06em}
+  .gate-kick{font-size:.6rem;letter-spacing:.16em}
+  .gate-hi,.gate-inv2{font-size:.95rem}
+  .gate-names{font-size:clamp(2.3rem,min(12.5vw,8.5vh),3.4rem)}
+  .gate-names span{font-size:.55em;line-height:1.05}
+  .gate-date{font-size:1.02rem}
+  .gate-place{font-size:.62rem;letter-spacing:.12em}
+}

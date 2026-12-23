@@ -65,9 +65,9 @@ section{padding:6rem 0}
 .phone::before{content:"";position:absolute;top:20px;left:50%;width:90px;height:22px;margin-left:-45px;border-radius:20px;background:#1b1210;z-index:2}
 .phone iframe{width:100%;height:100%;border:0;border-radius:34px;background:#4a0d16;display:block}
 .phone-wrap{position:relative}
-.phone-tag{position:absolute;right:-6px;bottom:18%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.7rem 1rem;font-size:.85rem;box-shadow:0 12px 30px -12px rgba(0,0,0,.25);max-width:200px}
-.phone-tag b{display:block;font-family:var(--display);font-size:1.3rem;font-weight:600;color:var(--maroon)}
-@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}.phone-tag{right:0}}
+.phone-tag{position:static;margin:1rem auto 0;text-align:center;font-size:.9rem;color:var(--muted,#6b5040)}
+.phone-tag b{display:inline;font-family:var(--display);font-size:1.1rem;font-weight:600;color:var(--maroon);margin-right:.4rem}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}}
 
 .strip{background:var(--maroon);color:var(--gold2);padding:1.1rem 0;font-family:var(--display);font-size:1.25rem;text-align:center;letter-spacing:.04em}
 .strip span{opacity:.5;padding:0 .8rem}
@@ -138,7 +138,6 @@ section{padding:6rem 0}
 .theme-body h3{font-size:1.6rem;font-weight:600}
 .theme-body p{color:var(--muted);font-size:.95rem}
 .theme-body p.ritual{flex:1;color:var(--maroon);font-size:.9rem;font-style:italic;font-family:var(--display);margin-top:-.2rem}
-.phone-tag{bottom:6%}
 @media (max-width:899px){#temple-card,#dest-card{grid-column:1/-1}#ivory-card{grid-column:1/-1;flex-direction:row}#ivory-card .preview{flex:0 0 50%;aspect-ratio:auto;min-height:250px}#ivory-card .theme-body{justify-content:center}}
 @media (min-width:621px) and (max-width:899px){#temple-card,#dest-card{flex-direction:row}#temple-card .preview,#dest-card .preview{flex:0 0 42%;aspect-ratio:auto;min-height:340px}#temple-card .theme-body,#dest-card .theme-body{justify-content:center}}
 @media (min-width:900px){.themes{grid-template-columns:repeat(3,1fr)}#temple-card,#dest-card{grid-column:1/-1;flex-direction:row}#temple-card .preview,#dest-card .preview{flex:0 0 44%;aspect-ratio:auto;min-height:380px}#temple-card .preview .crest,#dest-card .preview .crest{height:230px}#temple-card .theme-body,#dest-card .theme-body{justify-content:center;padding:2rem 2.4rem}#temple-card .theme-body p.ritual,#dest-card .theme-body p.ritual{flex:none}}
@@ -301,7 +300,7 @@ footer a.mail{color:var(--maroon)}
   </div>
   <div class="phone-wrap">
     <div class="phone"><iframe src="/riddhi-yash/?to=Sharma%20Family&amp;skip=1&amp;night=1" title="Live demo wedding website: Riddhi and Yash" loading="lazy"></iframe></div>
-    <div class="phone-tag"><b>Try it ↑</b>A real demo: tap the palace, release a lantern.</div>
+    <div class="phone-tag"><b>Try it ↑</b>A real demo: scroll inside it, then light a sky lantern.</div>
   </div>
 </div></header>
 
