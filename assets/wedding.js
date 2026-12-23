@@ -351,7 +351,7 @@
     fetchedWishes = [];
     fetch(ep + (ep.indexOf('?') > -1 ? '&' : '?') + 'wishes=1&slug=' + encodeURIComponent(W.slug))
       .then(function (r) { return r.json(); })
-      .then(function (d) { if (d && Array.isArray(d.wishes) && d.wishes.length) { fetchedWishes = d.wishes.slice(0, 40); var y = scrollY; render(); scrollTo(0, y); } })
+      .then(function (d) { if (d && Array.isArray(d.wishes) && d.wishes.length) { fetchedWishes = d.wishes.slice(0, 40); var y = scrollY; render(); if (document.querySelector('.scene-top')) scene(true, true); scrollTo(0, y); } })
       .catch(function () {});
   }
 
@@ -397,7 +397,7 @@
     var sc = root.querySelector('.scene-crest');
     if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(SK), { petals: petals, sparks: sparks });
     observe();
-    if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? L2 : 'en'; set('lang', lang); var y = scrollY; render(); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
+    if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? L2 : 'en'; set('lang', lang); var y = scrollY; render(); if (document.querySelector('.scene-top')) scene(true, true); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
     root.querySelector('#share-btn').onclick = share;
     var rb = root.querySelector('#replay-btn');
     if (rb) rb.onclick = function () { var q = new URLSearchParams(location.search); q.set('intro', '1'); q.delete('skip'); location.href = location.pathname + '?' + q.toString(); };
@@ -665,22 +665,49 @@
     try { return sessionStorage.getItem(seenKey) === '1'; } catch (e) { return false; }
   }
   function markSeen() { try { sessionStorage.setItem(seenKey, '1'); } catch (e) {} }
-  function intro() {
-    if (W.skipIntro || params.has('skip') || (seen() && !params.has('intro'))) return start();
+  // the opening's last frame (the painted scene with the names) stays on as the top of the invitation: it settles in
+  // place, scrolling unlocks, and the guest scrolls on down into the card. Skipped or coming back: that frame, still.
+  function hasScene() { return !PLAIN && (!!(FX && T) || !!GATES[W.theme]); }
+  function scene(still, again) {
     if (FX && T) {
       var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
       return FX.intro({
         guest: guest, dear: u('dear'), invited: u('invited'), youreInvited: u('youreInvited'),
-        open: u('openInvite'), enter: u('enterSite'), skip: u('skipIntro'),
+        open: u('openInvite'), skip: u('skipIntro'), together: u('together'), inviteLine: u('inviteLine'),
         blessing: t(W.blessing), names: t(bride.name) + ' & ' + t(groom.name), monogram: initialsEn.replace(/ /g, ''),
         date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         place: (main && main.venue ? t(main.venue) + ' \u00b7 ' : '') + t(W.city).split(',')[0],
         svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp',
-        scene: templeScene(templeId), golden: templeId === 'golden', done: start, onSeen: markSeen,
+        scene: templeScene(templeId), golden: templeId === 'golden', still: still,
+        settle: function (el) { settle(el, again); }, onSeen: markSeen,
         onOpen: function () { markSeen(); if (W.music) toggleMusic(true); }
       });
     }
-    if (GATES[W.theme]) return gate(GATES[W.theme]);
+    return gate(GATES[W.theme], still, again);
+  }
+  function settle(el, again) {
+    if (el.dataset.settled) return; el.dataset.settled = '1';
+    [].forEach.call(document.querySelectorAll('.scene-top'), function (o) { if (o !== el) o.remove(); });
+    el.classList.add('scene-top'); el.removeAttribute('role'); el.removeAttribute('aria-label');
+    var sk = el.querySelector('.gate-skip,.tfx-skip'); if (sk) sk.remove();
+    var cue = document.createElement('a'); cue.className = 'scene-cue'; cue.href = '#events';
+    cue.innerHTML = '<span>' + u('scroll') + '</span><i aria-hidden="true"></i>';
+    cue.onclick = function (e) { e.preventDefault(); scrollTo({ top: el.offsetHeight, behavior: reduced ? 'auto' : 'smooth' }); };
+    el.appendChild(cue);
+    sceneSize(true);
+    document.body.classList.add('scene-hero'); document.body.classList.remove('locked');
+    if (!again) start();
+  }
+  var sceneW = 0;
+  function sceneSize(force) {
+    var el = document.querySelector('.scene-top'); if (!el || (!force && innerWidth === sceneW)) return;
+    sceneW = innerWidth; var h = document.documentElement.clientHeight || innerHeight; el.style.height = h + 'px'; root.style.paddingTop = h + 'px';
+  }
+  addEventListener('resize', function () { sceneSize(false); });
+  function intro() {
+    var still = W.skipIntro || params.has('skip') || (seen() && !params.has('intro'));
+    if (hasScene()) return scene(still);
+    if (still) return start();
     var el = document.createElement('div');
     el.className = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('tap'));
     el.innerHTML = (guest ? '<p class="intro-dear">' + u('dear') + ' <b>' + esc(guest) + '</b>,<br>' + u('invited') + '</p>' : '') +
@@ -734,7 +761,7 @@
   };
   if (W.theme === 'destination') GATES.destination = { leaf: 'dest-leaf', top: '', walk: DEST_WALK[destId].solo ? { img: destId + '-near', vp: DEST_WALK[destId].vp } :   // solo: one image, glide straight to the mandap
     { img: destId + '-walk', vp: DEST_WALK[destId].vp, near: destId + '-near', nvp: DEST_WALK[destId].nvp } };
-  function gate(g) {
+  function gate(g, still, again) {
     var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
     var place = (main && main.venue ? t(main.venue) + ' · ' : '') + t(W.city).split(',')[0];
     var leaf = function (side) { return '<div class="gate-leaf ' + side + '"><i style="background-image:url(' + OA + g.leaf + '.webp)"></i></div>'; };
@@ -743,41 +770,50 @@
     el.innerHTML = (g.walk ? '<div class="gate-walk" aria-hidden="true"><div class="gw-bg" style="--w:url(' + OA + g.walk.img + '-wide.webp);--t:url(' + OA + g.walk.img + '-tall.webp)"></div>' +
       (g.walk.near ? '<div class="gw-bg gw-near" style="--w:url(' + OA + g.walk.near + '-wide.webp);--t:url(' + OA + g.walk.near + '-tall.webp)"></div>' : '') + '</div>' : '') +
       '<div class="gate-light"></div>' +
-      '<div class="gate-reveal" aria-live="polite">' + (W.blessing ? '<small>' + te(W.blessing) + '</small>' : '') +
-        '<h2 class="gate-names">' + te(bride.name) + ' <span>&amp;</span> ' + te(groom.name) + '</h2>' +
-        '<p class="gate-date">' + esc(fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
-        '<p class="gate-place">' + esc(place) + '</p><button class="gate-enter" type="button">' + u('enterSite') + ' ›</button></div>' +
+      '<div class="gate-reveal" aria-live="polite">' + (W.blessing ? '<small style="--i:0">' + te(W.blessing) + '</small>' : '') +
+        (guest ? '<p class="gate-hi" style="--i:1">' + u('dear') + ' <b>' + esc(guest) + '</b>,</p>' : '') +
+        '<p class="gate-kick" style="--i:1">' + u('together') + '</p>' +
+        '<h1 class="gate-names" style="--i:0">' + te(bride.name) + ' <span>&amp;</span> ' + te(groom.name) + '</h1>' +
+        '<p class="gate-inv2" style="--i:2">' + u('inviteLine') + '</p>' +
+        '<p class="gate-date" style="--i:3">' + esc(fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })) + '</p>' +
+        '<p class="gate-place" style="--i:4">' + esc(place) + '</p></div>' +
       '<div class="gate-doors">' + leaf('l') + leaf('r') + '<span class="gate-seam"></span></div>' + g.top +
       '<div class="gate-card">' + (guest ? '<p class="gate-dear">' + u('dear') + ' <b>' + esc(guest) + ',</b></p><p class="gate-inv">' + u('invited') + '</p>' : '<p class="gate-dear"><b>' + u('youreInvited') + '</b></p>') +
         '<button class="gate-seal" type="button" aria-label="' + esc(u('openInvite')) + '"><b>' + esc(initialsEn.replace(/ /g, '')) + '</b></button>' +
         '<button class="gate-open" type="button">' + u('openInvite') + '</button></div>' +
       '<button class="gate-skip" type="button">' + u('skipIntro') + ' ›</button>' + dust(18);
-    document.body.appendChild(el); document.body.classList.add('locked');
+    document.body.appendChild(el);
     var timers = [], opened = false, done = false;
     var later = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
-    function finish(fast) {
-      if (done) return; done = true; timers.forEach(clearTimeout); markSeen();
-      el.classList.add('s-leave');
-      setTimeout(function () { document.body.classList.remove('locked'); start(); }, fast ? 120 : 380);
-      setTimeout(function () { el.remove(); }, 1100);
+    function aim() {
+      var wk = g.walk ? walkFrom(el.querySelector('.gw-bg'), g.walk.vp) : 0;
+      if (g.walk && g.walk.near) walkFrom(el.querySelector('.gw-near'), g.walk.nvp);   // extra time while walking down the aisle
+      return wk;
     }
+    // jump straight to the last frame (Skip, a tap during the reveal, or a still opening): no transitions, then settle
+    function finish() {
+      if (done) return; done = true; opened = true; timers.forEach(clearTimeout); if (!still) markSeen();
+      el.classList.add('ff'); if (!el.classList.contains('s-open')) aim();
+      el.classList.add('s-open', 's-enter', 's-reveal');
+      settle(el, again);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('ff'); }); });
+    }
+    if (still) return finish();
+    document.body.classList.add('locked');
     function open() {
       if (opened) return; opened = true; markSeen();
       var sr = el.querySelector('.gate-seal').getBoundingClientRect(); sparks(sr.left + sr.width / 2, sr.top + sr.height / 2, 40);
       if (W.music) toggleMusic(true);
-      var wk = g.walk ? walkFrom(el.querySelector('.gw-bg'), g.walk.vp) : 0;
-      if (g.walk && g.walk.near) walkFrom(el.querySelector('.gw-near'), g.walk.nvp);   // extra time while walking down the aisle
+      var wk = aim();
       el.classList.add('s-open');
       later(1350, function () { el.classList.add('s-enter'); petals(26, false); });
       later(2300 + wk, function () { el.classList.add('s-reveal'); });
-      later(3900 + wk, function () { el.classList.add('s-cta'); el.querySelector('.gate-enter').focus({ preventScroll: true }); });
-      later(9000 + wk, finish);
+      later(4300 + wk, function () { done = true; settle(el); });
     }
     el.querySelector('.gate-seal').onclick = open; el.querySelector('.gate-open').onclick = open;
-    el.querySelector('.gate-enter').onclick = function (e) { e.stopPropagation(); finish(); };
-    el.querySelector('.gate-skip').onclick = function (e) { e.stopPropagation(); opened = true; finish(true); };
-    el.addEventListener('click', function (e) { if (el.classList.contains('s-reveal') && !e.target.closest('.gate-skip')) finish(); });
-    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { opened = true; finish(true); } });
+    el.querySelector('.gate-skip').onclick = function (e) { e.stopPropagation(); finish(); };
+    el.addEventListener('click', function (e) { if (!done && el.classList.contains('s-reveal') && !e.target.closest('.gate-skip')) finish(); });
+    el.addEventListener('keydown', function (e) { if (!done && e.key === 'Escape') finish(); });
     el.querySelector('.gate-open').focus({ preventScroll: true });
   }
 

@@ -536,17 +536,33 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 .gate.s-reveal .gate-reveal{opacity:1;pointer-events:auto}
 .gate-reveal>*{opacity:0;transform:translateY(14px);transition:opacity .9s ease,transform .9s ease}
 .gate.s-reveal .gate-reveal>*{opacity:1;transform:none}
-.gate.s-reveal .gate-reveal>:nth-child(2){transition-delay:.15s}.gate.s-reveal .gate-reveal>:nth-child(3){transition-delay:.55s}.gate.s-reveal .gate-reveal>:nth-child(4){transition-delay:.8s}
+.gate.s-reveal .gate-reveal>*{transition-delay:calc(var(--i,0) * .3s)}
 .gate-reveal small{font-family:var(--display);font-size:.95rem;letter-spacing:.12em;color:var(--accent)}
-.gate-names{font:400 clamp(3.6rem,17vw,6.4rem)/1 var(--script);background:linear-gradient(100deg,#9a6a1c 10%,#f6dc8c 35%,#c8962e 50%,#fff0c0 62%,#b07d22 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+.gate-names{margin:0;font:400 clamp(3.4rem,16vw,6.2rem)/1 var(--script);background:linear-gradient(100deg,#9a6a1c 10%,#f6dc8c 35%,#c8962e 50%,#fff0c0 62%,#b07d22 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 10px rgba(120,70,10,.25))}
 .gate.s-reveal .gate-names{animation:gateFoil 3.5s ease .4s both}
 @keyframes gateFoil{from{background-position:100% 0}to{background-position:0 0}}
 .gate-names span{font-size:.6em;display:block;line-height:1.2}
 .gate-date{font-family:var(--display);font-size:1.25rem}
 .gate-place{font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
-.gate-enter{margin-top:1rem;min-height:46px;padding:.6rem 1.7rem;border-radius:99px;border:0;background:var(--accent);color:var(--btn-ink);font:500 .74rem var(--sans);letter-spacing:.22em;text-transform:uppercase;cursor:pointer;opacity:0!important;transition:opacity .6s!important}
-.gate.s-cta .gate-enter{opacity:1!important}
+.gate-hi,.gate-inv2{font-family:var(--display);font-style:italic;font-size:1.1rem;line-height:1.35;max-width:24rem}
+.gate-hi b{font-style:normal;font-weight:600}
+.gate-kick{font-size:.7rem;letter-spacing:.28em;text-transform:uppercase;color:var(--muted)}
+html:not([lang=en]) .gate-kick,html:not([lang=en]) .gate-place{letter-spacing:.04em}
+.gate.ff,.gate.ff *{transition:none!important}
+/* the opening's last frame, settled in as the top of the invitation (it scrolls away with the page) */
+.gate.scene-top,.tfx.scene-top{position:absolute!important;inset:0 0 auto 0!important;z-index:0!important;opacity:1!important;visibility:visible!important}
+.scene-top .gate-reveal{pointer-events:auto}
+body.scene-hero .hero .blessing,body.scene-hero .hero .dear,body.scene-hero .hero .kicker,body.scene-hero .hero .names,body.scene-hero .hero .invite-line,body.scene-hero .hero .date-line{display:none}
+body.scene-hero .hero{min-height:0;padding-top:3.5rem;padding-bottom:3.5rem}
+body.scene-hero[data-theme=marigold] .hero{padding-top:8rem}
+.scene-cue{position:absolute;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:9;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:48px;min-width:96px;padding:.45rem 1.1rem .35rem;border-radius:99px;
+  background:rgba(24,10,6,.42);color:#fff7e6;text-decoration:none;font:500 .66rem/1.2 var(--sans);letter-spacing:.24em;text-transform:uppercase;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:cueIn .9s ease .2s both}
+html:not([lang=en]) .scene-cue{letter-spacing:.04em}
+.scene-cue i{width:9px;height:9px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);animation:cueBob 1.8s ease-in-out infinite}
+@keyframes cueIn{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes cueBob{50%{transform:translateY(4px) rotate(45deg)}}
+@media (prefers-reduced-motion:reduce){.scene-cue,.scene-cue i{animation:none}}
 .gate .dust{z-index:4}
 
 /* royal: carved palace doors under a sandstone arch */

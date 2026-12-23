@@ -1,7 +1,7 @@
 /* Welcome To Wedding — cinematic effects for the Temple theme.
  * Loaded after temples.js and before wedding.js on temple pages. The engine calls:
  *   TempleFX.init(ctx)      once at boot (ctx: petals, sparks, u, lang)
- *   TempleFX.intro(scene)   the opening: sealed invitation, doors, courtyard, reveal (scene: guest, names, date, place, svg, done)
+ *   TempleFX.intro(scene)   the opening: sealed invitation, doors, courtyard, reveal, which then stays on as the top of the page (scene: guest, names, date, place, svg, still, settle)
  *   TempleFX.decorate(root) after every render (rays, lanterns, tap-to-offer-flowers)
  * Pure CSS + canvas + WebAudio; no libraries, no media files.
  */
@@ -131,9 +131,12 @@
     '.tfx-kolam path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.45,0,.25,1)}',
     '.tfx-kolam circle{opacity:0;transition:opacity .6s ease}',
     '.tfx.s-kolam .tfx-kolam path{stroke-dashoffset:0}.tfx.s-kolam .tfx-kolam circle{opacity:1}',
-    '.tfx-enter{margin-top:1.3rem;pointer-events:auto;border:1px solid rgba(246,217,138,.6);background:none;color:#f6d98a;border-radius:99px;padding:.65rem 1.4rem;font:400 .74rem/1 Jost,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;opacity:0;transition:opacity 1s ease}',
-    '.tfx.s-cta .tfx-enter{opacity:1}',
-    'html:not([lang=en]) .tfx-reveal small,html:not([lang=en]) .tfx-place,html:not([lang=en]) .tfx-open,html:not([lang=en]) .tfx-enter{letter-spacing:.04em}',
+    '.tfx-h{margin:0;font:inherit}',
+    '.tfx-hi,.tfx-kick,.tfx-inv{margin:.2rem 0 0;font:italic 400 1.05rem/1.35 "Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;color:#fbefd9;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:0;transition:opacity 1.1s ease .3s}',
+    '.tfx-hi b{font-style:normal;font-weight:600;color:#f6d98a}.tfx-kick{font:400 .7rem/1.5 Jost,system-ui,sans-serif;font-style:normal;letter-spacing:.28em;text-transform:uppercase;margin-top:.5rem}',
+    '.tfx.s-reveal .tfx-hi,.tfx.s-reveal .tfx-kick{opacity:.95}.tfx.s-date .tfx-inv{opacity:.95}',
+    '.tfx.ff,.tfx.ff *{transition:none!important}',
+    'html:not([lang=en]) .tfx-reveal small,html:not([lang=en]) .tfx-place,html:not([lang=en]) .tfx-open,html:not([lang=en]) .tfx-kick{letter-spacing:.04em}',
     /* on-site extras */
     'body[data-theme=temple] .temple-crest{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}',
     'body[data-theme=temple] .temple-crest::before{content:"";position:absolute;left:50%;top:55%;width:440px;height:440px;margin:-220px 0 0 -220px;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 0deg,rgba(200,150,46,.28) 0 4deg,transparent 4deg 15deg);-webkit-mask:radial-gradient(circle,#000 0 10%,transparent 62%);mask:radial-gradient(circle,#000 0 10%,transparent 62%);animation:tfxSpin 60s linear infinite}',
@@ -299,9 +302,11 @@
         : '<div class="tfx-door l">' + lotus() + '<span class="tfx-knock"></span></div><div class="tfx-door r">' + lotus() + '<span class="tfx-knock"></span></div>') + '<div class="tfx-seam"></div><div class="tfx-lintel"></div></div>' +
       '<div class="tfx-veil"></div>' +
       '<div class="tfx-reveal" aria-live="polite">' + (sc.blessing ? '<small>' + esc(sc.blessing) + '</small>' : '') +
-        '<div><span class="tfx-foil">' + esc(sc.names) + '</span></div>' +
-        '<p class="tfx-date">' + esc(sc.date) + '</p><p class="tfx-place">' + esc(sc.place) + '</p>' + kolam() +
-        '<button class="tfx-enter" type="button">' + esc(sc.enter) + ' ›</button></div>' +
+        (sc.guest ? '<p class="tfx-hi">' + esc(sc.dear) + ' <b>' + esc(sc.guest) + '</b>,</p>' : '') +
+        (sc.together ? '<p class="tfx-kick">' + esc(sc.together) + '</p>' : '') +
+        '<h1 class="tfx-h"><span class="tfx-foil">' + esc(sc.names) + '</span></h1>' +
+        (sc.inviteLine ? '<p class="tfx-inv">' + esc(sc.inviteLine) + '</p>' : '') +
+        '<p class="tfx-date">' + esc(sc.date) + '</p><p class="tfx-place">' + esc(sc.place) + '</p>' + kolam() + '</div>' +
       '<div class="tfx-invite">' +
         '<div class="tfx-env" aria-hidden="true"><div class="tfx-flap"></div><div class="tfx-seal"><b>' + esc(sc.monogram) + '</b></div></div>' +
         '<p class="tfx-greet">' + (sc.guest ? esc(sc.dear) + '<b>' + esc(sc.guest) + ',</b>' + esc(sc.invited) : '<b>' + esc(sc.youreInvited) + '</b>') + '</p>' +
@@ -313,7 +318,7 @@
     });
     document.body.appendChild(el); document.body.classList.add('locked');
     var walk = null;
-    if (sc.scene && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (sc.scene && !sc.still && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       var tall = innerHeight > innerWidth, cv = el.querySelector('.g-walk');
       walk = walker(cv, tall ? sc.scene.tall : sc.scene.wide, tall ? sc.scene.vpTall : sc.scene.vpWide, tall ? .5 : .22);
       if (walk) el.classList.add('webgl'); else if (cv) cv.remove();
@@ -321,14 +326,19 @@
     var timers = [], started = false, finished = false;
     function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
     function add(c) { el.classList.add(c); }
-    function finish(fast) {
-      if (finished) return; finished = true;
+    // the last frame stays on as the top of the invitation (sc.settle); Skip or a tap during the reveal jumps straight there
+    function finish() {
+      if (finished) return; finished = true; started = true;
       timers.forEach(clearTimeout);
-      if (sc.onSeen) sc.onSeen();
-      add('s-leave');
-      setTimeout(function () { document.body.classList.remove('locked'); sc.done(); }, fast ? 150 : 400);
-      setTimeout(function () { el.remove(); }, 1100);
+      if (sc.onSeen && !sc.still) sc.onSeen();
+      add('ff');
+      ['s-opened', 's-open', 's-enter', 's-petals', 's-reveal', 's-date', 's-place', 's-kolam'].forEach(add);
+      [].forEach.call(el.querySelectorAll('.lamp'), function (l) { l.classList.add('lit'); });
+      sc.settle(el);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('ff'); }); });
     }
+    if (sc.still) { finish(); return true; }
+    document.body.classList.add('locked');
     function open() {
       if (started) return; started = true;
       add('s-opened'); if (sc.onOpen) sc.onOpen();
@@ -340,15 +350,13 @@
       later(2950, function () { add('s-date'); });
       later(3200, function () { add('s-place'); });
       later(3450, function () { add('s-kolam'); });
-      later(4600, function () { add('s-cta'); });
-      later(8000, finish);
+      later(4900, function () { finished = true; sc.settle(el); });                 // ~5s the scene settles in as the top of the page
     }
     el.querySelector('.tfx-open').addEventListener('click', open);
     el.querySelector('.tfx-env').addEventListener('click', open);
-    el.querySelector('.tfx-enter').addEventListener('click', function () { finish(); });
-    el.addEventListener('click', function (e) { if (el.classList.contains('s-reveal') && !e.target.closest('.tfx-skip')) finish(); });
-    el.querySelector('.tfx-skip').addEventListener('click', function (e) { e.stopPropagation(); started = true; finish(true); });
-    el.addEventListener('keydown', function (e) { if (e.key === 'Escape') { started = true; finish(true); } });
+    el.addEventListener('click', function (e) { if (!finished && el.classList.contains('s-reveal') && !e.target.closest('.tfx-skip')) finish(); });
+    el.querySelector('.tfx-skip').addEventListener('click', function (e) { e.stopPropagation(); finish(); });
+    el.addEventListener('keydown', function (e) { if (!finished && e.key === 'Escape') finish(); });
     el.querySelector('.tfx-open').focus({ preventScroll: true });
     return true;
   }
