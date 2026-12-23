@@ -400,7 +400,6 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <p class="lead">Pick your address, like <b>riddhi-weds-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
       <ul class="check" id="checklist"></ul>
       <div id="hosts"></div>
-      <details class="more" style="margin-top:1.4rem"><summary>Backup <small>(optional): keep a copy of your site on this device</small></summary><div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .8rem"><button class="btn ghost sm" type="button" id="dl-json">Save a copy</button><label class="btn ghost sm">Open a copy<input type="file" accept=".json,application/json" id="open-json" hidden></label></div></details>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
   </main>
@@ -1189,15 +1188,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     });
   };
   if ($('#dl-html')) $('#dl-html').onclick = function () { if (!ready() || needAuth(function () { $('#dl-html').click(); })) return; pageHtml(toWedding(S)).then(function (h) { save(new Blob([h], { type: 'text/html' }), 'index.html'); }); };
-  $('#dl-json').onclick = function () { save(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }), toWedding(S).slug + '-project.json'); toast('Project saved. Open it here any time to edit.'); };
-  $('#open-json').onchange = function () {
-    var f = this.files[0]; if (!f) return; var r = new FileReader();
-    r.onload = function () { try { var o = JSON.parse(r.result); if (!o.events) throw 0; S = o; init(); changed(true); toast('Project opened'); } catch (e) { toast('That file is not a Welcome To Wedding project'); } };
-    r.readAsText(f); this.value = '';
-  };
   $('#reset').onclick = function () {
     if (this.dataset.sure) { S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; init(); changed(true); this.textContent = 'Start over'; delete this.dataset.sure; toast('Cleared'); return; }
-    this.dataset.sure = '1'; this.textContent = S.hosted && S.hosted.live ? 'Tap again to clear (save your project first: it holds your site’s edit key)' : 'Tap again to clear everything'; var b = this; setTimeout(function () { b.textContent = 'Start over'; delete b.dataset.sure; }, 3500);
+    this.dataset.sure = '1'; this.textContent = S.hosted && S.hosted.live ? 'Tap again to clear (your live site stays up)' : 'Tap again to clear everything'; var b = this; setTimeout(function () { b.textContent = 'Start over'; delete b.dataset.sure; }, 3500);
   };
 
   function init() {
