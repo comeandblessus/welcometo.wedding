@@ -383,6 +383,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         <button class="btn ghost sm" type="button" id="add-travel">+ Add a note</button>
       </div>
       <label class="f"><span>Livestream link <small>(optional; it shows as LIVE during the ceremony)</small></span><input data-k="livestream" type="url" placeholder="https://youtube.com/live/…"></label>
+      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: publish →</button></div>
+    </section>
+
+    <section class="step" data-step="publish">
+      <p class="kicker">Step 6 of 6</p>
+      <h2>Publish your <em>site</em></h2>
+      <p class="lead">Pick your address, like <b>riddhi-weds-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
+      <ul class="check" id="checklist"></ul>
       <div class="box priv" id="priv-box">
         <h3>Who can open your site</h3>
         <div class="seg" role="group" aria-label="Who can open your site"><button type="button" data-priv="off">Anyone with the link</button><button type="button" data-priv="on">🔒 Passcode</button></div>
@@ -392,14 +400,6 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         </div>
         <p class="note" id="priv-plain" style="margin:.7rem 0 0" hidden>A passcode needs one of the painted themes. The free Lite Invitation is open to anyone with the link.</p>
       </div>
-      <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: publish →</button></div>
-    </section>
-
-    <section class="step" data-step="publish">
-      <p class="kicker">Step 6 of 6</p>
-      <h2>Publish your <em>site</em></h2>
-      <p class="lead">Pick your address, like <b>riddhi-weds-yash.welcometo.wedding</b>, and your site goes live in seconds. Share that one link with every family.</p>
-      <ul class="check" id="checklist"></ul>
       <div id="hosts"></div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
@@ -1118,7 +1118,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   function publishSite() {
     if (!ready() || needAuth(publishSite)) return;
-    if (S.private && S.theme !== 'plain' && pnorm(S.passcode).length < 4) { go(4); var pc = $('#passcode'); if (pc) pc.focus(); return toast('Add a passcode of at least 4 letters or numbers, or switch to Anyone with the link'); }
+    if (S.private && S.theme !== 'plain' && pnorm(S.passcode).length < 4) { go(5); var pc = $('#passcode'); if (pc) pc.focus(); return toast('Add a passcode of at least 4 letters or numbers, or switch to Anyone with the link'); }
     var h = S.hosted || {}, sub = $('#sub'), slug = sub ? hostSlug(sub.value) : h.slug, btn = $('#publish'), label = btn.textContent;
     if (!slug || slug.length < 3) { if (sub) sub.focus(); return toast('Pick an address first'); }
     btn.disabled = true; btn.textContent = 'Publishing…';
