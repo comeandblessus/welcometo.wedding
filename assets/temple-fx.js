@@ -118,7 +118,7 @@
     '.tfx-reveal{position:absolute;left:16px;right:16px;margin:0 auto;top:calc(4vh + env(safe-area-inset-top,0px));z-index:7;max-width:36rem;max-height:calc(100% - 4vh - 140px);box-sizing:border-box;text-align:center;padding:clamp(.9rem,2.6vh,1.6rem) clamp(1rem,4vw,2.2rem);pointer-events:none;'+
       'border-radius:24px;border:1px solid rgba(233,196,106,0);background:rgba(26,8,6,0);transition:background 1.2s ease,border-color 1.2s ease,box-shadow 1.2s ease}',
     '.tfx.s-reveal .tfx-reveal{background:rgba(26,8,6,.76);border-color:rgba(233,196,106,.55);box-shadow:0 0 0 4px rgba(26,8,6,.3),0 24px 60px -20px rgba(0,0,0,.7)}',
-    '.tfx-reveal small{display:block;font:400 .72rem/1.4 Jost,system-ui,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:#f6d98a;opacity:0;transition:opacity 1.2s ease}',
+    '.tfx-reveal small{display:block;font:400 .68rem/1.4 Jost,system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#f6d98a;opacity:0;transition:opacity 1.2s ease}',
     '.tfx.s-reveal .tfx-reveal small{opacity:.9}',
     '.tfx-foil{display:inline-block;padding:.08em .35em .18em;font:400 clamp(2.3rem,min(11vw,9vh),4.6rem)/1.12 "Great Vibes","Tiro Devanagari Hindi",cursive;color:transparent;-webkit-background-clip:text;background-clip:text;',
     'background-image:linear-gradient(100deg,#9a6a1c 0%,#d9a441 30%,#f3d27c 40%,#fff6d8 46%,#f3d27c 52%,#c8962e 62%,#e9c46a 80%,#a8761f 100%);background-size:300% 100%;background-position:100% 0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55));opacity:0}',
@@ -126,16 +126,16 @@
     '@keyframes tfxName{from{opacity:0;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55)) blur(6px);letter-spacing:.06em}to{opacity:1;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55)) blur(0);letter-spacing:0}}',
     '@keyframes tfxFoil{from{background-position:100% 0}to{background-position:0 0}}',
     '.tfx-date,.tfx-place{opacity:0;transform:translateY(8px);transition:opacity 1s ease,transform 1s ease}',
-    '.tfx-date{font:400 1.25rem/1.4 "Cormorant Garamond",Georgia,serif;color:#fbefd9;margin-top:.15rem}',
-    '.tfx-place{font:400 .75rem/1.5 Jost,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase;color:#f6d98a;margin-top:.3rem;padding:0 18px;max-width:100vw;text-wrap:balance}',
+    '.tfx-date{font:400 1.25rem/1.35 "Cormorant Garamond",Georgia,serif;color:#fbefd9;margin-top:.5rem}',
+    '.tfx-place{font:500 1.02rem/1.4 "Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;letter-spacing:.02em;color:#f6d98a;margin-top:.1rem;padding:0 8px;text-wrap:balance}.tfx-place span{display:inline-block;max-width:100%}.tfx-place i{font-style:normal;opacity:.6;padding:0 .35em}',
     '.tfx.s-date .tfx-date,.tfx.s-place .tfx-place{opacity:1;transform:none}',
-    '.tfx-kolam{display:block;width:min(220px,60vw);margin:clamp(.4rem,1.4vh,.9rem) auto 0;color:#e9c46a;overflow:visible}',
+    '.tfx-kolam{display:block;width:min(150px,44vw);margin:clamp(.5rem,1.6vh,1rem) auto 0;opacity:.85;color:#e9c46a;overflow:visible}',
     '.tfx-kolam path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.8s cubic-bezier(.45,0,.25,1)}',
     '.tfx-kolam circle{opacity:0;transition:opacity .6s ease}',
     '.tfx.s-kolam .tfx-kolam path{stroke-dashoffset:0}.tfx.s-kolam .tfx-kolam circle{opacity:1}',
     '.tfx-h{margin:0;font:inherit}',
-    '.tfx-hi,.tfx-kick,.tfx-inv{margin:.2rem 0 0;font:italic 400 1.05rem/1.35 "Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;color:#fbefd9;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:0;transition:opacity 1.1s ease .3s}',
-    '.tfx-hi b{font-style:normal;font-weight:600;color:#f6d98a}.tfx-kick{font:400 .7rem/1.5 Jost,system-ui,sans-serif;font-style:normal;letter-spacing:.28em;text-transform:uppercase;margin-top:.5rem}',
+    '.tfx-hi,.tfx-kick,.tfx-inv{margin:.35rem 0 0;text-wrap:balance;font:italic 400 1.05rem/1.35 "Cormorant Garamond","Tiro Devanagari Hindi",Georgia,serif;color:#fbefd9;text-shadow:0 1px 8px rgba(0,0,0,.6);opacity:0;transition:opacity 1.1s ease .3s}',
+    '.tfx-hi b{font-style:normal;font-weight:600;color:#f6d98a}.tfx-kick{font:400 .62rem/1.5 Jost,system-ui,sans-serif;font-style:normal;letter-spacing:.18em;text-transform:uppercase;margin-top:.7rem;text-wrap:balance}.tfx-kick::before{content:"";display:block;width:42px;height:1px;margin:0 auto .7rem;background:linear-gradient(90deg,transparent,#e9c46a,transparent)}',
     '.tfx.s-reveal .tfx-hi,.tfx.s-reveal .tfx-kick{opacity:.95}.tfx.s-date .tfx-inv{opacity:.95}',
     '.tfx.ff,.tfx.ff *{transition:none!important}',
     'html:not([lang=en]) .tfx-reveal small,html:not([lang=en]) .tfx-place,html:not([lang=en]) .tfx-open,html:not([lang=en]) .tfx-kick{letter-spacing:.04em}',
@@ -308,7 +308,7 @@
         (sc.together ? '<p class="tfx-kick">' + esc(sc.together) + '</p>' : '') +
         '<h1 class="tfx-h"><span class="tfx-foil">' + esc(sc.names) + '</span></h1>' +
         (sc.inviteLine ? '<p class="tfx-inv">' + esc(sc.inviteLine) + '</p>' : '') +
-        '<p class="tfx-date">' + esc(sc.date) + '</p><p class="tfx-place">' + esc(sc.place) + '</p>' + kolam() + '</div>' +
+        '<p class="tfx-date">' + esc(sc.date) + '</p><p class="tfx-place">' + String(sc.place || '').split(/\s+·\s+/).map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('<i>·</i>') + '</p>' + kolam() + '</div>' +
       '<div class="tfx-invite">' +
         '<div class="tfx-env" aria-hidden="true"><div class="tfx-flap"></div><div class="tfx-seal"><b>' + esc(sc.monogram) + '</b></div></div>' +
         '<p class="tfx-greet">' + (sc.guest ? esc(sc.dear) + '<b>' + esc(sc.guest) + ',</b>' + esc(sc.invited) : '<b>' + esc(sc.youreInvited) + '</b>') + '</p>' +

@@ -649,3 +649,6 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 .hero-bell{display:block;margin:-3.5rem auto .4rem;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .hero-bell img{display:block;height:clamp(110px,17vh,150px);width:auto;transform-origin:50% 0;filter:drop-shadow(0 10px 12px rgba(90,50,10,.3));pointer-events:none}
 .hero-bell:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:12px}
+/* keep falling petals behind the opening card once it becomes the top of the page */
+body.scene-hero .petals{z-index:0}
+body.scene-hero .gate.scene-top,body.scene-hero .tfx.scene-top{z-index:1!important}
