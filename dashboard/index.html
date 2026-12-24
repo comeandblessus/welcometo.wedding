@@ -125,6 +125,10 @@ a.addr:hover{color:var(--maroon)}
 .new b{font:600 1.55rem var(--serif)}
 .new small{color:var(--muted);max-width:16rem}
 
+.lock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.3rem .8rem;font-size:.85rem;color:var(--text);background:#fbf4e8;border:1px solid var(--line2);border-radius:12px;padding:.45rem .75rem}
+.lock b{font-weight:500;letter-spacing:.03em}
+.linkb{background:none;border:0;padding:.3rem 0;min-height:32px;font:inherit;font-size:.82rem;color:var(--maroon);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkb[data-sure]{color:#a3262f;text-decoration:none;font-weight:500}
 /* share a personalised link */
 .rep-d.shr-d{width:min(500px,calc(100vw - 24px))}
 #shr-body{padding:1.1rem 1.3rem 1.4rem;display:grid;gap:.9rem}
@@ -245,6 +249,7 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
   var $ = function (s) { return document.querySelector(s); };
   var acct = null; try { acct = JSON.parse(localStorage.getItem(SK)); sessionStorage.setItem('wtw-home', '1'); } catch (e) {}   // 'Home' from here shows the homepage, not a bounce back
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var pnorm = function (c) { return String(c || '').trim().toLowerCase().replace(/\s+/g, ''); };   // same as assets/lock.js
   var n = function (x) { return (x || 0).toLocaleString('en-IN'); };
   var tT; function toast(m) { var t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { t.classList.remove('on'); }, 2600); }
   var I = {   // small line icons
@@ -321,7 +326,12 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
         : live.length ? (live.length === LIST.length ? (LIST.length === 1 ? 'Your site is' : 'All ' + LIST.length + ' of your sites are') : live.length + ' of your ' + LIST.length + ' sites ' + (live.length === 1 ? 'is' : 'are')) + ' live. Here is how ' + (live.length === 1 ? 'it is' : 'they are') + ' doing.' : 'You have ' + LIST.length + ' site' + (LIST.length === 1 ? '' : 's') + '. Publish one when you are ready.';
       render();
       Promise.all(live.map(function (p) {
-        return authed('replies', { slug: p.slug }).then(function (r) { p.stats = summarise(r); }, function () { p.stats = null; });
+        return Promise.all([
+          authed('replies', { slug: p.slug }).then(function (r) { p.stats = summarise(r); }, function () { p.stats = null; }),
+          authed('project/load', { id: p.id }).then(function (r) { if (!r || !r.url) throw new Error('no copy'); return fetch(r.url); }).then(function (r) { return r.json(); }).then(function (o) {
+            var c = pnorm(o && o.passcode); p.code = o && o.private && o.theme !== 'plain' && c.length >= 4 ? c : '';
+          }, function () { p.code = ''; })
+        ]);
       })).then(render);
     }).catch(function (e) { if (acct) $('#grid').innerHTML = '<div class="panel" style="grid-column:1/-1"><p>' + esc(e.message) + '</p><button class="btn ghost" type="button" onclick="location.reload()">Try again</button></div>'; });
   }
@@ -370,6 +380,7 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
         '<div class="body"><div><h3>' + esc(p.title) + '</h3>' +
           (isLive ? '<a class="addr" href="' + esc(url) + '" target="_blank" rel="noopener"><span>' + esc(p.slug + '.' + ZONE) + '</span>' + ico('ext') + '</a>' : '<span class="addr"><span>' + (p.slug ? esc(p.slug + '.' + ZONE) : 'No address yet') + '</span></span>') +
           '<div class="meta">Saved ' + esc(when(p.updated)) + '</div></div>' + body +
+          (isLive && p.code ? '<div class="lock"><span>🔒 Passcode <b>' + esc(p.code) + '</b></span><button class="linkb" type="button" data-unlock="' + esc(p.id) + '">Remove passcode</button></div>' : '') +
           '<div class="acts"><a class="btn sm" href="/create/?open=' + encodeURIComponent(p.id) + '">' + ico('edit') + 'Edit</a>' +
             (isLive ? '<button class="btn ghost sm" type="button" data-replies="' + esc(p.id) + '">' + ico('replies') + 'Guest replies</button>' : '') + '</div>' +
           '<div class="tools">' +
@@ -384,6 +395,10 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
     document.querySelectorAll('[data-replies]').forEach(function (b) { b.onclick = function () { openReplies(b.dataset.replies); }; });
     if (/^#replies-/.test(location.hash)) { var want = location.hash.slice(9); history.replaceState(null, '', location.pathname); if (LIST.some(function (p) { return p.id === want; })) openReplies(want); }
     document.querySelectorAll('[data-share]').forEach(function (b) { b.onclick = function () { openShare(b.dataset.share, b.dataset.via); }; });
+    document.querySelectorAll('[data-unlock]').forEach(function (b) { b.onclick = function () {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Tap again: anyone with the link can open it'; setTimeout(function () { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Remove passcode'; } }, 4000); return; }
+      location.href = '/create/?open=' + encodeURIComponent(b.dataset.unlock) + '&unlock=1';
+    }; });
     document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () {
       var live = b.closest('.site').querySelector('.pill.live');
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = live ? 'Tap again: removes it from your account (the live site stays up)' : 'Tap again to delete'; return; }
@@ -405,9 +420,11 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
   }
   function paintShare() {
     if (!SH) return { name: '', url: '' };
-    var name = $('#shr-name').value.trim().replace(/\s+/g, ' '), url = shareUrl(SH.base, name);
+    var name = $('#shr-name').value.trim().replace(/\s+/g, ' '), url = shareUrl(SH.base, name) + (SH.code ? '#k=' + encodeURIComponent(SH.code) : '');
     var q = url.indexOf('?');
-    $('#shr-url').innerHTML = q < 0 ? esc(url) : esc(url.slice(0, q)) + '<b>' + esc(url.slice(q)) + '</b>';
+    var hsh = url.indexOf('#'), core = hsh < 0 ? url : url.slice(0, hsh), tail = hsh < 0 ? '' : '<small style="color:var(--muted)">' + esc(url.slice(hsh)) + '</small>';
+    q = core.indexOf('?');
+    $('#shr-url').innerHTML = (q < 0 ? esc(core) : esc(core.slice(0, q)) + '<b>' + esc(core.slice(q)) + '</b>') + tail;
     var text = (name ? 'Dear ' + name + ',\n' : '') + 'You are warmly invited to our wedding 💌\n' + url;
     $('#shr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
     $('#shr-copy').innerHTML = ico('link') + (name ? 'Copy link for ' + esc(name.length > 18 ? name.slice(0, 17) + '…' : name) : 'Copy link');
@@ -420,7 +437,7 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
   }
   function openShare(id, via) {
     var p = LIST.filter(function (x) { return x.id === id; })[0]; if (!p || !p.slug) return;
-    SH = { id: id, base: 'https://' + p.slug + '.' + ZONE + '/' };
+    SH = { id: id, base: 'https://' + p.slug + '.' + ZONE + '/', code: p.code || '' };
     $('#shr-h').textContent = p.title; $('#shr-name').value = ''; $('#shr-msg').textContent = '';
     paintShare();
     var d = $('#shr'); if (!d.open) d.showModal();

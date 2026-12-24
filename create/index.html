@@ -1116,6 +1116,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       }).catch(function () { msg.textContent = ''; });
     }, 350);
   }
+  var UNLOCKING = false;
   function publishSite() {
     if (!ready() || needAuth(publishSite)) return;
     if (S.private && S.theme !== 'plain' && pnorm(S.passcode).length < 4) { go(5); var pc = $('#passcode'); if (pc) pc.focus(); return toast('Add a passcode of at least 4 letters or numbers, or switch to Anyone with the link'); }
@@ -1135,9 +1136,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         return Promise.all([upload(d.uploads['index.html'], new Blob([r[1]], { type: 'text/html' })), r[0] ? upload(d.uploads['og.jpg'], r[0]) : null, songKey && d.uploads[songKey] ? upload(d.uploads[songKey], audioFile) : null]);
       });
     }).then(function () { return authed('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
-      S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast('Live at ' + slug + '.' + ZONE);
+      S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast(UNLOCKING ? 'Passcode removed. Anyone with the link can open ' + slug + '.' + ZONE : 'Live at ' + slug + '.' + ZONE); UNLOCKING = false;
     }).catch(function (e) {
-      btn.disabled = false; btn.textContent = label;
+      btn.disabled = false; btn.textContent = label; if (UNLOCKING) { UNLOCKING = false; toast('Passcode switched off here. Press Update to make it live.'); }
       if (e.status === 402 && e.data && e.data.pay) {
         if (!S.hosted || S.hosted.slug !== slug) S.hosted = { slug: slug }; if (e.data.token) S.hosted.token = e.data.token; changed(true);
         PRICE = e.data.amount || PRICE; WAS = e.data.was || WAS;
@@ -1444,11 +1445,17 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   };
   var signupOnArrival = qp.get('signup') === '1' && !acct;
   // from the dashboard (/dashboard/): ?open=<project> (and &replies=1), or ?new=1 for a fresh site
-  var wantOpen = /^[A-Za-z0-9_-]{8,32}$/.test(qp.get('open') || '') ? qp.get('open') : '', wantReplies = qp.get('replies') === '1';
+  var wantOpen = /^[A-Za-z0-9_-]{8,32}$/.test(qp.get('open') || '') ? qp.get('open') : '', wantReplies = qp.get('replies') === '1', wantUnlock = qp.get('unlock') === '1';
   if (qp.get('new') === '1') { S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted; }
-  if (qp.has('open') || qp.has('new') || qp.has('replies')) { try { var su = new URL(location.href); ['open', 'new', 'replies'].forEach(function (k) { su.searchParams.delete(k); }); history.replaceState(null, '', su.pathname + su.search + su.hash); } catch (e) {} }
+  if (qp.has('open') || qp.has('new') || qp.has('replies') || qp.has('unlock')) { try { var su = new URL(location.href); ['open', 'new', 'replies', 'unlock'].forEach(function (k) { su.searchParams.delete(k); }); history.replaceState(null, '', su.pathname + su.search + su.hash); } catch (e) {} }
+  // from the dashboard's 'Remove passcode': open to anyone with the link, and update the live site straight away
+  function removePasscode() {
+    S.private = false; privUI(); changed(true); go(5); hosts();
+    if (S.hosted && S.hosted.live && S.hosted.slug) { UNLOCKING = true; publishSite(); }
+    else toast('Passcode removed. Publish to put your site online.');
+  }
   function openFromDash(id) {
-    openProject(id, function () { if (wantReplies) location.replace('/dashboard/#replies-' + id); });
+    openProject(id, function () { if (wantReplies) location.replace('/dashboard/#replies-' + id); else if (wantUnlock) { wantUnlock = false; removePasscode(); } });
   }
   function sitesOnArrival() {
     if (!wantOpen) return;
