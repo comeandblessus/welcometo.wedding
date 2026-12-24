@@ -125,6 +125,23 @@ a.addr:hover{color:var(--maroon)}
 .new b{font:600 1.55rem var(--serif)}
 .new small{color:var(--muted);max-width:16rem}
 
+/* share a personalised link */
+.rep-d.shr-d{width:min(500px,calc(100vw - 24px))}
+#shr-body{padding:1.1rem 1.3rem 1.4rem;display:grid;gap:.9rem}
+.shr-l{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35rem}
+#shr-name{width:100%;min-height:48px;border:1px solid var(--line);border-radius:14px;padding:.6rem .9rem;font:inherit;font-size:1.05rem;background:var(--card);color:var(--ink)}
+#shr-name:focus{outline:2px solid var(--gold);outline-offset:1px}
+.shr-help{font-size:.82rem;color:var(--muted);margin:.35rem 0 0}
+.shr-recent{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center}
+.shr-recent button{border:1px solid var(--line);background:#fbf4e8;color:var(--text);border-radius:99px;padding:.2rem .7rem;min-height:32px;font:inherit;font-size:.8rem;cursor:pointer}
+.shr-recent button:hover{border-color:var(--gold)}
+.shr-url{display:block;background:#fbf4e8;border:1px dashed var(--line);border-radius:12px;padding:.6rem .8rem;font-size:.85rem;color:var(--text);word-break:break-all}
+.shr-url b{font-weight:500;color:var(--maroon)}
+.shr-acts{display:flex;flex-wrap:wrap;gap:.5rem}
+.shr-acts .btn{flex:1 1 160px}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e}.btn.wa:hover{background:#18763f}
+.shr-msg{min-height:1.3em;margin:0;font-size:.85rem;color:var(--good)}
+
 /* guest replies */
 .rep-d{border:0;padding:0;border-radius:22px;width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(30,5,10,.4)}
 .rep-d::backdrop{background:rgba(30,8,12,.55);backdrop-filter:blur(3px)}
@@ -207,6 +224,16 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
   <footer class="foot"><span>Need help? <a href="mailto:comeandblessus@gmail.com">comeandblessus@gmail.com</a></span><span><a href="/">Home</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span></footer>
 </main>
 <dialog class="rep-d" id="rep" aria-labelledby="rep-h"><div class="rep-top"><div><p class="kicker" style="color:var(--gold)">Guest replies</p><h2 id="rep-h"></h2></div><button class="out" type="button" id="rep-x" aria-label="Close" style="color:var(--maroon)">✕</button></div><div id="rep-body"></div></dialog>
+<dialog class="rep-d shr-d" id="shr" aria-labelledby="shr-h"><div class="rep-top"><div><p class="kicker" style="color:var(--gold)">Share your invitation</p><h2 id="shr-h"></h2></div><button class="out" type="button" id="shr-x" aria-label="Close" style="color:var(--maroon)">✕</button></div>
+<form id="shr-body" novalidate>
+  <div><label class="shr-l" for="shr-name">Who is this invitation for?</label>
+  <input id="shr-name" maxlength="60" autocomplete="off" placeholder="e.g. Sharma Family" enterkeyhint="done">
+  <p class="shr-help">Their name goes into the link, so the invitation greets them: “Dear Sharma Family”. Leave it empty for a general link.</p></div>
+  <div class="shr-recent" id="shr-recent" hidden></div>
+  <div><span class="shr-l">Link</span><span class="shr-url" id="shr-url"></span></div>
+  <div class="shr-acts"><button class="btn" type="submit" id="shr-copy"></button><a class="btn wa" id="shr-wa" target="_blank" rel="noopener"></a></div>
+  <p class="shr-msg" id="shr-msg" role="status"></p>
+</form></dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -347,8 +374,8 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
             (isLive ? '<button class="btn ghost sm" type="button" data-replies="' + esc(p.id) + '">' + ico('replies') + 'Guest replies</button>' : '') + '</div>' +
           '<div class="tools">' +
             (isLive ? '<a class="tool" href="' + esc(url) + '" target="_blank" rel="noopener">' + ico('eye') + 'View</a>' +
-              '<button class="tool" type="button" data-copy="' + esc(url) + '">' + ico('link') + 'Copy link</button>' +
-              '<a class="tool wa" href="https://wa.me/?text=' + encodeURIComponent(url) + '" target="_blank" rel="noopener">' + ico('wa') + 'WhatsApp</a>' : '') +
+              '<button class="tool" type="button" data-share="' + esc(p.id) + '">' + ico('link') + 'Copy link</button>' +
+              '<button class="tool wa" type="button" data-share="' + esc(p.id) + '" data-via="wa">' + ico('wa') + 'WhatsApp</button>' : '') +
             '<button class="del" type="button" data-del="' + esc(p.id) + '" aria-label="Delete ' + esc(p.title) + '">Delete</button></div>' +
         '</div></article>';
     });
@@ -356,9 +383,7 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
     $('#grid').innerHTML = cards.join('');
     document.querySelectorAll('[data-replies]').forEach(function (b) { b.onclick = function () { openReplies(b.dataset.replies); }; });
     if (/^#replies-/.test(location.hash)) { var want = location.hash.slice(9); history.replaceState(null, '', location.pathname); if (LIST.some(function (p) { return p.id === want; })) openReplies(want); }
-    document.querySelectorAll('[data-copy]').forEach(function (b) { b.onclick = function () {
-      (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.copy) : Promise.reject()).then(function () { toast('Link copied'); }, function () { toast(b.dataset.copy); });
-    }; });
+    document.querySelectorAll('[data-share]').forEach(function (b) { b.onclick = function () { openShare(b.dataset.share, b.dataset.via); }; });
     document.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () {
       var live = b.closest('.site').querySelector('.pill.live');
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = live ? 'Tap again: removes it from your account (the live site stays up)' : 'Tap again to delete'; return; }
@@ -366,6 +391,54 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
       authed('project/delete', { id: b.dataset.del }).then(function () { toast('Deleted from your account'); show(); }).catch(function (e) { b.disabled = false; toast(e.message); });
     }; });
   }
+
+  /* ---------- share a personalised link: the guest's name rides in the link as ?to= ---------- */
+  var SH = null;
+  function shareUrl(base, name) { name = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 60); return name ? base + '?to=' + encodeURIComponent(name).replace(/%20/g, '+') : base; }
+  function recent(id, name) {
+    var k = 'wtw-shared-' + id, a = [];
+    try { a = JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) {}
+    if (name === undefined) return Array.isArray(a) ? a : [];
+    a = [name].concat(a.filter(function (x) { return x.toLowerCase() !== name.toLowerCase(); })).slice(0, 8);
+    try { localStorage.setItem(k, JSON.stringify(a)); } catch (e) {}
+    return a;
+  }
+  function paintShare() {
+    if (!SH) return { name: '', url: '' };
+    var name = $('#shr-name').value.trim().replace(/\s+/g, ' '), url = shareUrl(SH.base, name);
+    var q = url.indexOf('?');
+    $('#shr-url').innerHTML = q < 0 ? esc(url) : esc(url.slice(0, q)) + '<b>' + esc(url.slice(q)) + '</b>';
+    var text = (name ? 'Dear ' + name + ',\n' : '') + 'You are warmly invited to our wedding 💌\n' + url;
+    $('#shr-wa').href = 'https://wa.me/?text=' + encodeURIComponent(text);
+    $('#shr-copy').innerHTML = ico('link') + (name ? 'Copy link for ' + esc(name.length > 18 ? name.slice(0, 17) + '…' : name) : 'Copy link');
+    $('#shr-wa').innerHTML = ico('wa') + 'Send on WhatsApp';
+    var r = recent(SH.id);
+    $('#shr-recent').hidden = !r.length;
+    $('#shr-recent').innerHTML = r.length ? '<span class="shr-l" style="margin:0 .2rem 0 0">Recent</span>' + r.map(function (x) { return '<button type="button" data-n="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') : '';
+    document.querySelectorAll('#shr-recent [data-n]').forEach(function (b) { b.onclick = function () { $('#shr-name').value = b.dataset.n; $('#shr-msg').textContent = ''; paintShare(); $('#shr-name').focus(); }; });
+    return { name: name, url: url };
+  }
+  function openShare(id, via) {
+    var p = LIST.filter(function (x) { return x.id === id; })[0]; if (!p || !p.slug) return;
+    SH = { id: id, base: 'https://' + p.slug + '.' + ZONE + '/' };
+    $('#shr-h').textContent = p.title; $('#shr-name').value = ''; $('#shr-msg').textContent = '';
+    paintShare();
+    var d = $('#shr'); if (!d.open) d.showModal();
+    setTimeout(function () { $('#shr-name').focus(); }, 30);
+  }
+  $('#shr-name').oninput = function () { $('#shr-msg').textContent = ''; paintShare(); };
+  $('#shr-body').onsubmit = function (e) {
+    e.preventDefault();
+    var s = paintShare(), msg = $('#shr-msg');
+    if (s.name) recent(SH.id, s.name);
+    (navigator.clipboard ? navigator.clipboard.writeText(s.url) : Promise.reject()).then(function () {
+      msg.textContent = s.name ? 'Copied: the link for ' + s.name + '. Paste it in any chat.' : 'Link copied.';
+    }, function () { msg.textContent = 'Copy this link: ' + s.url; });
+    paintShare();
+  };
+  $('#shr-wa').onclick = function () { var s = paintShare(); if (s.name) recent(SH.id, s.name); setTimeout(paintShare, 0); };
+  $('#shr-x').onclick = function () { $('#shr').close(); };
+  $('#shr').addEventListener('click', function (e) { if (e.target === this) this.close(); });
 
   /* ---------- guest replies for one site ---------- */
   var slugify = function (v) { return String(v || '').toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-'); };
