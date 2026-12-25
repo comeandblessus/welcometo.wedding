@@ -542,7 +542,9 @@ body[data-theme=temple] .portrait,body[data-theme=temple] .rsvp{box-shadow:0 0 0
 .gate.s-reveal .gate-panel>*{transition-delay:calc(var(--i,0) * .3s + .2s)}
 .gate-reveal small{font-family:var(--display);font-size:.95rem;letter-spacing:.12em;color:#9a2f3c}
 .gate-names{margin:0;font:400 clamp(2.6rem,min(15vw,10.5vh),5.6rem)/1 var(--script);background:linear-gradient(100deg,#7a4e0c 10%,#c8962e 35%,#8a5a10 50%,#d9ad4f 62%,#6e440a 85%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.7));
+  /* the gold fill is painted only inside this box: give tall script capitals (S, D, J…) room above and below so they are not sliced */
+  padding:.24em .18em .14em;margin:-.14em -.18em -.06em}
 .gate.s-reveal .gate-names{animation:gateFoil 3.5s ease .4s both}
 @keyframes gateFoil{from{background-position:100% 0}to{background-position:0 0}}
 .gate-names span{font-size:.6em;display:block;line-height:1.2}
