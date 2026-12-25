@@ -456,7 +456,7 @@
     var ctx = c.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), moves = 0, down = false;
     var r = c.getBoundingClientRect();
     c.width = r.width * dpr; c.height = r.height * dpr; ctx.scale(dpr, dpr);
-    var cs = getComputedStyle(document.body), a = cs.getPropertyValue('--accent').trim(), a2 = cs.getPropertyValue('--accent2').trim();
+    var cs = getComputedStyle(W.theme === 'temple' ? c : document.body), a = cs.getPropertyValue('--accent').trim(), a2 = cs.getPropertyValue('--accent2').trim();
     var g = ctx.createLinearGradient(0, 0, r.width, r.height);
     g.addColorStop(0, a); g.addColorStop(.5, a2); g.addColorStop(1, a);
     ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
@@ -989,6 +989,11 @@
     document.body.appendChild(tag);
   }
   if (params.get('card')) { document.body.classList.remove('pre'); renderCard(params.get('card') === 'story' ? 'story' : 'og'); return; }
+  if (W.theme === 'temple' && templeId) {
+    var painting = AB + '/assets/temples/' + templeId + '-night';
+    root.style.setProperty('--temple-painting', 'url("' + painting + '.webp")');
+    root.style.setProperty('--temple-painting-sm', 'url("' + painting + '-sm.webp")');
+  }
   render();
   musicFab();
   if (location.hash.length > 1) {

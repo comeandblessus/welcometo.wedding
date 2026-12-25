@@ -654,3 +654,96 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 /* keep falling petals behind the opening card once it becomes the top of the page */
 body.scene-hero .petals{z-index:0}
 body.scene-hero .gate.scene-top,body.scene-hero .tfx.scene-top{z-index:1!important}
+
+/* Sacred Temple courtyard. Keep the palette local to the invitation and its controls
+   so the opening, settled painting and exported card keep their own art direction. */
+body[data-theme=temple] :is(main,.nav,.foot,.dock,.music-fab,.music-cap,.wtw-cta,.progress){
+  --bg:#16090b;--bg2:#241011;--ink:#fbefd9;--muted:#d8c2ab;
+  --accent:#e9c46a;--accent2:#bc904c;--btn-ink:#27150a;
+  --line:rgba(233,196,106,.46);--card:rgba(43,21,19,.94);
+  --foil:linear-gradient(110deg,#d7a957 5%,#fbe4a7 30%,#e3bb69 58%,#fff0c6 76%,#d4a253);
+  color:var(--ink)
+}
+body[data-theme=temple] main{background:var(--bg);color-scheme:dark}
+body[data-theme=temple] .hero{
+  background:linear-gradient(0deg,#16090b 0%,rgba(22,9,11,.78) 18%,rgba(22,9,11,.5) 82%,#1b0b0b),
+    var(--temple-painting,none) center 55%/cover no-repeat,var(--bg)
+}
+body[data-theme=temple] .hero-in{
+  width:min(100%,25rem);padding:0 clamp(1rem,4vw,2rem) 1.3rem;border:1px solid var(--line);
+  border-radius:12rem 12rem 22px 22px;background:linear-gradient(180deg,rgba(32,12,9,.83),rgba(24,9,9,.94))
+}
+body[data-theme=temple] .hero-in:not(:has(.hero-bell)){padding-top:2.5rem;border-top-left-radius:5rem;border-top-right-radius:5rem}
+body[data-theme=temple] .hero-bell{margin:0 auto .75rem;min-width:44px}
+body[data-theme=temple] .hero-bell img{margin:auto;filter:drop-shadow(0 4px 10px rgba(225,163,71,.25))}
+body[data-theme=temple] .hero .bells{opacity:.28}
+body[data-theme=temple] .hero .tfx-lanterns{opacity:.28;pointer-events:none}
+body[data-theme=temple] .scratch-wrap{width:min(100%,17.5rem);border-color:#cfa451;border-radius:14px;background:#291413}
+body[data-theme=temple] .scratch-hint{left:80%;top:73%;width:14px;height:14px}
+body[data-theme=temple] .scratch-wrap::after{opacity:.34}
+body[data-theme=temple] .countdown{width:fit-content;margin:1.2rem auto 0;padding:1rem .4rem .2rem;border-top:1px solid var(--line);color:var(--accent)}
+body[data-theme=temple] .hero .scroll-cue{margin:1rem auto 0}
+body[data-theme=temple] .hero .scroll-cue::after{height:20px}
+body[data-theme=temple] .hero .diyas{bottom:12px}
+
+body[data-theme=temple] .sec{background:radial-gradient(ellipse 80% 22rem at 50% 0,#301715,transparent),var(--bg)}
+body[data-theme=temple] .sec.alt{background:radial-gradient(ellipse at 50% 42%,#341b18,transparent 75%),var(--bg2)}
+body[data-theme=temple] .sec::before{
+  left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--line) 32%,#e9c46a 50%,var(--line) 68%,transparent)
+}
+body[data-theme=temple] .sec::after{
+  content:"";position:absolute;top:0;left:50%;width:8px;height:8px;transform:translate(-50%,-50%) rotate(45deg);
+  border:1px solid #cda755;background:#2a1211;box-shadow:0 0 0 4px #201010;pointer-events:none
+}
+body[data-theme=temple] .kicker{color:#f0ce87}
+body[data-theme=temple] .h2{text-wrap:balance;overflow-wrap:anywhere}
+body[data-theme=temple] .h2 em{
+  display:inline-block;padding:.08em .23em .13em;margin:-.08em -.12em -.13em;
+  background:var(--foil);-webkit-background-clip:text;background-clip:text;color:transparent
+}
+/* Preserve the heading's fade without a second, independently timed clipping mask. */
+body[data-theme=temple] .h2.reveal.in em{animation:none;clip-path:none}
+body[data-theme=temple] :is(.person h3,.foot .names-sm){background:var(--foil);background-clip:text;-webkit-background-clip:text;color:transparent;padding:.1em .2em;animation:none}
+body[data-theme=temple] :is(.event,.card,.wish,.rsvp,.stream){
+  border:1px solid var(--line);border-radius:22px;background:linear-gradient(125deg,rgba(91,49,35,.24),transparent 60%),var(--card);
+  box-shadow:inset 0 1px rgba(255,231,184,.05)
+}
+body[data-theme=temple] .event::before{width:2px;top:1.4rem;bottom:1.4rem;background:linear-gradient(transparent,var(--accent),transparent)}
+body[data-theme=temple] .event.past.in{opacity:1}
+body[data-theme=temple] .event.live{border-color:var(--accent)}
+body[data-theme=temple] :is(.ev-badge.live,.live-pill,.stream.on .stream-ic){background:#64451e;color:#ffebbe;border-color:var(--accent);box-shadow:none;animation:none}
+body[data-theme=temple] .swatch{border-color:#cbb698}
+body[data-theme=temple] .portrait,body[data-theme=temple] .gallery .frame{padding:4px;background:#241312;border-color:var(--line);box-shadow:none}
+body[data-theme=temple] .gallery .frame>*{border-radius:10px}
+body[data-theme=temple] .gallery{padding-inline:1.25rem}
+@media (min-width:900px){
+  body[data-theme=temple] .gallery{width:fit-content;max-width:100%;margin-inline:auto}
+}
+body[data-theme=temple] .rsvp{background:linear-gradient(150deg,#39201a,#211010 62%);padding:clamp(1.2rem,4vw,2.2rem)}
+body[data-theme=temple] .field :is(input,textarea),body[data-theme=temple] :is(.fn,.stepper){border-color:#8d7252}
+body[data-theme=temple] .fn:has(input:checked){border-color:#aa854b;background:#35241b}
+body[data-theme=temple] .err{color:#ffb5a4}
+body[data-theme=temple] :is(.btn:not(.ghost),.chip.pri,.dock .hot,.tlv-seg button[aria-pressed=true]){
+  background:linear-gradient(115deg,#f2d692,#d2a65f);border-color:#e5c481;color:var(--btn-ink);font-weight:500
+}
+body[data-theme=temple] :is(.chip,.linkbtn,.tlv-act,.tlv-seg button,.tfx-offer,.live-pill){min-height:44px;min-width:44px}
+body[data-theme=temple] .tlv-seg,body[data-theme=temple] .tlv-act{background:#301c17;border-color:var(--line)}
+body[data-theme=temple] .tlv-act,body[data-theme=temple] .tlv-seg button{color:var(--accent)}
+body[data-theme=temple] .tlv-act[aria-pressed=true]{background:conic-gradient(#634922 calc(var(--pr) * 1turn),#301c17 0)}
+body[data-theme=temple] :is(.nav,.dock,.music-fab,.music-cap){background:#241211;border-color:var(--line)}
+body[data-theme=temple] .music-fab{color:var(--accent)}
+body[data-theme=temple] :is(.nav-links a,.foot .credit a,.foot .made a,.wtw-cta a){display:inline-flex;align-items:center;min-height:40px;min-width:40px}
+body[data-theme=temple] .foot{background:radial-gradient(ellipse at 50% 0,#392019,transparent 70%),#180b0b;border-top:1px solid var(--line)}
+body[data-theme=temple] .foot .credit{opacity:1;color:var(--muted)}
+body[data-theme=temple] .wtw-cta{background:#14080a;border-top:1px solid var(--line)}
+body[data-theme=temple] :is(main,.nav,.dock,.foot,.wtw-cta) :focus-visible,body[data-theme=temple] .music-fab:focus-visible{outline:2px solid #ffdfa0;outline-offset:3px}
+body[data-theme=temple] .stepper button:focus-visible,body[data-theme=temple] .scratch:focus-visible{outline-offset:-4px}
+@media (max-width:640px){
+  body[data-theme=temple] .hero{--temple-painting:var(--temple-painting-sm);padding-inline:1.5rem}
+  body[data-theme=temple] .sec{padding-block:4.2rem}
+  body[data-theme=temple] .dock a{padding-inline:.65rem}
+  body[data-theme=temple]:has(.dock.on) .music-fab .fab-lbl{max-width:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html:has(>body[data-theme=temple]){scroll-behavior:auto}
+}
