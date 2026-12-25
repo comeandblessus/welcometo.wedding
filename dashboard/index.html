@@ -296,7 +296,11 @@ table.rep{width:100%;border-collapse:collapse;font-size:.88rem;min-width:640px}
     };
     if (window.google && google.accounts) return go();
     var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = go;
-    s.onerror = function () { $('#gbtn').innerHTML = '<p class="sub">Could not load Google sign-in. Check your connection and refresh.</p>'; };
+    s.onerror = function () {
+      s.remove();
+      $('#gbtn').innerHTML = '<div role="alert" style="display:grid;gap:.6rem;justify-items:start"><p class="sub" style="margin:0"><b>Google sign-in didn’t load.</b> Your browser or an extension may be blocking accounts.google.com (for example Firefox’s strict tracking protection or an ad blocker), or the connection dropped. Allow it for this site, or open this page in Chrome or Safari.</p><button class="btn gold sm" type="button" id="gsi-retry">Try again</button></div>';
+      $('#gsi-retry').onclick = function () { this.disabled = true; this.textContent = 'Trying…'; signinUI(); };
+    };
     document.head.appendChild(s);
   }
 

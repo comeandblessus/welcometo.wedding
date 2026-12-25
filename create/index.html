@@ -110,6 +110,7 @@ details.more[open]{padding-bottom:.6rem}
 .seg button{border:0;background:transparent;border-radius:99px;padding:.45rem .95rem;min-height:38px;font:inherit;font-size:.86rem;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--maroon);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .seg button[disabled]{opacity:.45;cursor:not-allowed}
+.gsi-fail{display:grid;gap:.6rem;justify-items:center;text-align:left}
 .priv .domain-row{display:flex;gap:.5rem;align-items:center}.priv .domain-row input{flex:1;min-width:0;letter-spacing:.04em}
 body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[data-k$=Hi]),body.no-hi label.f:has(> textarea[data-k$=Hi]),body.no-hi .l2-picks{display:none!important}
 .l2-picks{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.35rem}
@@ -1252,9 +1253,31 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     $('#gate-p').textContent = signup ? 'Sign up with Google to start your wedding website. Everything you make is saved to your account, so only you can change it and you can keep editing from any phone or laptop.' : 'Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.';
     $('#gate-x').hidden = !!signup; $('#gate').dataset.required = signup ? '1' : '';
     var g = $('#gate'); if (!g.open) g.showModal();
-    if (window.google && google.accounts) { $('#gate-btn').innerHTML = ''; google.accounts.id.renderButton($('#gate-btn'), { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: signup ? 'signup_with' : 'continue_with', width: 280 }); }
-    else $('#gate-btn').innerHTML = '<p class="note" style="margin:0">Loading Google sign-in… If it does not appear, check your connection and try again.</p>';
+    gateSignup = !!signup; gateBtn();
     return true;
+  }
+  // Google's sign-in script can be blocked (Firefox strict tracking protection, ad blockers, office networks) or fail on a bad connection
+  var GSI = 'loading', gateSignup = false;
+  function gateBtn() {
+    var b = $('#gate-btn'); if (!b) return;
+    if (window.google && google.accounts) { b.innerHTML = ''; google.accounts.id.renderButton(b, { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: gateSignup ? 'signup_with' : 'continue_with', width: 280 }); return; }
+    b.innerHTML = GSI === 'failed'
+      ? '<div class="gsi-fail" role="alert"><p class="note" style="margin:0"><b>Google sign-in didn’t load.</b> Your browser or an extension may be blocking accounts.google.com (for example Firefox’s strict tracking protection or an ad blocker), or the connection dropped. Allow it for this site, or open this page in Chrome or Safari. Your work is saved on this device.</p><button class="btn sm" type="button" id="gsi-retry">Try again</button></div>'
+      : '<p class="note" style="margin:0">Loading Google sign-in…</p>';
+    var r = $('#gsi-retry'); if (r) r.onclick = function () { r.disabled = true; r.textContent = 'Trying…'; loadGsi(); };
+  }
+  function loadGsi() {
+    if (!GOOGLE_CLIENT_ID) return;
+    GSI = 'loading'; gateBtn();
+    var gs = document.createElement('script'); gs.src = 'https://accounts.google.com/gsi/client'; gs.async = true;
+    gs.onload = function () {
+      if (!(window.google && google.accounts)) return gs.onerror();
+      GSI = 'ok';
+      google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' });
+      renderAcct(); if ($('#gate').open) gateBtn(); sitesOnArrival(); if (signupOnArrival) { signupOnArrival = false; needAuth(function () { toast('Welcome! Start with a theme.'); }, true); }
+    };
+    gs.onerror = function () { GSI = 'failed'; gs.remove(); renderAcct(); if ($('#gate').open) gateBtn(); else if (signupOnArrival || wantOpen) { needAuth(null, signupOnArrival); if (wantOpen) $('#gate-h').textContent = 'Sign in to open your site'; } };
+    document.head.appendChild(gs);
   }
   function signedOut(msg) { acct = null; try { localStorage.removeItem(SK); } catch (e) {} renderAcct(); if (msg) toast(msg); }
   function authed(path, body) {
@@ -1293,6 +1316,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       };
       return;
     }
+    if (GSI === 'failed') { el.innerHTML = '<button class="btn ghost sm" type="button" id="gsi-top">Sign in</button>'; $('#gsi-top').onclick = function () { needAuth(null); }; return; }
     el.innerHTML = '<div id="gbtn"></div>';
     if (window.google && google.accounts) google.accounts.id.renderButton($('#gbtn'), { type: innerWidth < 520 ? 'icon' : 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'signin', logo_alignment: 'left' });
   }
@@ -1466,9 +1490,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   if (qp.has('signup')) { try { var cu = new URL(location.href); cu.searchParams.delete('signup'); history.replaceState(null, '', cu.pathname + cu.search + cu.hash); } catch (e) {} }
   if (GOOGLE_CLIENT_ID) {
-    var gs = document.createElement('script'); gs.src = 'https://accounts.google.com/gsi/client'; gs.async = true;
-    gs.onload = function () { google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, ux_mode: 'popup' }); renderAcct(); sitesOnArrival(); if (signupOnArrival) needAuth(function () { toast('Welcome! Start with a theme.'); }, true); };
-    document.head.appendChild(gs);
+    loadGsi();
     renderAcct();
     if (acct) sitesOnArrival();   // already signed in: no need to wait for Google's script
     if (acct) authed('projects').then(function (p) { try { localStorage.setItem('wtw-has-sites', (p.projects || []).length ? '1' : '0'); } catch (e) {} if (acct && !!p.free !== !!acct.free) { acct.free = !!p.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} if (acct.free) setPrice(0, 0); } }).catch(function () {});
