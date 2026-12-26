@@ -589,6 +589,25 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     };
     back.srcdoc = buildHtml(toWedding(S), { base: '', preview: true, intro: intro === true });
   }
+  // the preview must always show the couple's site: links inside it open in a new tab, and if anything still
+  // navigates a preview frame away (an old cached script, a form, a redirect) we put the site back
+  function guardPreview(f) {
+    f.addEventListener('load', function () {
+      var away = false, d = null;
+      try { away = f.contentWindow.location.href !== 'about:srcdoc'; d = f.contentDocument; } catch (e) { away = true; }
+      if (away) { if (f.classList.contains('front')) preview(); return; }
+      if (d && !d.wtwGuard) {
+        d.wtwGuard = true;
+        d.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if (!a) return;
+          var h = a.getAttribute('href') || '';
+          if (!h || h.charAt(0) === '#' || /^(tel|mailto|sms|javascript):/i.test(h) || a.hasAttribute('download') || a.target === '_blank') return;
+          e.preventDefault(); window.open(a.href, '_blank', 'noopener');
+        }, true);
+      }
+    });
+  }
+  $$('.pv').forEach(guardPreview);
   $('#replay').onclick = function () { preview(true); };
   $$('[data-dev]').forEach(function (b) { b.onclick = function () { $$('[data-dev]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#device').classList.toggle('desk', b.dataset.dev === 'desk'); }; });
   $('#open-prev').onclick = function () { $('#stage').classList.add('open'); };
