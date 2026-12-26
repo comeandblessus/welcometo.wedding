@@ -423,6 +423,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/assets/temples.js"></script>
 <script src="/assets/metrics.js" defer></script>
+<script src="/assets/ads.js" defer></script>
 <script>
 (function () {
   'use strict';
@@ -620,11 +621,17 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
     $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
     $('#panel').scrollTop = 0; scrollTo({ top: 0, behavior: 'smooth' });
-    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); }
+    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); if (!customer() && window.wtwGoal) wtwGoal('publish_reached', {}, true); }
     $('#mb-back').hidden = cur === 0;
     var last = cur === STEPS.length - 1;
     $('#mb-next').textContent = last ? (S.hosted && S.hosted.live ? 'Update my site' : 'Publish') : 'Next: ' + STEPS[cur + 1][1] + ' →';
   }
+  // sales tracking: the first real edit counts as starting the builder
+  var started = false;
+  function customer() { return !!(S.hosted && (S.hosted.paid || S.hosted.live)); }   // already paid: not a new sale
+  function startGoal(e) { if (started || !e.isTrusted || customer()) return; started = true; if (window.wtwGoal) wtwGoal('builder_start', {}, true); }
+  $('#panel').addEventListener('input', startGoal, true); $('#panel').addEventListener('change', startGoal, true);
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#panel button, #panel label, #panel [role=radio], #steps button, #mb-next')) startGoal(e); }, true);   // picking a theme counts too
   $('#mb-back').onclick = function () { go(cur - 1); };
   $('#mb-pv').onclick = function () { $('#stage').classList.add('open'); };
   $('#mb-next').onclick = function () {
@@ -1183,7 +1190,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
           handler: function (r) {
             if (btn) btn.textContent = 'Confirming payment…';
             authed('pay/verify', { slug: slug, razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature })
-              .then(function () { if (S.hosted) S.hosted.paid = true; changed(true); toast('Payment received. Publishing your site…'); if (window.wtwTrack) wtwTrack('paid'); resolve(true); })
+              .then(function () { if (S.hosted) S.hosted.paid = true; changed(true); toast('Payment received. Publishing your site…'); if (window.wtwTrack) wtwTrack('paid'); if (window.wtwGoal) wtwGoal('purchase', { value: o.amount / 100, currency: o.currency || 'INR', transaction_id: r.razorpay_payment_id, items: [{ item_id: 'publish', item_name: 'Publish wedding site', price: o.amount / 100, quantity: 1 }] }); resolve(true); })
               .catch(function (e) { reset(); toast(e.message + ' If money was taken, email comeandblessus@gmail.com and we will sort it out.'); resolve(false); });
           },
           modal: { ondismiss: function () { reset(); toast('Payment cancelled. Your site is saved; publish whenever you are ready.'); resolve(false); } }
