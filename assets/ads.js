@@ -13,15 +13,15 @@
   window.wtwGoal = function () {};
 
   var GA = '';    // Google Analytics 4 measurement ID, e.g. 'G-ABC123XYZ9'
-  var ADS = '';   // Google Ads tag ID, e.g. 'AW-123456789'
+  var ADS = 'AW-18645517488';   // Google Ads tag ID
   var LABEL = {   // Google Ads conversion labels (the part after the slash in send_to 'AW-123456789/AbC-dEfGhIj')
     builder_start: '',
     publish_reached: '',
-    purchase: ''
+    purchase: '-1J_CIPWq9AdELCJ8LpF'   // 'Purchase' conversion
   };
 
-  var test = window.WTW_ADS_TEST;   // set by tests only: { ga, ads, label }
-  if (test) { GA = test.ga || ''; ADS = test.ads || ''; LABEL = test.label || LABEL; }
+  var test = window.WTW_ADS_TEST;   // set by tests only: true (real IDs on a local host) or { ga, ads, label }
+  if (test && typeof test === 'object') { GA = test.ga || ''; ADS = test.ads || ''; LABEL = test.label || LABEL; }
   var host = location.hostname;
   var ours = host === 'welcometo.wedding' || host === 'www.welcometo.wedding' || (test && /^(localhost|127\.0\.0\.1)$/.test(host));
   var framed = true; try { framed = window.top !== window; } catch (e) {}
