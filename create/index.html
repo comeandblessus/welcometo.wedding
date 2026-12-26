@@ -111,6 +111,7 @@ details.more[open]{padding-bottom:.6rem}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--maroon);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .seg button[disabled]{opacity:.45;cursor:not-allowed}
 .gsi-fail{display:grid;gap:.6rem;justify-items:center;text-align:left}
+.inapp{border:1px solid #e8c27a;background:#fff8e8;border-radius:14px;padding:.8rem .9rem;display:grid;gap:.45rem;text-align:left;font-size:.9rem;line-height:1.45}.inapp p{margin:0}.inapp .note{font-size:.8rem}.inapp .btn{justify-self:start}.inapp.banner{margin:0 0 1rem}
 .priv .domain-row{display:flex;gap:.5rem;align-items:center}.priv .domain-row input{flex:1;min-width:0;letter-spacing:.04em}
 body.no-hi .hi-toggle,body.no-hi .hi-fields,body.no-hi label.f:has(> input[data-k$=Hi]),body.no-hi label.f:has(> textarea[data-k$=Hi]),body.no-hi .l2-picks{display:none!important}
 .l2-picks{flex-basis:100%;display:flex;flex-wrap:wrap;gap:.35rem}
@@ -473,8 +474,72 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       gallery: [], travel: [], contacts: [], rsvp: { deadline: '', whatsapp: '', endpoint: '' }, livestream: '', domain: ''
     };
   }
-  var S;
-  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  /* drafts on this device: the text in localStorage, photos (large) in IndexedDB, referenced as 'idb:img:<hash>',
+     so a refresh or a closed tab keeps everything, without the ~5 MB localStorage limit. No IndexedDB: inline, as before. */
+  var REF = 'idb:', restoring = null, stored = {}, keyOf = new Map(), lastPrune = 0;
+  function hashStr(x) { var a = 2166136261, b = 5381; for (var i = 0; i < x.length; i++) { var c = x.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = (Math.imul(b, 33) + c) | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + x.length.toString(36); }
+  function isRef(x) { return typeof x === 'string' && x.slice(0, REF.length) === REF; }
+  function slim(o, found) {
+    if (typeof o === 'string') {
+      if (o.length < 1024 || o.slice(0, 5) !== 'data:') return o;
+      var k = keyOf.get(o); if (!k) { k = 'img:' + hashStr(o); keyOf.set(o, k); }
+      found[k] = o; return REF + k;
+    }
+    if (Array.isArray(o)) return o.map(function (x) { return slim(x, found); });
+    if (o && typeof o === 'object') { var r = {}; for (var p in o) if (Object.prototype.hasOwnProperty.call(o, p)) r[p] = slim(o[p], found); return r; }
+    return o;
+  }
+  function refs(o, out) {
+    if (isRef(o)) out[o.slice(REF.length)] = 1;
+    else if (o && typeof o === 'object') for (var p in o) if (Object.prototype.hasOwnProperty.call(o, p)) refs(o[p], out);
+    return out;
+  }
+  function fat(o, files) {   // put the photos back; a photo missing from IndexedDB is dropped, never left as a broken link
+    if (Array.isArray(o)) return o.filter(function (x) { return !isRef(x) || files[x.slice(REF.length)]; }).map(function (x) { return fat(x, files); });
+    if (isRef(o)) return files[o.slice(REF.length)] || '';
+    if (o && typeof o === 'object') { for (var p in o) if (Object.prototype.hasOwnProperty.call(o, p)) o[p] = fat(o[p], files); return o; }
+    return o;
+  }
+  function filesTx(fn, fail) {
+    try {
+      var r = indexedDB.open('wtw-builder', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('files'); };
+      r.onsuccess = function () { try { var tx = r.result.transaction('files', 'readwrite'); fn(tx.objectStore('files'), tx); } catch (e) { fail(); } };
+      r.onerror = r.onblocked = function () { fail(); };
+    } catch (e) { fail(); }
+  }
+  function inline(done) { try { localStorage.setItem(KEY, JSON.stringify(S)); done && done(true); } catch (e) { done && done(false); } }
+  function saveDraft(done) {
+    if (restoring) return;   // still putting the photos back: never save a half-restored draft
+    var found = {}, json, fresh = [], k;
+    try { json = JSON.stringify(slim(S, found)); } catch (e) { return done && done(false); }
+    for (k in found) if (!stored[k]) fresh.push(k);
+    var write = function () {
+      try { localStorage.setItem(KEY, json); } catch (e) { return done && done(false); }
+      done && done(true);
+      if (Date.now() - lastPrune > 15000) { lastPrune = Date.now(); filesTx(function (st) { var q = st.getAllKeys(); q.onsuccess = function () { q.result.forEach(function (x) { if (String(x).indexOf('img:') === 0 && !found[x]) { st.delete(x); delete stored[x]; } }); }; }, function () {}); }
+    };
+    if (!fresh.length) return write();
+    filesTx(function (st, tx) {
+      fresh.forEach(function (x) { st.put(found[x], x); });
+      tx.oncomplete = function () { fresh.forEach(function (x) { stored[x] = 1; }); write(); };   // photos first, then the text that points at them
+      tx.onerror = tx.onabort = function () { inline(done); };
+    }, function () { inline(done); });
+  }
+  function restoreDraft(cb) {
+    var need = Object.keys(refs(S, {}));
+    if (!need.length) { if (/"data:/.test(draftRaw)) saveDraft(); return cb(); }   // an older draft with photos inline: move them out
+    var was = restoring = S, files = {}, over = false;
+    var finish = function () { if (over) return; over = true; restoring = null; if (S === was) fat(S, files); cb(); };
+    setTimeout(finish, 4000);   // never leave the builder waiting
+    filesTx(function (st, tx) {
+      need.forEach(function (k) { var q = st.get(k); q.onsuccess = function () { if (q.result) { files[k] = q.result; stored[k] = 1; keyOf.set(q.result, k); } }; });
+      tx.oncomplete = finish; tx.onerror = tx.onabort = finish;
+    }, finish);
+  }
+  var S, draftRaw = '';
+  try { draftRaw = localStorage.getItem(KEY) || ''; S = JSON.parse(draftRaw); } catch (e) {}
+  var hadDraft = !!(S && S.events);
   if (!S || !S.events) S = sample();
   if (S.blessing && S.blessing !== 'custom' && S.blessing !== 'none' && !BLESS[S.blessing]) S.blessing = 'none';   // a blessing we no longer offer
   var qp = new URLSearchParams(location.search);
@@ -488,7 +553,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var saveT, prevT;
   function changed(now) {
     clearTimeout(saveT); saveT = setTimeout(function () {
-      try { localStorage.setItem(KEY, JSON.stringify(S)); $('#saved').textContent = 'Saved'; } catch (e) { $('#saved').textContent = 'Not saved (too many photos?)'; }
+      saveDraft(savedUI);
       if (window.cloudLater) cloudLater();
     }, 300);
     clearTimeout(prevT); prevT = setTimeout(preview, now ? 0 : 650);
@@ -577,6 +642,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   // two stacked frames: the next version loads out of sight, then crossfades in, so typing never flashes
   var gen = 0;
   function preview(intro) {
+    if (restoring) return;   // photos still coming back from this device's storage
     var front = $('.pv.front'), back = $$('.pv').filter(function (f) { return f !== front; })[0], my = ++gen, y = 0;
     try { y = front.contentWindow ? front.contentWindow.scrollY : 0; } catch (e) {}
     back.onload = function () {
@@ -619,10 +685,11 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var cur = 0;
   function go(i) {
     cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    try { localStorage.setItem(KEY + '-step', String(cur)); } catch (e) {}   // a refresh comes back to this step
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
     $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
     $('#panel').scrollTop = 0; scrollTo({ top: 0, behavior: 'smooth' });
-    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); if (!customer() && window.wtwGoal) wtwGoal('publish_reached', {}, true); }
+    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); if (!customer() && window.wtwGoal) wtwGoal('publish_step_reached', {}, true); }
     $('#mb-back').hidden = cur === 0;
     var last = cur === STEPS.length - 1;
     $('#mb-next').textContent = last ? (S.hosted && S.hosted.live ? 'Update my site' : 'Publish') : 'Next: ' + STEPS[cur + 1][1] + ' →';
@@ -630,7 +697,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   // sales tracking: the first real edit counts as starting the builder
   var started = false;
   function customer() { return !!(S.hosted && (S.hosted.paid || S.hosted.live)); }   // already paid: not a new sale
-  function startGoal(e) { if (started || !e.isTrusted || customer()) return; started = true; if (window.wtwGoal) wtwGoal('builder_start', {}, true); }
+  function startGoal(e) { if (started || !e.isTrusted || customer()) return; started = true; if (window.wtwGoal) wtwGoal('builder_started', {}, true); }
   $('#panel').addEventListener('input', startGoal, true); $('#panel').addEventListener('change', startGoal, true);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#panel button, #panel label, #panel [role=radio], #steps button, #mb-next')) startGoal(e); }, true);   // picking a theme counts too
   $('#mb-back').onclick = function () { go(cur - 1); };
@@ -1144,7 +1211,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       }).catch(function () { msg.textContent = ''; });
     }, 350);
   }
-  var UNLOCKING = false;
+  var UNLOCKING = false, freeNow = false;   // freeNow: a coupon covered the whole price
   function publishSite() {
     if (!ready() || needAuth(publishSite)) return;
     if (S.private && S.theme !== 'plain' && pnorm(S.passcode).length < 4) { go(5); var pc = $('#passcode'); if (pc) pc.focus(); return toast('Add a passcode of at least 4 letters or numbers, or switch to Anyone with the link'); }
@@ -1164,6 +1231,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         return Promise.all([upload(d.uploads['index.html'], new Blob([r[1]], { type: 'text/html' })), r[0] ? upload(d.uploads['og.jpg'], r[0]) : null, songKey && d.uploads[songKey] ? upload(d.uploads[songKey], audioFile) : null]);
       });
     }).then(function () { return authed('done', { slug: slug, token: S.hosted.token }); }).then(function (d) {
+      if (!h.live && (!h.paid || freeNow) && window.wtwGoal) wtwGoal('free_site_published', {}); freeNow = false;   // went live without a payment
       S.hosted.live = true; S.hosted.at = Date.now(); changed(true); hosts(); toast(UNLOCKING ? 'Passcode removed. Anyone with the link can open ' + slug + '.' + ZONE : 'Live at ' + slug + '.' + ZONE); UNLOCKING = false;
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = label; if (UNLOCKING) { UNLOCKING = false; toast('Passcode switched off here. Press Update to make it live.'); }
@@ -1182,7 +1250,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var btn = $('#publish'); if (btn) { btn.disabled = true; btn.textContent = 'Opening payment…'; }
     var reset = function () { var b = $('#publish'); if (b) { b.disabled = false; b.textContent = payLabel(); } };
     return rzLoad.then(function () { return authed('pay/order', COUPON ? { slug: slug, coupon: COUPON.code } : { slug: slug }); }).then(function (o) {
-      if (o.paid) { if (S.hosted) S.hosted.paid = true; changed(true); if (COUPON) toast('Coupon applied. Publishing your site…'); return true; }
+      if (o.paid) { freeNow = true; if (S.hosted) S.hosted.paid = true; changed(true); if (COUPON) toast('Coupon applied. Publishing your site…'); return true; }
       return new Promise(function (resolve) {
         var rp = new window.Razorpay({
           key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
@@ -1197,6 +1265,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
           modal: { ondismiss: function () { reset(); toast('Payment cancelled. Your site is saved; publish whenever you are ready.'); resolve(false); } }
         });
         rp.on('payment.failed', function (r) { toast('Payment failed: ' + ((r.error && r.error.description) || 'please try again')); });
+        if (window.wtwGoal) wtwGoal('checkout_started', { value: o.amount / 100, currency: o.currency || 'INR' });
         rp.open();
       });
     }).catch(function (e) { if (e.data && e.data.coupon) { COUPON = null; refreshPrice(); } reset(); toast(e.message); return false; });
@@ -1235,7 +1304,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         c.toBlob(resolve, 'image/jpeg', .88);
       };
       im.onload = function () { draw(true); }; im.onerror = function () { draw(false); };
-      (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { im.src = art; });
+      (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { if (cfg.theme === 'plain') draw(false); else im.src = art; });   // Lite has no painted art
     });
   }
   function save(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
@@ -1259,6 +1328,30 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     this.dataset.sure = '1'; this.textContent = S.hosted && S.hosted.live ? 'Tap again to clear (your live site stays up)' : 'Tap again to clear everything'; var b = this; setTimeout(function () { b.textContent = 'Start over'; delete b.dataset.sure; }, 3500);
   };
 
+  // 'Saved' under the preview; signed out it also offers saving to an account
+  function savedUI(ok) {
+    var el = $('#saved'); if (!el) return;
+    if (!ok) { el.textContent = 'Not saved on this device (storage full?)'; return; }
+    if (acct || !GOOGLE_CLIENT_ID) { el.textContent = 'Saved'; return; }
+    el.innerHTML = 'Saved on this device · <button type="button" class="linkbtn" id="save-acct">Save to my account</button>';
+    $('#save-acct').onclick = function () { needAuth(function () { savedUI(true); toast('Saved to your account'); }, false, ['Save to your account', 'Sign in with Google to keep this site in your account and edit it from any phone or laptop.']); };
+  }
+  // WhatsApp / Instagram / Facebook open links in their own browser, where Google blocks sign-in
+  var INAPP = (function (ua) {
+    var m = ua.match(/Instagram|FBAN|FBAV|FB_IAB|WhatsApp|\bLine\/|Snapchat|LinkedInApp/);
+    if (m) return { Instagram: 'Instagram', WhatsApp: 'WhatsApp', Snapchat: 'Snapchat', LinkedInApp: 'LinkedIn' }[m[0]] || (/Line/.test(m[0]) ? 'LINE' : 'Facebook');
+    return /Android.*; wv\)/.test(ua) ? 'this app' : '';
+  })(navigator.userAgent || '');
+  function inappHtml(where) {
+    var name = INAPP === 'this app' ? 'this app’s browser' : INAPP + '’s browser';
+    return '<div class="inapp' + (where === 'banner' ? ' banner' : '') + '" role="note"><p><b>Sign-in doesn’t work in ' + esc(name) + '.</b> You can build your site here, but to save and publish it, open this page in Chrome or Safari: tap <b>⋮</b> or <b>···</b> and choose <b>Open in browser</b>.</p>' +
+      '<p class="note">Your draft is saved in ' + esc(name) + ' only and won’t move to Chrome or Safari.</p>' +
+      '<button class="btn ghost sm" type="button" data-inapp-copy>Copy link</button></div>';
+  }
+  function bindInapp(root) {
+    var b = root.querySelector('[data-inapp-copy]'); if (!b) return;
+    b.onclick = function () { var u = location.origin + '/create/' + location.search; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied. Paste it in Chrome or Safari.'); }, function () { toast(u); }); };
+  }
   function init() {
     $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
     themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); langUI(); privUI(); hiAll();
@@ -1273,12 +1366,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var pending = null;
   function needsSignIn() { return !!GOOGLE_CLIENT_ID && !acct; }
   // creating a site (publish / download) needs an account; trying the builder does not
-  function needAuth(then, signup) {
+  function needAuth(then, signup, msg) {
     if (!needsSignIn()) return false;
     pending = then;
-    $('#gate-h').textContent = signup ? 'Create your free account' : 'Sign in to create your site';
-    $('#gate-p').textContent = signup ? 'Sign up with Google to start your wedding website. Everything you make is saved to your account, so only you can change it and you can keep editing from any phone or laptop.' : 'Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.';
-    $('#gate-x').hidden = !!signup; $('#gate').dataset.required = signup ? '1' : '';
+    $('#gate-h').textContent = (msg && msg[0]) || 'Your site is ready!';
+    $('#gate-p').textContent = (msg && msg[1]) || 'Sign in with Google to save and publish it.';
+    $('#gate-x').hidden = false; $('#gate').dataset.required = '';   // always closable: the draft stays on this device
     var g = $('#gate'); if (!g.open) g.showModal();
     gateSignup = !!signup; gateBtn();
     return true;
@@ -1287,6 +1380,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var GSI = 'loading', gateSignup = false;
   function gateBtn() {
     var b = $('#gate-btn'); if (!b) return;
+    if (INAPP) { b.innerHTML = inappHtml('gate'); bindInapp(b); return; }   // Google blocks sign-in inside app browsers
     if (window.google && google.accounts) { b.innerHTML = ''; google.accounts.id.renderButton(b, { type: 'standard', theme: 'filled_blue', size: 'large', shape: 'pill', text: gateSignup ? 'signup_with' : 'continue_with', width: 280 }); return; }
     b.innerHTML = GSI === 'failed'
       ? '<div class="gsi-fail" role="alert"><p class="note" style="margin:0"><b>Google sign-in didn’t load.</b> Your browser or an extension may be blocking accounts.google.com (for example Firefox’s strict tracking protection or an ad blocker), or the connection dropped. Allow it for this site, or open this page in Chrome or Safari. Your work is saved on this device.</p><button class="btn sm" type="button" id="gsi-retry">Try again</button></div>'
@@ -1311,14 +1405,15 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     body = body || {}; body.session = acct && acct.session;
     return call(path, body).catch(function (e) { if (/sign in again/i.test(e.message)) signedOut('Please sign in again to keep saving to your account.'); throw e; });
   }
-  window.cloudLater = function () { if (!acct) return; if (!S.pid && !S.touched) return; /* untouched sample: not a site yet */ if (!S.bride.name.trim() && !S.groom.name.trim() && !S.pid) return; /* nothing worth saving yet, e.g. right after Start over */ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 2500); $('#saved').textContent = 'Saving…'; };
+  window.cloudLater = function () { if (!acct || restoring || joining) return; if (!S.pid && !S.touched) return; /* untouched sample: not a site yet */ if (!S.bride.name.trim() && !S.groom.name.trim() && !S.pid) return; /* nothing worth saving yet, e.g. right after Start over */ clearTimeout(cloudT); cloudT = setTimeout(cloudSave, 2500); $('#saved').textContent = 'Saving…'; };
+  var joining = false;   // signing in: hold account saves until we know whether this draft is one of their sites
   function cloudSave() {
-    if (!acct) return Promise.resolve();
+    if (!acct || restoring || joining) return Promise.resolve();
     if (cloudBusy) { cloudAgain = true; return Promise.resolve(); }
     cloudBusy = true;
     var h = S.hosted || {};
     return authed('project/save', { id: S.pid || null, title: title(), slug: h.slug || '', live: !!h.live }).then(function (d) {
-      if (!S.pid) { S.pid = d.id; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+      if (!S.pid) { S.pid = d.id; saveDraft(); }
       return upload(d.upload, new Blob([JSON.stringify(S)], { type: 'application/json' }));
     }).then(function () { $('#saved').textContent = 'Saved to your account'; try { localStorage.setItem('wtw-has-sites', '1'); } catch (e) {} })
       .catch(function (e) { $('#saved').textContent = 'Saved on this device (account save failed)'; })
@@ -1343,27 +1438,29 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       };
       return;
     }
-    if (GSI === 'failed') { el.innerHTML = '<button class="btn ghost sm" type="button" id="gsi-top">Sign in</button>'; $('#gsi-top').onclick = function () { needAuth(null); }; return; }
+    if (GSI === 'failed' || INAPP) { el.innerHTML = '<button class="btn ghost sm" type="button" id="gsi-top">Sign in</button>'; $('#gsi-top').onclick = function () { needAuth(null); }; return; }
     el.innerHTML = '<div id="gbtn"></div>';
     if (window.google && google.accounts) google.accounts.id.renderButton($('#gbtn'), { type: innerWidth < 520 ? 'icon' : 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'signin', logo_alignment: 'left' });
   }
   document.addEventListener('click', function () { var m = $('.acct-menu'); if (m) m.remove(); });
   function onGoogle(r) {
+    joining = true;
     call('auth/google', { credential: r.credential }).then(function (d) {
       acct = { session: d.session, user: d.user, free: !!d.free }; if (acct.free) setPrice(0, 0); try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {}
-      renderAcct(); toast('Signed in as ' + (d.user.name || d.user.email));
+      renderAcct(); toast('Signed in as ' + (d.user.name || d.user.email)); if (window.wtwGoal) wtwGoal('sign_in_completed', {});
       var then = pending; pending = null; if ($('#gate').open) $('#gate').close();
       return authed('projects').then(function (p) {
+        joining = false;
         var mine = p.projects.some(function (x) { return x.id === S.pid; });
         if (wantOpen) { var o = wantOpen; wantOpen = ''; return openFromDash(o); }   // came from the dashboard: open that site
         if (then) { if (!mine) delete S.pid; return cloudSave().then(function () { hosts(); then(); }); }
         if (mine) return cloudSave();
-        if (!p.projects.length) { delete S.pid; if (!S.touched) return; return cloudSave().then(function () { toast('Your site is saved to your account'); }); }
-        try { localStorage.setItem('wtw-has-sites', '1'); } catch (e) {}
-        if (!S.touched) { location.href = '/dashboard/'; return; }   // nothing made here yet: their dashboard is home
-        openSites(p.projects, true);
+        if (p.projects.length) try { localStorage.setItem('wtw-has-sites', '1'); } catch (e) {}
+        if (!S.touched) { if (p.projects.length) location.href = '/dashboard/'; return; }   // nothing made here yet: their dashboard is home
+        // what is on screen becomes a new site in the account: it never replaces one of their saved sites
+        delete S.pid; return cloudSave().then(function () { savedUI(true); toast(p.projects.length ? 'Saved as a new site in your account. Your other sites are under Your sites.' : 'Your site is saved to your account'); });
       });
-    }).catch(function (e) { toast(e.message); });
+    }).catch(function (e) { joining = false; toast(e.message); });
   }
   function signOut() {
     var sess = acct && acct.session; try { localStorage.removeItem('wtw-has-sites'); } catch (e) {} signedOut('Signed out. Your work stays on this device.');
@@ -1428,7 +1525,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     });
   }
   function aiOpen() {
-    if (needAuth(aiOpen)) return;
+    if (needAuth(aiOpen, false, ['Sign in to use Skip the typing', 'Reading your invitation uses AI on our server, so it needs a free Google sign-in. Your draft stays exactly as it is.'])) return;
     aiErr(''); var d = $('#ai'); if (!d.open) d.showModal();
   }
   function aiApply(d) {
@@ -1494,7 +1591,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted;
     $('#sites').close(); init(); changed(true); go(0); toast('New site started');
   };
-  var signupOnArrival = qp.get('signup') === '1' && !acct;
+  var signupOnArrival = false;   // ?signup=1 (homepage buttons) no longer forces sign-in: anyone can try the builder first; sign-in comes at Publish
   // from the dashboard (/dashboard/): ?open=<project> (and &replies=1), or ?new=1 for a fresh site
   var wantOpen = /^[A-Za-z0-9_-]{8,32}$/.test(qp.get('open') || '') ? qp.get('open') : '', wantReplies = qp.get('replies') === '1', wantUnlock = qp.get('unlock') === '1';
   if (qp.get('new') === '1') { S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted; }
@@ -1523,7 +1620,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (acct) authed('projects').then(function (p) { try { localStorage.setItem('wtw-has-sites', (p.projects || []).length ? '1' : '0'); } catch (e) {} if (acct && !!p.free !== !!acct.free) { acct.free = !!p.free; try { localStorage.setItem(SK, JSON.stringify(acct)); } catch (e) {} if (acct.free) setPrice(0, 0); } }).catch(function () {});
   }
 
-  init(); go(qp.get('step') ? +qp.get('step') : 0); preview();
+  var step0 = 0;
+  if (qp.get('step')) step0 = +qp.get('step');
+  else if (hadDraft && !qp.has('new') && !qp.has('theme') && !qp.has('temple') && !qp.has('dest')) { try { step0 = +(localStorage.getItem(KEY + '-step') || 0) || 0; } catch (e) {} }
+  if (INAPP) $('#panel').insertAdjacentHTML('afterbegin', inappHtml('banner'));
+  if (INAPP) bindInapp($('#panel'));
+  restoreDraft(function () { init(); go(step0); preview(); savedUI(true); });
 })();
 </script>
 </body>
