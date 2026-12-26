@@ -665,7 +665,9 @@ body[data-theme=temple] :is(main,.nav,.foot,.dock,.music-fab,.music-cap,.wtw-cta
   color:var(--ink)
 }
 body[data-theme=temple] main{background:var(--bg);color-scheme:dark}
-body[data-theme=temple] .hero{
+body[data-theme=temple] .hero{background:var(--bg)}
+body[data-theme=temple] .walk-painting{
+  position:absolute;inset:0;pointer-events:none;transform-origin:50% 54%;
   background:linear-gradient(0deg,#16090b 0%,rgba(22,9,11,.78) 18%,rgba(22,9,11,.5) 82%,#1b0b0b),
     var(--temple-painting,none) center 55%/cover no-repeat,var(--bg)
 }
@@ -762,13 +764,13 @@ body[data-theme=temple] .sec .portrait{clip-path:none;transition:none}
 body[data-theme=temple] .divider.watch svg *{stroke-dasharray:none;stroke-dashoffset:0}
 body[data-theme=temple] .events::before{content:none}
 body[data-theme=temple] .walk-rail{
-  position:absolute;inset:0 auto 0 var(--walk-edge);width:1px;background:#52392a;pointer-events:none
+  position:absolute;inset:0 auto 0 var(--walk-edge);width:3px;background:linear-gradient(90deg,#614529,#301c17,#795b39);pointer-events:none
 }
 body[data-theme=temple] .walk-rail i{
-  position:relative;display:block;height:100%;background:#cf9e55;transform-origin:top
+  position:relative;display:block;height:100%;background:linear-gradient(90deg,#bd8141,#ffe1a0,#cb8a42);transform-origin:top
 }
 body[data-theme=temple] .walk-rail i::after{
-  content:"";position:absolute;bottom:0;left:-2px;width:5px;height:5px;border-radius:50%;background:#ffe3a1
+  content:"";position:absolute;inset:0 -4px;background:linear-gradient(90deg,transparent,#e99b4238,transparent)
 }
 body[data-theme=temple] .walk-threshold{
   position:relative;display:grid;place-items:center;margin:0 calc(0px - var(--walk-pad)) 1rem;
@@ -778,13 +780,13 @@ body[data-theme=temple] .walk-threshold::before{
   content:"";position:absolute;left:var(--walk-edge);right:var(--walk-edge);bottom:16%;
   height:1px;background:linear-gradient(90deg,#956d3d,rgba(169,126,66,.18) 27%,#b99053 50%,transparent 92%)
 }
-body[data-theme=temple] .walk-window{width:5rem;position:relative;isolation:isolate}
+body[data-theme=temple] .walk-window{width:clamp(6rem,10vw,9rem);position:relative;isolation:isolate}
 body[data-theme=temple] .walk-window svg{display:block;width:100%;height:auto}
 body[data-theme=temple] .walk-window::before{
   content:"";position:absolute;z-index:-1;inset:-30% -45%;
   background:radial-gradient(ellipse,#bb692b52,transparent 68%)
 }
-body[data-theme=temple] #events .walk-window,body[data-theme=temple] #rsvp .walk-window{width:6.75rem}
+body[data-theme=temple] #events .walk-window,body[data-theme=temple] #rsvp .walk-window{width:clamp(7rem,13vw,11rem)}
 body[data-theme=temple] .event .ev-date{
   position:relative;isolation:isolate;align-self:start;align-items:center;justify-content:center;
   display:flex;flex-direction:column;gap:0;width:4.4rem;min-height:4.4rem;padding:.35rem;
@@ -804,12 +806,12 @@ body[data-theme=temple] .event::before{
   background:linear-gradient(90deg,#87633e,#dbad68);pointer-events:none
 }
 body[data-theme=temple] .foot{
-  --walk-window-height:clamp(10rem,21vw,15rem);
+  --walk-window-height:clamp(13rem,28vw,22rem);
   background:radial-gradient(ellipse at 50% 25%,#41251b,#1c0d0e 72%)
 }
 body[data-theme=temple] .foot .walk-window{
-  overflow:hidden;width:clamp(10rem,23vw,17rem);height:var(--walk-window-height);display:grid;align-items:end;
-  border-radius:9rem 9rem 3px 3px;border:1px solid #c59a5c;
+  overflow:hidden;width:min(76%,29rem);height:var(--walk-window-height);display:grid;align-items:end;
+  border-radius:50% 50% 4px 4px / 66% 66% 4px 4px;border:1px solid #c59a5c;
   outline:1px solid #795e3b;outline-offset:5px;
   background:linear-gradient(0deg,#1e0e0e,transparent 47%),var(--temple-painting,none) center 60%/cover
 }
@@ -839,15 +841,100 @@ body[data-theme=temple] .nav-mono{min-width:40px}
   body[data-theme=temple] .event{--stamp-inset:1.2rem}
   body[data-theme=temple] .event::before{top:3rem}
 }
+/* Stone day tablets share the event rail. Their brass pin stays in the gutter. */
+body[data-theme=temple] .walk-day{
+  position:relative;justify-self:start;margin:.65rem 0 0;padding:.56rem 1.25rem .52rem 1.55rem;
+  border:1px solid #9d794e;border-radius:2px 14px 2px 2px;color:#ffe3ad;
+  background:linear-gradient(165deg,#53382b,#31201b 60%,#40291f);
+  box-shadow:inset 0 0 0 3px #30201b,inset 0 0 0 4px #916d493d
+}
+body[data-theme=temple] .walk-day::before{
+  content:"";position:absolute;top:50%;left:.62rem;width:5px;height:5px;
+  background:#d9b779;transform:translateY(-50%) rotate(45deg)
+}
+body[data-theme=temple] .event{isolation:isolate}
+body[data-theme=temple] .event:focus-within{z-index:2}
+body[data-theme=temple] .event::after{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  border:1px solid #d9aa68;background:radial-gradient(ellipse at 0 5%,#8f55275c,transparent 75%)
+}
+body[data-theme=temple] .walk-traveller,body[data-theme=temple] .walk-petals{display:none}
+body[data-theme=temple] .foot .walk-threshold{isolation:isolate;margin-bottom:1.65rem}
+body[data-theme=temple] .foot .walk-threshold::after{
+  content:"";position:absolute;inset:-2rem 0 -3rem;z-index:-1;
+  background:radial-gradient(ellipse closest-side,#b4763666,#92542c32 58%,transparent);
+  opacity:var(--sanctum-light,1)
+}
+body[data-theme=temple] .foot .walk-window{
+  transform-origin:50% 100%;background-position:center,center 52%;
+  box-shadow:inset 0 0 0 3px #2b1915,inset 0 0 0 4px #ddba74
+}
+body[data-theme=temple] .foot .walk-window::before{
+  z-index:0;inset:0;
+  background:radial-gradient(ellipse at 50% 90%,#ffca7770,transparent 57%);
+  opacity:var(--sanctum-light,1)
+}
 @media (prefers-reduced-motion:no-preference){
+  body[data-theme=temple] .walk-active .walk-traveller{
+    display:block;position:fixed;pointer-events:none;z-index:2;top:-7px;
+    left:max(7px,calc(50% - 486px));width:7px;height:13px;opacity:0;
+    border-radius:90% 12% 65% 45%;background:linear-gradient(#fff3bf,#ffc369 66%,#da7830)
+  }
+  body[data-theme=temple] .walk-traveller::before{
+    content:"";position:absolute;inset:-20px -19px;border-radius:50%;
+    background:radial-gradient(ellipse,#ffcf7c88, #e99b492b 38%,transparent 70%)
+  }
+  body[data-theme=temple] .walk-traveller::after{
+    content:"";position:absolute;left:-3rem;top:-6rem;width:clamp(11rem,21vw,20rem);height:12rem;
+    background:radial-gradient(ellipse at 20% 50%,#db923419,transparent 70%)
+  }
   body[data-theme=temple] .walk-active .walk-window::before,
-  body[data-theme=temple] .walk-active .walk-flame{transition:opacity .85s ease}
+  body[data-theme=temple] .walk-active .walk-flame{transition:opacity .7s ease}
   body[data-theme=temple] .walk-active .walk-threshold:not(.walk-lit) .walk-window::before,
   body[data-theme=temple] .walk-active .walk-threshold:not(.walk-lit) .walk-flame{opacity:0}
-  body[data-theme=temple] .walk-active .ev-date::before{transition:opacity .6s,transform .6s}
-  body[data-theme=temple] .walk-active .ev-date:not(.walk-lit)::before{opacity:0;transform:scale(.9)}
+  body[data-theme=temple] .walk-active .walk-lit .walk-flame{animation:walk-kindle .85s ease-out;transform-box:fill-box;transform-origin:center bottom}
+  body[data-theme=temple] .walk-active .sec .walk-threshold.walk-lit::after{
+    content:"";position:absolute;left:var(--walk-edge);right:50%;bottom:16%;height:2px;
+    background:linear-gradient(90deg,transparent,#b88445 65%,#ffe3a1);
+    transform-origin:left;opacity:0;pointer-events:none;animation:walk-branch .85s ease-out
+  }
+  body[data-theme=temple] .walk-active .sec .walk-lit .walk-window::after{
+    content:"";position:absolute;left:50%;top:44%;width:3px;height:3px;border-radius:50%;opacity:0;
+    background:#ffe4a0;box-shadow:-9px 3px #ffc97b,6px -4px #f0b967,11px 5px #ffe6b8;
+    animation:walk-sparks .85s ease-out
+  }
+  body[data-theme=temple] .walk-active .walk-day.walk-lit{animation:walk-tablet .65s cubic-bezier(.2,.8,.2,1)}
+  body[data-theme=temple] .walk-active .event.walk-lit{animation:walk-rise .72s cubic-bezier(.2,.8,.2,1)}
+  body[data-theme=temple] .walk-active .event.walk-lit + .event.walk-lit{animation-delay:.09s}
+  body[data-theme=temple] .walk-active .event::after,
+  body[data-theme=temple] .walk-active .ev-date::before{transition:opacity .45s}
+  body[data-theme=temple] .walk-active .event:not(.walk-current)::after{opacity:0}
+  body[data-theme=temple] .walk-active .event:not(.walk-current) .ev-date::before{opacity:.36}
+  body[data-theme=temple] .walk-active:not(.walk-lanterns) .event.walk-lit .ev-date::after{
+    content:"";position:absolute;inset:-1px;border:1px solid #e8c182;border-radius:inherit;
+    opacity:0;animation:walk-ring 1s ease-out
+  }
+  body[data-theme=temple] .walk-active .walk-open .walk-petals{
+    display:block;position:absolute;inset:0;overflow:hidden
+  }
+  body[data-theme=temple] .walk-petals i{
+    position:absolute;left:30%;top:4%;width:6px;height:11px;border-radius:90% 12% 75% 22%;
+    background:linear-gradient(130deg,#fff2d6,#d3b487);opacity:0;animation:walk-petal 2.3s ease-in-out .25s
+  }
+  body[data-theme=temple] .walk-petals i:nth-child(2){left:42%;top:12%;animation-delay:.5s}
+  body[data-theme=temple] .walk-petals i:nth-child(3){left:54%;animation-delay:.36s}
+  body[data-theme=temple] .walk-petals i:nth-child(4){left:65%;top:15%;animation-delay:.75s}
+  body[data-theme=temple] .walk-petals i:nth-child(5){left:71%;animation-delay:.58s}
 }
+@keyframes walk-branch{0%{transform:scaleX(0);opacity:.8}55%{transform:scaleX(1);opacity:1}100%{opacity:0}}
+@keyframes walk-kindle{0%{transform:scale(.65)}35%{transform:scale(1.42)}}
+@keyframes walk-sparks{0%{transform:translateY(3px) scale(.4);opacity:0}24%{opacity:1}100%{transform:translateY(-22px) scale(1.5);opacity:0}}
+@keyframes walk-ring{from{opacity:.85;transform:scale(.97)}to{opacity:0;transform:scale(1.25)}}
+@keyframes walk-tablet{from{transform:translateX(-10px)}}
+@keyframes walk-rise{from{transform:translateY(13px)}}
+@keyframes walk-petal{0%{transform:translate(-5px,-12px) rotate(-28deg)}17%,74%{opacity:.9}60%{transform:translate(12px,67px) rotate(77deg)}100%{opacity:0;transform:translate(-8px,119px) rotate(144deg)}}
 @media (prefers-reduced-motion:reduce){
-  body[data-theme=temple] .walk-rail i{transform:none!important}
+  body[data-theme=temple] :is(.walk-painting,.walk-rail i,.foot .walk-window){transform:none!important}
   body[data-theme=temple] .walk-screen{transform:scaleX(.06)!important}
+  body[data-theme=temple] .foot .walk-threshold{--sanctum-light:1!important}
 }

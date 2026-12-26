@@ -138,6 +138,25 @@
     '.tfx-hi b{font-style:normal;font-weight:600;color:#f6d98a}.tfx-kick{font:400 .62rem/1.5 Jost,system-ui,sans-serif;font-style:normal;letter-spacing:.18em;text-transform:uppercase;margin-top:.7rem;text-wrap:balance}.tfx-kick::before{content:"";display:block;width:42px;height:1px;margin:0 auto .7rem;background:linear-gradient(90deg,transparent,#e9c46a,transparent)}',
     '.tfx.s-reveal .tfx-hi,.tfx.s-reveal .tfx-kick{opacity:.95}.tfx.s-date .tfx-inv{opacity:.95}',
     '.tfx.ff,.tfx.ff *{transition:none!important}',
+    /* Kedarnath, the long majestic version: the doors open onto clouds filling the valley; they part slowly while dawn
+       warms the snow peaks and light rises behind the spire, two deep bells sound, then the names arrive */
+    '.g-alpen{position:absolute;left:0;right:0;top:0;height:55%;pointer-events:none;background:linear-gradient(180deg,rgba(255,150,105,.34),rgba(255,176,120,.24) 45%,rgba(255,200,150,0));opacity:0;transition:opacity 3.4s ease 1.4s}',
+    '.tfx.maj.s-open .g-alpen{opacity:1}.tfx.maj.s-reveal .g-alpen{opacity:.45;transition:opacity 2.4s ease}',
+    '.g-rays{position:absolute;left:50%;top:16%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;pointer-events:none;border-radius:50%;',
+    'background:repeating-conic-gradient(from 0deg,rgba(255,230,180,.2) 0deg 3deg,rgba(255,230,180,0) 5deg 14deg);',
+    '-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 18%,transparent 46%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.5) 18%,transparent 46%);',
+    'opacity:0;transition:opacity 3s ease 2s;animation:gRays 90s linear infinite}',
+    '.tfx.maj.s-open .g-rays{opacity:1}.tfx.maj.s-reveal .g-rays{opacity:.4;transition:opacity 2.4s ease}',
+    '@keyframes gRays{to{transform:rotate(360deg)}}',
+    '.g-cloud{position:absolute;pointer-events:none;top:24%;width:95%;height:66%;',
+    'background:radial-gradient(ellipse 42% 40% at 38% 46%,rgba(252,247,243,.97),rgba(244,236,234,.8) 45%,rgba(240,232,232,0) 72%),',
+    'radial-gradient(ellipse 34% 32% at 70% 34%,rgba(255,251,247,.95),rgba(255,251,247,0) 70%),radial-gradient(ellipse 46% 30% at 52% 74%,rgba(232,222,228,.92),rgba(232,222,228,0) 72%),',
+    'radial-gradient(ellipse 30% 26% at 18% 66%,rgba(246,238,238,.9),rgba(246,238,238,0) 70%);',
+    'transition:transform 5.6s cubic-bezier(.45,0,.2,1) .5s,opacity 2.6s ease 3.2s}',
+    '.g-cloud.l{left:-22%}.g-cloud.r{right:-22%;transform:scaleX(-1)}.g-cloud.b{left:-12%;width:124%;top:52%;height:60%;transition-delay:.2s,2.6s}',
+    '.tfx.maj.s-open .g-cloud.l{transform:translateX(-78%);opacity:0}.tfx.maj.s-open .g-cloud.r{transform:scaleX(-1) translateX(-78%);opacity:0}',
+    '.tfx.maj.s-open .g-cloud.b{transform:translateY(48%);opacity:0}',
+    '@media (prefers-reduced-motion:reduce){.g-rays{animation:none}}',
     'html:not([lang=en]) .tfx-reveal small,html:not([lang=en]) .tfx-place,html:not([lang=en]) .tfx-open,html:not([lang=en]) .tfx-kick{letter-spacing:.04em}',
     /* on-site extras */
     'body[data-theme=temple] .temple-crest{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}',
@@ -161,7 +180,7 @@
   }
 
   /* ---------- sound: a temple bell, synthesised (inharmonic partials, long decay) ---------- */
-  function bell(vol) {
+  function bell(vol, base) {
     try {
       var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
       ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
@@ -169,7 +188,7 @@
       out.gain.value = vol == null ? 0.22 : vol; out.connect(ac.destination);
       [[1, 1, 4.2], [2.0, .55, 3.2], [2.76, .4, 2.4], [5.4, .22, 1.4], [8.93, .12, .8], [1.006, .6, 4.2]].forEach(function (pt) {
         var o = ac.createOscillator(), g = ac.createGain();
-        o.type = 'sine'; o.frequency.value = 523 * pt[0];
+        o.type = 'sine'; o.frequency.value = (base || 523) * pt[0];
         g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pt[1], t + 0.004);
         g.gain.exponentialRampToValueAtTime(0.0001, t + pt[2]);
         o.connect(g); g.connect(out); o.start(t); o.stop(t + pt[2] + 0.1);
@@ -260,11 +279,12 @@
   }
 
   // a painted walk towards the temple in its own setting, instead of the generic pillared path
-  function sceneCourt(g) {
+  function sceneCourt(g, maj) {
     var bird = '<svg viewBox="0 0 40 16"><path fill="currentColor" d="M0 8c6-6 12-6 20 2 8-8 14-8 20-2-7-3-13-1-20 6C13 7 7 5 0 8z"/></svg>', birds = '', glints = '', i;
     for (i = 0; i < 6; i++) birds += bird.replace('<svg ', '<svg style="top:' + (8 + Math.random() * 26).toFixed(0) + '%;--z:' + (16 + Math.random() * 14).toFixed(0) + 'px;--d:' + (7 + Math.random() * 4).toFixed(1) + 's;--dl:' + (0.6 + i * 0.5 + Math.random() * 0.6).toFixed(2) + 's;--dy:' + (Math.random() * 16 - 12).toFixed(0) + 'vh" ');
     for (i = 0; i < 10; i++) glints += '<i class="g-glint" style="left:' + (30 + Math.random() * 40).toFixed(1) + '%;top:' + (26 + Math.random() * 30).toFixed(1) + '%;--d:' + (2.2 + Math.random() * 2).toFixed(1) + 's;--dl:' + (Math.random() * 3).toFixed(1) + 's"></i>';
     return '<div class="tl l0"><div class="g-bg" style="--w:url(' + g.wide + ');--t:url(' + g.tall + ')"></div><canvas class="g-walk" aria-hidden="true"></canvas>' +
+      (maj ? '<div class="g-alpen"></div><div class="g-rays"></div><div class="g-cloud b"></div><div class="g-cloud l"></div><div class="g-cloud r"></div>' : '') +
       (g.water ? '<div class="g-water" style="--wt:' + g.water[0] + '%;--wh:' + g.water[1] + '%;--tt:' + g.water[2] + '%;--th:' + g.water[3] + '%"></div>' : '') +
       (g.mist ? '<div class="g-mist"></div>' : '') + glints + '</div>' +
       '<div class="tl l1"><div class="g-birds" aria-hidden="true">' + birds + '</div></div>' +
@@ -295,9 +315,10 @@
     injectCss();
     var el = document.createElement('div'), jas = '', i;
     for (i = 0; i < 11; i++) jas += '<i style="--l:' + (6 + Math.random() * 88).toFixed(1) + '%;--z:' + (8 + Math.random() * 6).toFixed(0) + 'px;--d:' + (6 + Math.random() * 3).toFixed(1) + 's;--dl:' + (Math.random() * 2.4).toFixed(2) + 's;--sx:' + (Math.random() * 60 - 30).toFixed(0) + 'px"></i>';
-    el.className = 'tfx' + (sc.scene ? ' scene' : '') + (sc.golden ? ' gold' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', sc.open);
+    var maj = !!(sc.scene && sc.majestic);
+    el.className = 'tfx' + (sc.scene ? ' scene' : '') + (maj ? ' maj' : '') + (sc.golden ? ' gold' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', sc.open);
     el.innerHTML =
-      '<div class="tfx-court">' + (sc.scene ? sceneCourt(sc.scene) : court(sc.svg)) + '</div>' +
+      '<div class="tfx-court">' + (sc.scene ? sceneCourt(sc.scene, sc.majestic) : court(sc.svg)) + '</div>' +
       '<div class="tfx-jasmine" aria-hidden="true">' + jas + '</div>' +
       '<div class="tfx-spill"></div>' +
       '<div class="tfx-gate">' + (sc.door ? '<div class="tfx-door l art"><i class="tfx-art" style="background-image:url(' + sc.door + ')"></i></div><div class="tfx-door r art"><i class="tfx-art" style="background-image:url(' + sc.door + ')"></i></div>'
@@ -344,15 +365,18 @@
     function open() {
       if (started) return; started = true;
       add('s-opened'); if (sc.onOpen) sc.onOpen();
-      if (walk) { if (walk.ok()) walk.start(4600, .7); else el.classList.remove('webgl'); }
+      // the majestic version (Kedarnath) holds on the mountains while the clouds part: the names come at 5.4s instead of 2.5s
+      var T = maj ? { walk: 7800, enter: 1500, reveal: 5400, settle: 8200 } : { walk: 4600, enter: 1200, reveal: 2500, settle: 4900 };
+      if (walk) { if (walk.ok()) walk.start(T.walk, .7); else el.classList.remove('webgl'); }
       later(150, function () { add('s-open'); if (!sc.silent) bell(0.07); });                       // 0 - 1.2s   doors swing outward
-      later(1200, function () { add('s-enter'); add('s-petals'); });                  // 1.2 - 2.5s the viewpoint moves forward
-      [].forEach.call(el.querySelectorAll('.lamp'), function (l, k) { later(1250 + k * 170, function () { l.classList.add('lit'); }); });
-      later(2500, function () { add('s-reveal'); });                                // 2.5 - 3.5s names in gold foil
-      later(2950, function () { add('s-date'); });
-      later(3200, function () { add('s-place'); });
-      later(3450, function () { add('s-kolam'); });
-      later(4900, function () { finished = true; sc.settle(el); });                 // ~5s the scene settles in as the top of the page
+      if (maj && !sc.silent) { later(1900, function () { bell(0.12, 196); }); later(3700, function () { bell(0.1, 196); }); }   // deep temple bells
+      later(T.enter, function () { add('s-enter'); add('s-petals'); });             // the viewpoint moves forward
+      [].forEach.call(el.querySelectorAll('.lamp'), function (l, k) { later(T.enter + 50 + k * 170, function () { l.classList.add('lit'); }); });
+      later(T.reveal, function () { add('s-reveal'); });                            // names in gold foil
+      later(T.reveal + 450, function () { add('s-date'); });
+      later(T.reveal + 700, function () { add('s-place'); });
+      later(T.reveal + 950, function () { add('s-kolam'); });
+      later(T.settle, function () { finished = true; sc.settle(el); });             // the scene settles in as the top of the page
     }
     el.querySelector('.tfx-open').addEventListener('click', open);
     el.querySelector('.tfx-env').addEventListener('click', open);

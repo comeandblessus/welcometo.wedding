@@ -242,7 +242,7 @@
       (PLAIN ? '' : '<div class="countdown" id="countdown" aria-live="off"></div>') +
       (liveEvent() ? '<a class="live-pill" href="#events"><i></i>' + te(liveEvent().name) + ' ' + u('liveBanner') + ' \u00b7 ' + u('seeWhere') + ' \u2192</a>' : '') +
       '<a class="scroll-cue" href="#events">' + u('scroll') + '</a></div>' +
-      (W.theme !== 'ivory' && W.theme !== 'destination' && !PLAIN ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
+      (W.theme !== 'ivory' && W.theme !== 'destination' && !(W.theme === 'temple' && templeId === 'golden') && !PLAIN ? '<div class="diyas" aria-hidden="true"><i class="diya"></i><i class="diya"></i><i class="diya"></i><i class="diya"></i></div>' : '') + '</header>';
   }
 
   function personHtml(p, rel) {
@@ -272,13 +272,16 @@
     var cards = W.events.map(function (ev, i) {
       var s = new Date(ev.start), e = endOf(ev), k = dayKey(s), st = status(ev);
       var badge = st === 'live' ? '<span class="ev-badge live"><i></i>' + u('live') + '</span>' : st === 'past' ? '<span class="ev-badge past">\u2713 ' + u('past') + '</span>' : ev.id === nextId ? '<span class="ev-badge next">' + u('next') + '</span>' : '';
-      if (days.indexOf(k) < 0) days.push(k);
+      var firstOfDay = days.indexOf(k) < 0;
+      if (firstOfDay) days.push(k);
+      var day = u('day') + ' ' + digits(days.indexOf(k) + 1) + ' · ' + fmt(s, { weekday: 'long' });
+      var chapter = W.theme === 'temple' && firstOfDay ? '<p class="walk-day ev-kicker">' + day + '</p>' : '';
       var local = abroad ? '<p class="ev-local">' + u('yourTime') + ' ' + esc(fmt(s, { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }, localTZ)) + '</p>' : '';
-      return '<article class="event reveal ' + st + '" style="--ev:' + esc(ev.color || 'var(--accent)') + '">' +
+      return chapter + '<article class="event reveal ' + st + '" style="--ev:' + esc(ev.color || 'var(--accent)') + '">' +
         '<div class="ev-date"><b>' + fmt(s, { day: 'numeric' }) + '</b><span>' + fmt(s, { month: 'short' }) + '</span></div><div>' +
-        '<p class="ev-kicker">' + u('day') + ' ' + digits(days.indexOf(k) + 1) + ' · ' + fmt(s, { weekday: 'long' }) + '</p>' +
+        (W.theme === 'temple' ? '' : '<p class="ev-kicker">' + day + '</p>') +
         '<h3>' + te(ev.name) + badge + '</h3><div class="ev-meta">' +
-        '<p class="ev-time">' + esc(time(s)) + ' – ' + esc(time(e)) + ' <small>IST</small></p>' + local +
+        '<p class="ev-time">' + esc(time(s)) + ' – ' + esc(time(e)) + (abroad ? ' <small>IST</small>' : '') + '</p>' + local +
         '<p><span class="lbl">' + u('venue') + '</span>' + te(ev.venue) + (ev.address ? ', ' + te(ev.address) : '') + '</p>' +
         (ev.dress ? '<p><span class="lbl">' + u('dress') + '</span>' + (ev.dressColors || []).map(function (c) { return '<i class="swatch" style="background:' + esc(c) + '"></i>'; }).join('') + ' ' + te(ev.dress) + '</p>' : '') +
         (ev.note ? '<p class="ev-note">' + te(ev.note) + '</p>' : '') + '</div>' +
@@ -288,7 +291,7 @@
         '<button class="chip" data-ics="' + i + '">' + u('ics') + '</button></div></details></div></div></article>';
     });
     return '<section class="sec" id="events"><div class="wrap"><p class="kicker">' + u('eventsK') + '</p><h2 class="h2">' + u('eventsH') + '</h2>' +
-      '<p class="lead">' + u('eventsLead') + '</p><div class="events watch">' + cards.join('') + '</div>' + streamHtml() + '</div></section>';
+      '<div class="events watch">' + cards.join('') + '</div>' + streamHtml() + '</div></section>';
   }
 
   function streamHtml() {
@@ -679,6 +682,21 @@
       '</g><path fill="#d6a257" d="M39 40q11 4 22 0-3 8-11 8t-11-8Z"/>' +
       '<g class="walk-flame"><path fill="#ffc765" d="M50 39c-9-3 1-12 0-18 9 9 7 16 0 18Z"/>' +
       '<path fill="#fff1c7" d="M50 39q-3-3 2-9 3 7-2 9Z"/></g></svg>';
+    if (templeId === 'golden') {
+      lamp = '<svg viewBox="0 0 100 72" focusable="false" aria-hidden="true"><path fill="none" stroke="currentColor" d="M5 62h90M16 57h68M23 56V32Q23 18 50 4Q77 18 77 32v24M28 56V32Q28 21 50 10Q72 21 72 32v24M50 10v13m-9 7 9-7 9 7-3 16H44Z"/><path class="walk-flame" fill="#ffda8e" d="M44 31h12l-2 12h-8Z"/></svg>';
+    }
+    // A single light sits at the same viewport coordinate as the filled rail tip.
+    var traveller = document.createElement('span');
+    traveller.className = 'walk-traveller';
+    traveller.setAttribute('aria-hidden', 'true');
+    root.appendChild(traveller);
+    var painting = document.createElement('div');
+    painting.className = 'walk-painting';
+    painting.setAttribute('aria-hidden', 'true');
+    hero.prepend(painting);
+    var heroTop, heroHeight, lastApproach, lightOn, lightY, maxScroll, endGap;
+    var cards = Array.from(root.querySelectorAll('.event'), function (el) { return { el: el }; });
+    root.classList.toggle('walk-lanterns', templeId === 'golden');
     root.querySelectorAll('main > .sec, .foot').forEach(function (section) {
       if (!section.querySelector('.walk-rail')) {
         section.insertAdjacentHTML('afterbegin', '<div class="walk-rail" aria-hidden="true"><i></i></div>' +
@@ -692,8 +710,11 @@
           niche.insertAdjacentHTML('afterbegin', '<i class="walk-screen"></i><i class="walk-screen"></i>');
         }
         screens = niche.querySelectorAll('.walk-screen');
+        if (!niche.parentNode.querySelector('.walk-petals')) {
+          niche.insertAdjacentHTML('afterend', '<span class="walk-petals"><i></i><i></i><i></i><i></i><i></i></span>');
+        }
       }
-      stops.push({ section: section, fill: section.querySelector('.walk-rail i'), screens: screens });
+      stops.push({ section: section, fill: section.querySelector('.walk-rail i'), screens: screens, niche: niche });
     });
 
     if (animated) {
@@ -704,8 +725,9 @@
           io.unobserve(entry.target);
         });
       }, { rootMargin: '0px 0px -24% 0px' });
-      root.querySelectorAll('.walk-threshold, .ev-date').forEach(function (el) { io.observe(el); });
+      root.querySelectorAll('.walk-threshold, .event, .walk-day').forEach(function (el) { io.observe(el); });
     }
+    function unit(n) { return Math.max(0, Math.min(1, n)); }
     function paint() {
       frame = 0;
       var y = window.scrollY, past = y > dockLine;
@@ -715,13 +737,44 @@
         if (petalBox) petalBox.classList.toggle('calm', past);
       }
       if (!animated || !motionOK.matches) return;
+      var approach = unit((y - heroTop) / heroHeight);
+      if (lastApproach !== approach) {
+        lastApproach = approach;
+        painting.style.transform = 'translateY(' + (-3 * approach).toFixed(2) + '%) scale(' + (1 + .22 * approach).toFixed(4) + ')';
+      }
+      // A tall preview may run out of scroll before the rail ends. Let the light
+      // leave its reading line over the final half-screen and reach the sill.
+      var tip = readingLine + endGap * unit(1 - (maxScroll - y) / readingLine);
+      var line = y + tip, end = stops[stops.length - 1];
+      if (lightY !== tip) {
+        traveller.style.transform = 'translateY(' + tip.toFixed(1) + 'px)';
+        lightY = tip;
+      }
+      var on = line >= stops[0].top && line < end.top + end.height;
+      if (on !== lightOn) {
+        traveller.style.opacity = on ? '1' : '0';
+        lightOn = on;
+      }
+      cards.forEach(function (card) {
+        var lit = Math.abs(card.center - line) <= card.range;
+        if (lit !== card.lit) {
+          card.lit = lit;
+          card.el.classList.toggle('walk-current', lit);
+        }
+      });
       stops.forEach(function (stop) {
-        var amount = Math.max(0, Math.min(1, (y + readingLine - stop.top) / stop.height));
+        var amount = unit((line - stop.top) / stop.height);
         if (stop.amount === amount) return;
         stop.amount = amount;
         stop.fill.style.transform = 'scaleY(' + amount.toFixed(4) + ')';
         if (stop.screens) {
           var opening = 'scaleX(' + (1 - .94 * amount).toFixed(4) + ')';
+          if (!stop.opened && amount >= .65) {
+            stop.opened = true;
+            stop.niche.parentNode.classList.add('walk-open');
+          }
+          stop.niche.style.transform = 'scale(' + (.85 + .15 * amount).toFixed(4) + ')';
+          stop.niche.parentNode.style.setProperty('--sanctum-light', amount.toFixed(3));
           stop.screens.forEach(function (screen) { screen.style.transform = opening; });
         }
       });
@@ -729,14 +782,25 @@
     function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
     function measure() {
       var y = window.scrollY, h = window.innerHeight;
-      readingLine = h * .76;
-      dockLine = hero.getBoundingClientRect().bottom + y - h * .35;
+      var rect = hero.getBoundingClientRect();
+      heroTop = y + rect.top;
+      heroHeight = Math.max(1, rect.height);
+      dockLine = y + rect.bottom - h * .35;
+      readingLine = h * .54;
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - h);
+      cards.forEach(function (card) {
+        var bounds = card.el.getBoundingClientRect();
+        card.center = y + bounds.top + bounds.height / 2;
+        card.range = bounds.height / 2;
+      });
       dockEl = document.querySelector('.dock');
       stops.forEach(function (stop) {
         var rect = stop.fill.parentNode.getBoundingClientRect();
         stop.top = y + rect.top;
         stop.height = Math.max(1, rect.height);
       });
+      var end = stops[stops.length - 1];
+      endGap = Math.max(0, end.top + end.height - maxScroll - readingLine);
       schedule();
     }
     measureTempleJourney = measure;
@@ -746,11 +810,15 @@
       sizes.observe(hero);
       stops.forEach(function (stop) { sizes.observe(stop.section); });
     }
+    motionOK.addListener(schedule);
     addEventListener('resize', measure);
     addEventListener('scroll', schedule, { passive: true });
     measure();
     root.classList.toggle('walk-active', animated);
     disposeTempleJourney = function () {
+      traveller.remove();
+      painting.remove();
+      motionOK.removeListener(schedule);
       if (io) io.disconnect();
       if (sizes) sizes.disconnect();
       removeEventListener('resize', measure);
@@ -807,7 +875,7 @@
         date: fmt(mainDate, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
         place: (main && main.venue ? t(main.venue) + ' \u00b7 ' : '') + t(W.city).split(',')[0],
         svg: T.svg(templeId, 'tfx-svg', true), silent: templeId === 'golden', door: AB + '/assets/openings/' + (templeId === 'golden' ? 'golden' : 'temple') + '-door.webp',
-        scene: templeScene(templeId), golden: templeId === 'golden', still: still,
+        scene: templeScene(templeId), majestic: templeId === 'kedarnath', golden: templeId === 'golden', still: still,
         settle: function (el) { settle(el, again); }, onSeen: markSeen,
         onOpen: function () { markSeen(); if (W.music && !AUTO) toggleMusic(true); }, auto: AUTO ? autoOpen : null
       });
