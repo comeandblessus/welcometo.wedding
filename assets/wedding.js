@@ -14,6 +14,10 @@
   var AB = (window.WTW_BASE || '').replace(/\/$/, '');   // asset base ('' here, the full origin on a couple's own domain)
   var params = new URLSearchParams(location.search);
   var guest = (params.get('to') || '').trim().slice(0, 60);
+  // inside a frame (the builder's preview, the homepage demo phone) links to our own site must leave the frame:
+  // a new tab from the builder (so the draft stays open), the whole window from the homepage demo
+  var FRAMED = false; try { FRAMED = window.top !== window; } catch (e) { FRAMED = true; }
+  var OUT = !FRAMED ? '' : window.WTW_PREVIEW ? ' target="_blank" rel="noopener"' : ' target="_top"';
   // the second language: [button label, locale, font family, Google Fonts name ('' = already in the page)]
   var LANGS = { hi: ['हिंदी', 'hi-IN', 'Tiro Devanagari Hindi', ''], mr: ['मराठी', 'mr-IN', 'Tiro Devanagari Marathi', 'Tiro+Devanagari+Marathi'],
     gu: ['ગુજરાતી', 'gu-IN', 'Noto Serif Gujarati', 'Noto+Serif+Gujarati:wght@400;600'], bn: ['বাংলা', 'bn-IN', 'Tiro Bangla', 'Tiro+Bangla'],
@@ -408,8 +412,8 @@
       (window.WTW_PREVIEW || PLAIN ? '' : '<button class="btn ghost" id="replay-btn" type="button">' + u('replay') + '</button>') +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
       (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
-      '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>' +
-      (window.WTW_PREVIEW ? '' : '<div class="wtw-cta"><span>' + u('loved') + '</span> <a href="https://welcometo.wedding/create/?ref=' + encodeURIComponent(W.slug || '') + '">' + u('yours') + ' →</a></div>');
+      '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"' + OUT + '><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>' +
+      (window.WTW_PREVIEW ? '' : '<div class="wtw-cta"><span>' + u('loved') + '</span> <a href="https://welcometo.wedding/create/?ref=' + encodeURIComponent(W.slug || '') + '"' + OUT + '>' + u('yours') + ' →</a></div>');
   }
 
   /* ---------- behaviour ---------- */
