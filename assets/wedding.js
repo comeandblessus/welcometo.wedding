@@ -393,6 +393,7 @@
     var node = tmp.firstChild, old = document.getElementById('wishes');
     if (!node) return;
     if (old) old.replaceWith(node); else document.getElementById('rsvp').insertAdjacentElement('afterend', node);
+    if (W.theme === 'temple') templeScrollJourney();
   }
 
   function contactsHtml() {
@@ -429,7 +430,7 @@
     hangBell(root.querySelector('.hero-bell'));
     var sc = root.querySelector('.scene-crest');
     if (sc && !reduced) window.LiveScene.mount(sc, LiveScene.scene(SK), { petals: petals, sparks: sparks });
-    observe();
+    if (W.theme === 'temple') templeScrollJourney(); else observe();
     if (root.querySelector('#lang-btn')) root.querySelector('#lang-btn').onclick = function () { lang = lang === 'en' ? L2 : 'en'; set('lang', lang); var y = scrollY; render(); if (document.querySelector('.scene-top')) scene(true, true); scrollTo(0, y); var dk = document.querySelector('.dock'); if (dk) dk.relabel(); };
     root.querySelector('#share-btn').onclick = share;
     var rb = root.querySelector('#replay-btn');
@@ -662,6 +663,101 @@
       document.body.appendChild(sp);
     }
   }
+  // Each section carries its own length of brass inlay. Only the section under
+  // the reading line needs a new transform. The same frame updates the dock.
+  var disposeTempleJourney, measureTempleJourney;
+  function templeScrollJourney() {
+    if (disposeTempleJourney) disposeTempleJourney();
+    var motionOK = matchMedia('(prefers-reduced-motion: no-preference)');
+    var io, sizes, frame = 0, readingLine, dockLine, dockEl, dockOn;
+    var stops = [], hero = root.querySelector('.hero');
+    var animated = !!(window.IntersectionObserver && window.ResizeObserver);
+    var lamp = '<svg viewBox="0 0 100 72" focusable="false" aria-hidden="true">' +
+      '<g fill="none" stroke="currentColor" stroke-width=".85">' +
+      '<path d="M5 61h90M14 56h72M25 52V31Q25 14 50 3Q75 14 75 31v21M30 52V32Q30 18 50 9Q70 18 70 32v20M20 52h60M39 48h22"/>' +
+      '<path d="m25 52-9 9m59-9 9 9M38 57h24M44 65h12"/>' +
+      '</g><path fill="#d6a257" d="M39 40q11 4 22 0-3 8-11 8t-11-8Z"/>' +
+      '<g class="walk-flame"><path fill="#ffc765" d="M50 39c-9-3 1-12 0-18 9 9 7 16 0 18Z"/>' +
+      '<path fill="#fff1c7" d="M50 39q-3-3 2-9 3 7-2 9Z"/></g></svg>';
+    root.querySelectorAll('main > .sec, .foot').forEach(function (section) {
+      if (!section.querySelector('.walk-rail')) {
+        section.insertAdjacentHTML('afterbegin', '<div class="walk-rail" aria-hidden="true"><i></i></div>' +
+          '<div class="walk-threshold" aria-hidden="true"><div class="walk-window">' + lamp + '</div></div>');
+      }
+      // The final niche looks back onto the painting through two brass screens.
+      var screens = null;
+      if (section.classList.contains('foot')) {
+        var niche = section.querySelector('.walk-window');
+        if (!niche.querySelector('.walk-screen')) {
+          niche.insertAdjacentHTML('afterbegin', '<i class="walk-screen"></i><i class="walk-screen"></i>');
+        }
+        screens = niche.querySelectorAll('.walk-screen');
+      }
+      stops.push({ section: section, fill: section.querySelector('.walk-rail i'), screens: screens });
+    });
+
+    if (animated) {
+      io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('walk-lit');
+          io.unobserve(entry.target);
+        });
+      }, { rootMargin: '0px 0px -24% 0px' });
+      root.querySelectorAll('.walk-threshold, .ev-date').forEach(function (el) { io.observe(el); });
+    }
+    function paint() {
+      frame = 0;
+      var y = window.scrollY, past = y > dockLine;
+      if (dockEl && past !== dockOn) {
+        dockOn = past;
+        dockEl.classList.toggle('on', past);
+        if (petalBox) petalBox.classList.toggle('calm', past);
+      }
+      if (!animated || !motionOK.matches) return;
+      stops.forEach(function (stop) {
+        var amount = Math.max(0, Math.min(1, (y + readingLine - stop.top) / stop.height));
+        if (stop.amount === amount) return;
+        stop.amount = amount;
+        stop.fill.style.transform = 'scaleY(' + amount.toFixed(4) + ')';
+        if (stop.screens) {
+          var opening = 'scaleX(' + (1 - .94 * amount).toFixed(4) + ')';
+          stop.screens.forEach(function (screen) { screen.style.transform = opening; });
+        }
+      });
+    }
+    function schedule() { if (!frame) frame = requestAnimationFrame(paint); }
+    function measure() {
+      var y = window.scrollY, h = window.innerHeight;
+      readingLine = h * .76;
+      dockLine = hero.getBoundingClientRect().bottom + y - h * .35;
+      dockEl = document.querySelector('.dock');
+      stops.forEach(function (stop) {
+        var rect = stop.fill.parentNode.getBoundingClientRect();
+        stop.top = y + rect.top;
+        stop.height = Math.max(1, rect.height);
+      });
+      schedule();
+    }
+    measureTempleJourney = measure;
+    if (window.ResizeObserver) {
+      sizes = new ResizeObserver(measure);
+      sizes.observe(root, { box: 'border-box' });
+      sizes.observe(hero);
+      stops.forEach(function (stop) { sizes.observe(stop.section); });
+    }
+    addEventListener('resize', measure);
+    addEventListener('scroll', schedule, { passive: true });
+    measure();
+    root.classList.toggle('walk-active', animated);
+    disposeTempleJourney = function () {
+      if (io) io.disconnect();
+      if (sizes) sizes.disconnect();
+      removeEventListener('resize', measure);
+      removeEventListener('scroll', schedule);
+      cancelAnimationFrame(frame);
+    };
+  }
   function scrollFx() {
     var bar = document.createElement('div'); bar.className = 'progress'; bar.setAttribute('aria-hidden', 'true'); document.body.appendChild(bar);
     var ticking = false;
@@ -879,6 +975,7 @@
     document.body.appendChild(d);
     var label = function () { d.querySelectorAll('[data-k]').forEach(function (x) { x.textContent = u(x.dataset.k); }); };
     label(); d.relabel = label;
+    if (W.theme === 'temple') { measureTempleJourney(); return; }
     var hero = function () { return document.getElementById('top'); };
     function check() {
       var h = hero(); if (!h) return;
@@ -1007,5 +1104,5 @@
     if (target) requestAnimationFrame(function () { target.scrollIntoView(); });
   }
   intro();
-  if (!reduced) { scrollFx(); if (!PLAIN) trail(); }
+  if (!reduced) { if (W.theme !== 'temple') scrollFx(); if (!PLAIN) trail(); }
 })();

@@ -747,3 +747,107 @@ body[data-theme=temple] .stepper button:focus-visible,body[data-theme=temple] .s
 @media (prefers-reduced-motion:reduce){
   html:has(>body[data-theme=temple]){scroll-behavior:auto}
 }
+
+/* Lamp-lit walk. Each threshold branches off the same inlaid brass line.
+   Keep the reading surface visible even before the scroll controller starts. */
+body[data-theme=temple] :is(.sec,.foot){
+  --walk-edge:max(9px,calc(50% - 484px));
+  --walk-pad:clamp(1.4rem,4vw,3rem);
+  --walk-crown:clamp(2rem,5vw,4rem);
+  position:relative;padding-inline:var(--walk-pad);padding-top:var(--walk-crown)
+}
+body[data-theme=temple] .sec{scroll-margin-top:3.75rem}
+body[data-theme=temple] .sec .reveal{opacity:1;transform:none;transition:none}
+body[data-theme=temple] .sec .portrait{clip-path:none;transition:none}
+body[data-theme=temple] .divider.watch svg *{stroke-dasharray:none;stroke-dashoffset:0}
+body[data-theme=temple] .events::before{content:none}
+body[data-theme=temple] .walk-rail{
+  position:absolute;inset:0 auto 0 var(--walk-edge);width:1px;background:#52392a;pointer-events:none
+}
+body[data-theme=temple] .walk-rail i{
+  position:relative;display:block;height:100%;background:#cf9e55;transform-origin:top
+}
+body[data-theme=temple] .walk-rail i::after{
+  content:"";position:absolute;bottom:0;left:-2px;width:5px;height:5px;border-radius:50%;background:#ffe3a1
+}
+body[data-theme=temple] .walk-threshold{
+  position:relative;display:grid;place-items:center;margin:0 calc(0px - var(--walk-pad)) 1rem;
+  pointer-events:none;color:#dbb474
+}
+body[data-theme=temple] .walk-threshold::before{
+  content:"";position:absolute;left:var(--walk-edge);right:var(--walk-edge);bottom:16%;
+  height:1px;background:linear-gradient(90deg,#956d3d,rgba(169,126,66,.18) 27%,#b99053 50%,transparent 92%)
+}
+body[data-theme=temple] .walk-window{width:5rem;position:relative;isolation:isolate}
+body[data-theme=temple] .walk-window svg{display:block;width:100%;height:auto}
+body[data-theme=temple] .walk-window::before{
+  content:"";position:absolute;z-index:-1;inset:-30% -45%;
+  background:radial-gradient(ellipse,#bb692b52,transparent 68%)
+}
+body[data-theme=temple] #events .walk-window,body[data-theme=temple] #rsvp .walk-window{width:6.75rem}
+body[data-theme=temple] .event .ev-date{
+  position:relative;isolation:isolate;align-self:start;align-items:center;justify-content:center;
+  display:flex;flex-direction:column;gap:0;width:4.4rem;min-height:4.4rem;padding:.35rem;
+  border:1px solid #967447;border-radius:50% 50% 8px 8px;
+  background:linear-gradient(160deg,#41291e,#281415);line-height:1.1
+}
+body[data-theme=temple] .ev-date::before{
+  content:"";position:absolute;z-index:-1;inset:3px;border:1px solid #ae884d;border-radius:inherit;
+  background:radial-gradient(ellipse at bottom,#88542359,transparent 78%)
+}
+body[data-theme=temple] .ev-date span{margin-top:.12rem;color:#f1d7af}
+/* Carry a branch from the outside rail right up to each date stamp. */
+body[data-theme=temple] .event{overflow:visible;--stamp-inset:1.5rem}
+body[data-theme=temple] .event::before{
+  top:3.65rem;left:auto;right:calc(100% - var(--stamp-inset));height:1px;
+  width:calc(var(--stamp-inset) + max(var(--walk-pad), 50vw - 430px) - max(9px, 50vw - 484px));
+  background:linear-gradient(90deg,#87633e,#dbad68);pointer-events:none
+}
+body[data-theme=temple] .foot{
+  --walk-window-height:clamp(10rem,21vw,15rem);
+  background:radial-gradient(ellipse at 50% 25%,#41251b,#1c0d0e 72%)
+}
+body[data-theme=temple] .foot .walk-window{
+  overflow:hidden;width:clamp(10rem,23vw,17rem);height:var(--walk-window-height);display:grid;align-items:end;
+  border-radius:9rem 9rem 3px 3px;border:1px solid #c59a5c;
+  outline:1px solid #795e3b;outline-offset:5px;
+  background:linear-gradient(0deg,#1e0e0e,transparent 47%),var(--temple-painting,none) center 60%/cover
+}
+body[data-theme=temple] .foot .walk-window::before{
+  inset:-16% -25%;background:radial-gradient(ellipse at 50% 85%,#ffad542e,transparent 66%)
+}
+body[data-theme=temple] .walk-screen{
+  position:absolute;inset:0 50% 0 0;transform-origin:left;transform:scaleX(.06);
+  border-inline:2px solid #b58a4f;
+  background:repeating-linear-gradient(45deg,transparent 0 9px,#a8824a 9px 10px),
+    repeating-linear-gradient(-45deg,transparent 0 9px,#a8824a 9px 10px),#281714b8
+}
+body[data-theme=temple] .walk-screen + .walk-screen{inset:0 0 0 50%;transform-origin:right}
+body[data-theme=temple] .foot .walk-window svg{position:relative;width:4.5rem;margin:0 auto -.3rem}
+body[data-theme=temple] .foot .walk-threshold::before{bottom:0}
+body[data-theme=temple] .foot .walk-rail{height:calc(var(--walk-crown) + var(--walk-window-height))}
+body[data-theme=temple] .walk-threshold + .divider{display:none}
+body[data-theme=temple] .nav-mono{min-width:40px}
+
+@media (max-width:640px){
+  body[data-theme=temple] .foot{--temple-painting:var(--temple-painting-sm)}
+  body[data-theme=temple] .gallery{margin-inline:0;padding-inline:.5rem}
+}
+@media (max-width:520px){
+  body[data-theme=temple] .event .ev-date{width:3.3rem;min-height:3.4rem}
+  body[data-theme=temple] .ev-date b{font-size:1.7rem}
+  body[data-theme=temple] .event{--stamp-inset:1.2rem}
+  body[data-theme=temple] .event::before{top:3rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  body[data-theme=temple] .walk-active .walk-window::before,
+  body[data-theme=temple] .walk-active .walk-flame{transition:opacity .85s ease}
+  body[data-theme=temple] .walk-active .walk-threshold:not(.walk-lit) .walk-window::before,
+  body[data-theme=temple] .walk-active .walk-threshold:not(.walk-lit) .walk-flame{opacity:0}
+  body[data-theme=temple] .walk-active .ev-date::before{transition:opacity .6s,transform .6s}
+  body[data-theme=temple] .walk-active .ev-date:not(.walk-lit)::before{opacity:0;transform:scale(.9)}
+}
+@media (prefers-reduced-motion:reduce){
+  body[data-theme=temple] .walk-rail i{transform:none!important}
+  body[data-theme=temple] .walk-screen{transform:scaleX(.06)!important}
+}
