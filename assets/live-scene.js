@@ -484,7 +484,8 @@
     function frame(now) {
       if (!el.isConnected) { cancelAnimationFrame(raf); if (cur === api) cur = null; flyers.forEach(function (f) { f.el.remove(); }); return; }
       var dt = Math.min(.05, (now - last) / 1000); last = now; t += dt;
-      if (tw) { var kk = Math.min(1, (now - tw.t0) / tw.dur), e = kk < .5 ? 2 * kk * kk : 1 - Math.pow(-2 * kk + 2, 2) / 2; lit = tw.from + (tw.to - tw.from) * e; if (kk >= 1) tw = null; }
+      if (tw) { var kk = Math.max(0, Math.min(1, (now - tw.t0) / tw.dur)), e = kk < .5 ? 2 * kk * kk : 1 - Math.pow(-2 * kk + 2, 2) / 2; lit = tw.from + (tw.to - tw.from) * e; if (kk >= 1) tw = null; }
+      lit = lit > 0 ? Math.min(1, lit) : 0;   // never outside 0..1 (a negative level once crashed the fireflies)
       waveA += ((tw || (ritual.busy && ritual.busy())) ? 1 - waveA : -waveA) * Math.min(1, dt * 4);
       beat = Math.max(0, beat - dt * 6);
       el.style.setProperty('--lit', (-16 + 116 * lit).toFixed(2)); el.style.setProperty('--p', lit.toFixed(3)); el.style.setProperty('--wave', waveA.toFixed(3)); el.style.setProperty('--beat', beat.toFixed(3));

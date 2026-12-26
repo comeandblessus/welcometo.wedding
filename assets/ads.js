@@ -25,7 +25,7 @@
   var host = location.hostname;
   var ours = host === 'welcometo.wedding' || host === 'www.welcometo.wedding' || (test && /^(localhost|127\.0\.0\.1)$/.test(host));
   var framed = true; try { framed = window.top !== window; } catch (e) {}
-  if (!ours || framed || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || (!GA && !ADS)) return;
+  if (!ours || framed || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || /wtw-e2e/.test(navigator.userAgent) || (!GA && !ADS)) return;
 
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }

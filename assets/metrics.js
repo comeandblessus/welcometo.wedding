@@ -13,7 +13,7 @@
   var API = 'https://2kpjr35oq6w4e7mfw2gxctajna0tsedx.lambda-url.us-east-2.on.aws/m';
   var host = location.hostname.replace(/^www\./, '');
   var local = !host || /^(localhost|127\.|0\.0\.0\.0|\[|192\.168\.|10\.)/.test(host) || /\.(local|localhost|test)$/.test(host);
-  if ((local && !window.WTW_METRICS_TEST) || location.protocol === 'file:' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  if ((local && !window.WTW_METRICS_TEST) || location.protocol === 'file:' || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || /wtw-e2e/.test(navigator.userAgent)) return;   // our own automated tests are not visitors
   if (local) host = 'test.local';
   var path = location.pathname.replace(/index\.html$/, '') || '/';
 
