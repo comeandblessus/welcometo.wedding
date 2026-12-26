@@ -18,6 +18,11 @@
   // a new tab from the builder (so the draft stays open), the whole window from the homepage demo
   var FRAMED = false; try { FRAMED = window.top !== window; } catch (e) { FRAMED = true; }
   var OUT = !FRAMED ? '' : window.WTW_PREVIEW ? ' target="_blank" rel="noopener"' : ' target="_top"';
+  // keep theme files on the guest's device (sw.js, served at /sw.js on welcometo.wedding and every couple address)
+  if (!FRAMED && !window.WTW_PREVIEW && 'serviceWorker' in navigator && (/(^|\.)welcometo\.wedding$/.test(location.hostname) || window.WTW_SW_TEST)) {
+    var swReg = function () { try { navigator.serviceWorker.register('/sw.js').catch(function () {}); } catch (e) {} };
+    if (document.readyState === 'complete') swReg(); else addEventListener('load', swReg);
+  }
   // the second language: [button label, locale, font family, Google Fonts name ('' = already in the page)]
   var LANGS = { hi: ['हिंदी', 'hi-IN', 'Tiro Devanagari Hindi', ''], mr: ['मराठी', 'mr-IN', 'Tiro Devanagari Marathi', 'Tiro+Devanagari+Marathi'],
     gu: ['ગુજરાતી', 'gu-IN', 'Noto Serif Gujarati', 'Noto+Serif+Gujarati:wght@400;600'], bn: ['বাংলা', 'bn-IN', 'Tiro Bangla', 'Tiro+Bangla'],

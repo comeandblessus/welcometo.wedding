@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var V = '20261226a';   // same as the ?v= on the theme files (bumped with them)
+  var V = '20261226b';   // same as the ?v= on the theme files (bumped with them)
   if (!('serviceWorker' in navigator) || !window.caches) return;
   var h = location.hostname;
   if (!(h === 'welcometo.wedding' || h === 'www.welcometo.wedding' || (window.WTW_SW_TEST && /^(localhost|127\.0\.0\.1)$/.test(h)))) return;

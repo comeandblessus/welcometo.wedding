@@ -50,6 +50,7 @@ case "${1:-}" in
       --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}" RazorpayKeyId="${RAZORPAY_KEY_ID:-}" RazorpayKeySecret="${RAZORPAY_KEY_SECRET:-}" RazorpayWebhookSecret="${RAZORPAY_WEBHOOK_SECRET:-}" FreeEmails="${FREE_EMAILS:-}" PriceInr="${PRICE_INR:-999}" ListPriceInr="${LIST_PRICE_INR:-1999}" ImportModel="${IMPORT_MODEL:-us.amazon.nova-pro-v1:0}"
     SITES=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" --query "Stacks[0].Outputs[?OutputKey=='SitesBucket'].OutputValue" --output text)
     aws s3 cp 404.html "s3://$SITES/_404.html" --region "$REGION" --content-type 'text/html; charset=utf-8' --cache-control 'public, max-age=300' >/dev/null
+    aws s3 cp ../sw.js "s3://$SITES/sw.js" --region "$REGION" --content-type 'text/javascript; charset=utf-8' --cache-control 'public, max-age=300' >/dev/null   # served at /sw.js on every couple site
     bash "$(basename "$0")" info
     ;;
   info)
