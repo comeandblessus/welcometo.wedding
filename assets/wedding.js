@@ -908,7 +908,9 @@
   addEventListener('resize', function () { sceneSize(false); });
   function intro() {
     var still = W.skipIntro || params.has('skip') || (seen() && !params.has('intro'));
-    if (hasScene()) return scene(still);
+    // the opening becomes the top of the page when it ends; make room for it now, while it still covers the screen,
+    // so the page underneath never jumps (a full-screen layout shift that browsers count against the site)
+    if (hasScene()) { root.style.paddingTop = (document.documentElement.clientHeight || innerHeight) + 'px'; document.body.classList.add('scene-hero'); return scene(still); }
     if (still) return start();
     var el = document.createElement('div');
     el.className = 'intro'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', u('tap'));

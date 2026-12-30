@@ -283,7 +283,7 @@
     var bird = '<svg viewBox="0 0 40 16"><path fill="currentColor" d="M0 8c6-6 12-6 20 2 8-8 14-8 20-2-7-3-13-1-20 6C13 7 7 5 0 8z"/></svg>', birds = '', glints = '', i;
     for (i = 0; i < 6; i++) birds += bird.replace('<svg ', '<svg style="top:' + (8 + Math.random() * 26).toFixed(0) + '%;--z:' + (16 + Math.random() * 14).toFixed(0) + 'px;--d:' + (7 + Math.random() * 4).toFixed(1) + 's;--dl:' + (0.6 + i * 0.5 + Math.random() * 0.6).toFixed(2) + 's;--dy:' + (Math.random() * 16 - 12).toFixed(0) + 'vh" ');
     for (i = 0; i < 10; i++) glints += '<i class="g-glint" style="left:' + (30 + Math.random() * 40).toFixed(1) + '%;top:' + (26 + Math.random() * 30).toFixed(1) + '%;--d:' + (2.2 + Math.random() * 2).toFixed(1) + 's;--dl:' + (Math.random() * 3).toFixed(1) + 's"></i>';
-    return '<div class="tl l0"><div class="g-bg" style="--w:url(' + g.wide + ');--t:url(' + g.tall + ')"></div><canvas class="g-walk" aria-hidden="true"></canvas>' +
+    return '<div class="tl l0"><div class="g-bg"></div><canvas class="g-walk" aria-hidden="true"></canvas>' +
       (maj ? '<div class="g-alpen"></div><div class="g-rays"></div><div class="g-cloud b"></div><div class="g-cloud l"></div><div class="g-cloud r"></div>' : '') +
       (g.water ? '<div class="g-water" style="--wt:' + g.water[0] + '%;--wh:' + g.water[1] + '%;--tt:' + g.water[2] + '%;--th:' + g.water[3] + '%"></div>' : '') +
       (g.mist ? '<div class="g-mist"></div>' : '') + glints + '</div>' +
@@ -346,6 +346,10 @@
       walk = walker(cv, tall ? sc.scene.tall : sc.scene.wide, tall ? sc.scene.vpTall : sc.scene.vpWide, tall ? .5 : .22);
       if (walk) el.classList.add('webgl'); else if (cv) cv.remove();
     }
+    // the still painting behind the walk: only when the moving one can't run. The walk loads the same painting in a
+    // different (CORS) mode, so giving it to both would download the ~250 KB file twice.
+    function stillBg() { var b = sc.scene && el.querySelector('.g-bg'); if (b && !b.style.cssText) b.style.cssText = '--w:url(' + sc.scene.wide + ');--t:url(' + sc.scene.tall + ')'; }
+    if (!walk) stillBg();
     var timers = [], started = false, finished = false;
     function later(ms, fn) { timers.push(setTimeout(fn, ms)); }
     function add(c) { el.classList.add(c); }
@@ -353,6 +357,7 @@
     function finish() {
       if (finished) return; finished = true; started = true;
       timers.forEach(clearTimeout);
+      if (walk && !walk.ok()) stillBg();   // skipped before the moving painting was ready
       if (sc.onSeen && !sc.still) sc.onSeen();
       add('ff');
       ['s-opened', 's-open', 's-enter', 's-petals', 's-reveal', 's-date', 's-place', 's-kolam'].forEach(add);
@@ -367,7 +372,7 @@
       add('s-opened'); if (sc.onOpen) sc.onOpen();
       // the majestic version (Kedarnath) holds on the mountains while the clouds part: the names come at 5.4s instead of 2.5s
       var T = maj ? { walk: 7800, enter: 1500, reveal: 5400, settle: 8200 } : { walk: 4600, enter: 1200, reveal: 2500, settle: 4900 };
-      if (walk) { if (walk.ok()) walk.start(T.walk, .7); else el.classList.remove('webgl'); }
+      if (walk) { if (walk.ok()) walk.start(T.walk, .7); else { el.classList.remove('webgl'); stillBg(); } }
       later(150, function () { add('s-open'); if (!sc.silent) bell(0.07); });                       // 0 - 1.2s   doors swing outward
       if (maj && !sc.silent) { later(1900, function () { bell(0.12, 196); }); later(3700, function () { bell(0.1, 196); }); }   // deep temple bells
       later(T.enter, function () { add('s-enter'); add('s-petals'); });             // the viewpoint moves forward

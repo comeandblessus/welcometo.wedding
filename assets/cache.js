@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var V = '20261226d';   // same as the ?v= on the theme files (bumped with them)
+  var V = '20261230a';   // same as the ?v= on the theme files (bumped with them)
   if (!('serviceWorker' in navigator) || !window.caches) return;
   var h = location.hostname;
   if (!(h === 'welcometo.wedding' || h === 'www.welcometo.wedding' || (window.WTW_SW_TEST && /^(localhost|127\.0\.0\.1)$/.test(h)))) return;
@@ -27,5 +27,7 @@
     }).catch(function () {});
   }
   function idle() { (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(warm, { timeout: 5000 }); }
-  if (document.readyState === 'complete') idle(); else addEventListener('load', function () { setTimeout(idle, 1200); });
+  // the home page's demo phone loads most of these files itself: wait for it, then save only what it didn't need
+  function after() { if (document.getElementById('demo-frame') && !window.wtwDemoLoaded) { var t = setTimeout(idle, 20000); addEventListener('wtw-demo', function () { clearTimeout(t); setTimeout(idle, 1500); }, { once: true }); } else idle(); }
+  if (document.readyState === 'complete') after(); else addEventListener('load', function () { setTimeout(after, 1200); });
 })();
