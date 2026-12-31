@@ -182,7 +182,15 @@
       source: 'https://freemusicarchive.org/music/Samuel_Corwin/Selected_Field_Recordings_from_India_and_Nepal_Volume_II_Religious_Music/Samuel_Corwin-34-Santoor_and_Tabla_at_Assi_Ghat_Varanasi'
     }
   };
-  var REGION = { kedarnath: 'north', kashi: 'north', kamakhya: 'north', jagannath: 'north', somnath: 'north', meenakshi: 'south' };
+  // Kedarnath and Kashi Vishwanath (both Shiva temples) get their own devotional piano
+  TRACKS.shiva = {
+    src: AB + '/assets/music/shiva-piano.m4a',
+    title: { en: 'Devotional piano · for Mahadev', hi: 'भक्ति पियानो · महादेव के लिए' },
+    by: { en: 'Made for Welcome To Wedding', hi: 'वेलकम टू वेडिंग के लिए बनाया गया' },
+    // shown in the site footer (sites published earlier always print a credit and a link)
+    credit: 'Devotional piano made for Welcome To Wedding', license: 'welcometo.wedding', licenseUrl: 'https://welcometo.wedding/', source: ''
+  };
+  var REGION = { kedarnath: 'shiva', kashi: 'shiva', kamakhya: 'north', jagannath: 'north', somnath: 'north', meenakshi: 'south' };
 
   window.TEMPLES = {
     order: ['kamakhya', 'golden', 'kedarnath', 'jagannath', 'kashi', 'somnath', 'meenakshi'],

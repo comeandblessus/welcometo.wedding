@@ -420,7 +420,7 @@
       '<div class="foot-actions"><button class="btn ghost" id="share-btn">' + u('share') + '</button>' +
       (window.WTW_PREVIEW || PLAIN ? '' : '<button class="btn ghost" id="replay-btn" type="button">' + u('replay') + '</button>') +
       (W.cardImage ? '<a class="btn ghost" href="' + esc(W.cardImage) + '" download="' + esc(W.slug) + '-invitation.jpg">' + u('saveCard') + '</a>' : '') + '</div>' +
-      (track() ? '<p class="credit">\u266A ' + esc(track().credit) + ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a></p>' : '') +
+      (track() && track().credit ? '<p class="credit">\u266A ' + esc(track().credit) + (track().licenseUrl ? ' \u00B7 <a href="' + esc(track().licenseUrl) + '" target="_blank" rel="noopener">' + esc(track().license) + '</a>' : '') + '</p>' : '') +
       '<p class="made">' + u('made') + ' <a href="' + (AB || '') + '/"' + OUT + '><img class="made-logo" src="' + AB + '/assets/brand/logo.svg" alt="" width="18" height="18">Welcome To Wedding</a></p></footer>' +
       (window.WTW_PREVIEW ? '' : '<div class="wtw-cta"><span>' + u('loved') + '</span> <a href="https://welcometo.wedding/create/?ref=' + encodeURIComponent(W.slug || '') + '"' + OUT + '>' + u('yours') + ' →</a></div>');
   }
