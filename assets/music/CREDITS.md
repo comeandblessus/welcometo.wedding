@@ -9,7 +9,8 @@ Both recordings are free for commercial use. They were trimmed, faded and loudne
 | `shiva-piano.m4a` | Shiva temples (Kedarnath, Kashi Vishwanath) | AI-generated devotional piano supplied by the site owner on 31 December 2026, who confirmed it was generated with ChatGPT for this site. Leading silence trimmed, looped with short fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
 | `demo-piano.m4a` | Non-temple demo invitations (Royal, Marigold, Ivory, Destination) | AI-generated piano supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Short loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
 | `warm-melody.m4a` | Builder music choice "Warm melody" | AI-generated track supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Leading silence trimmed, loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
+| `bright-melody.m4a` | Builder music choice "Bright melody" | AI-generated track supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
 
-In the builder, couples can choose Devotional piano (`shiva-piano.m4a`), Gentle piano (`demo-piano.m4a`) or Warm melody (`warm-melody.m4a`).
+In the builder, couples can choose Devotional piano (`shiva-piano.m4a`), Gentle piano (`demo-piano.m4a`), Warm melody (`warm-melody.m4a`) or Bright melody (`bright-melody.m4a`).
 
 The Golden Temple keeps the composed kirtan-style raag from `assets/raag.js`.
