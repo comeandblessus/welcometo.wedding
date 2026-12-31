@@ -11,6 +11,6 @@ Both recordings are free for commercial use. They were trimmed, faded and loudne
 | `warm-melody.m4a` | Builder music choice "Warm melody" | AI-generated track supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Leading silence trimmed, loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
 | `bright-melody.m4a` | Builder music choice "Bright melody" | AI-generated track supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
 
-In the builder the tracks are listed as AI Song 1 (`shiva-piano.m4a`, also Kedarnath and Kashi Vishwanath), AI Song 2 (`demo-piano.m4a`, also the non-temple demos), AI Song 3 (`warm-melody.m4a`) and AI Song 4 (`bright-melody.m4a`).
+In the builder the tracks are listed as Tune 1 (`shiva-piano.m4a`, also Kedarnath and Kashi Vishwanath), Tune 2 (`demo-piano.m4a`, also the non-temple demos), Tune 3 (`warm-melody.m4a`) and Tune 4 (`bright-melody.m4a`).
 
 Only Kedarnath and Kashi Vishwanath play built-in temple music (31 December 2026); the other temples are silent unless the couple picks or uploads music in the builder.
