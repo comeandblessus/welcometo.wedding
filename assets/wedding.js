@@ -182,6 +182,9 @@
   var destId = DESTS.indexOf(params.get('dest')) > -1 ? params.get('dest') : (DESTS.indexOf(W.destination) > -1 ? W.destination : 'udaipur');
   var SK = W.theme === 'destination' ? destId : W.theme;   // which living scene to show
   var templeId = T ? (T.list[params.get('temple')] ? params.get('temple') : (T.list[W.temple] ? W.temple : 'meenakshi')) : null;
+  // built-in temple music only for the temples that have their own track (Kedarnath, Kashi Vishwanath); the others stay silent.
+  // Music a couple picked or uploaded themselves (a file address) is never affected.
+  if (W.theme === 'temple' && W.music === 'raag' && !W.raag && !(T && T.track && T.track(templeId))) W.music = '';
   function heroArt() {
     if (PLAIN) return '';
     if (W.theme === 'marigold') return toran();

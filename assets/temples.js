@@ -190,7 +190,8 @@
     // shown in the site footer (sites published earlier always print a credit and a link)
     credit: 'Devotional piano made for Welcome To Wedding', license: 'welcometo.wedding', licenseUrl: 'https://welcometo.wedding/', source: ''
   };
-  var REGION = { kedarnath: 'shiva', kashi: 'shiva', kamakhya: 'north', jagannath: 'north', somnath: 'north', meenakshi: 'south' };
+  // only these temples play built-in music; the rest are silent unless the couple chooses their own
+  var REGION = { kedarnath: 'shiva', kashi: 'shiva' };
 
   window.TEMPLES = {
     order: ['kamakhya', 'golden', 'kedarnath', 'jagannath', 'kashi', 'somnath', 'meenakshi'],

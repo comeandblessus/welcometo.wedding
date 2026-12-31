@@ -98,12 +98,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 
 input[type=color]{padding:3px;width:44px;min-height:40px;height:40px;border-radius:10px}
 .music-up{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.music-up input{display:none}
 .music-pick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.1rem 0 .7rem}
-.mp{display:inline-flex;align-items:stretch;border:1px solid var(--line,#e6d8c8);border-radius:99px;background:#fff;overflow:hidden}
-.mp-sel{border:0;background:none;font:inherit;font-size:.9rem;color:inherit;padding:.55rem .95rem;min-height:44px;cursor:pointer}
-.mp-play{border:0;border-left:1px solid var(--line,#e6d8c8);background:none;color:var(--maroon);width:44px;min-height:44px;cursor:pointer;font-size:.85rem}
-.mp-play.on{background:var(--maroon);color:#fff}
-.mp:has(.mp-sel[aria-checked=true]){border-color:var(--maroon);box-shadow:0 0 0 1px var(--maroon) inset;background:#fff7f2}
-.mp-sel[aria-checked=true]{font-weight:600;color:var(--maroon)}
+.mp{display:inline-flex;align-items:center;gap:.5rem;border:1px solid var(--line,#e6d8c8);border-radius:99px;background:#fff;font:inherit;font-size:.9rem;color:inherit;padding:.5rem 1rem;min-height:44px;cursor:pointer;transition:background .2s,border-color .2s}
+.mp:hover{border-color:var(--maroon)}
+.mp[aria-checked=true]{border-color:var(--maroon);box-shadow:0 0 0 1px var(--maroon) inset;background:#fff7f2;color:var(--maroon);font-weight:600}
+.mp-ic{display:inline-flex;align-items:flex-end;justify-content:center;gap:2px;width:1rem;height:.9rem;font-size:.7rem;line-height:.9rem;color:var(--maroon)}
+.mp-ic i{display:block;width:3px;height:100%;background:currentColor;border-radius:1px;transform-origin:bottom;animation:mpbar .9s ease-in-out infinite}
+.mp-ic i:nth-child(2){animation-delay:-.3s}.mp-ic i:nth-child(3){animation-delay:-.6s}
+@keyframes mpbar{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion:reduce){.mp-ic i{animation:none;transform:scaleY(.7)}}
 details.more{border:1px dashed var(--line);border-radius:14px;padding:.2rem .9rem;margin:.2rem 0 1rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
 details.more>summary{cursor:pointer;list-style:none;padding:.65rem 0;font-size:.9rem;color:var(--maroon);display:flex;align-items:center;gap:.4rem;min-height:44px}
 details.more>summary::before{content:'+';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:.8rem;flex:none}
@@ -301,7 +303,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <div class="f" id="music-f"><span>Music <small>(optional)</small></span>
         <div class="music-pick" id="music-pick" role="radiogroup" aria-label="Music"></div>
         <div class="music-up"><label class="btn ghost sm">♪ Upload a song<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a" id="music-in"></label><span id="music-name" class="note" style="margin:0"></span><button class="linkbtn" type="button" id="music-rm" hidden>Remove</button></div>
-        <small class="note" style="margin:0">Pick one of ours (▶ to listen), or upload your own MP3 or M4A, up to 12 MB. It plays softly when guests open your site. Please only upload music you have the right to share.</small></div>
+        <small class="note" style="margin:0">Tap a song to hear it and choose it, or upload your own MP3 or M4A, up to 12 MB. It plays softly when guests open your site. Please only upload music you have the right to share.</small></div>
       <div class="nav-row"><span></span><button class="btn" data-go="+1">Next: the couple →</button></div>
     </section>
 
@@ -637,14 +639,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi' + (l2f ? '&family=' + l2f : '') + '&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261231a">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261231b">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding).' + (opt.locked ? ' This invitation is private.' : ' Edit the details below; everything else comes from the theme.') + ' -->\n' +
       (opt.locked ?
-        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231a'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
-        '\x3Cscript src="' + base + '/assets/lock.js?v=20261231a"><\/script>\n</body>\n</html>\n' :
+        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231b'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
+        '\x3Cscript src="' + base + '/assets/lock.js?v=20261231b"><\/script>\n</body>\n</html>\n' :
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231a"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231b"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
 
   /* ---------- live preview ---------- */
@@ -693,6 +695,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   /* ---------- steps ---------- */
   var cur = 0;
   function go(i) {
+    if (listen) { stopListen(); musicPick(); }   // leaving step 1 stops a song being played there
     cur = Math.max(0, Math.min(STEPS.length - 1, i));
     try { localStorage.setItem(KEY + '-step', String(cur)); } catch (e) {}   // a refresh comes back to this step
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
@@ -803,36 +806,39 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var audioFile = null, audioURL = '';
   // our own tracks, free for any couple to use (see /assets/music/CREDITS.md)
   var SONGS = {
-    'devotional-piano': { name: 'Devotional piano', file: 'shiva-piano.m4a' },
-    'gentle-piano': { name: 'Gentle piano', file: 'demo-piano.m4a' },
-    'warm-melody': { name: 'Warm melody', file: 'warm-melody.m4a' },
-    'bright-melody': { name: 'Bright melody', file: 'bright-melody.m4a' }
+    'devotional-piano': { name: 'AI Song 1', file: 'shiva-piano.m4a' },
+    'gentle-piano': { name: 'AI Song 2', file: 'demo-piano.m4a' },
+    'warm-melody': { name: 'AI Song 3', file: 'warm-melody.m4a' },
+    'bright-melody': { name: 'AI Song 4', file: 'bright-melody.m4a' }
   };
   var SONG_BASE = (/(^|\.)welcometo\.wedding$/.test(location.hostname) ? 'https://welcometo.wedding' : location.origin) + '/assets/music/';
-  var listen = null;
-  function stopListen() { if (listen) { listen.a.pause(); listen.b.classList.remove('on'); listen.b.textContent = '▶'; listen = null; } }
+  var listen = null;   // the song being played in the builder: { a: Audio, key: 'lib:…' | 'upload' }
+  function stopListen() { if (listen) { listen.a.pause(); listen = null; } }
   function musicPick() {
-    var el = $('#music-pick'); if (!el) return; stopListen();
+    var el = $('#music-pick'); if (!el) return;
     var up = audioFile || (S.music === 'upload' && S.musicUrl);
     var opts = [['none', 'No music']].concat(Object.keys(SONGS).map(function (k) { return ['lib:' + k, SONGS[k].name]; }));
-    if (up) opts.push(['upload', '♪ ' + (S.musicName || 'Your song')]);
+    if (up) opts.push(['upload', S.musicName || 'Your song']);
     el.innerHTML = opts.map(function (o) {
-      var lib = o[0].indexOf('lib:') === 0;
-      return '<span class="mp"><button type="button" role="radio" class="mp-sel" data-m="' + o[0] + '" aria-checked="' + ((S.music || 'none') === o[0]) + '">' + esc(o[1]) + '</button>' +
-        (lib ? '<button type="button" class="mp-play" data-p="' + o[0].slice(4) + '" aria-label="Listen to ' + esc(o[1]) + '">▶</button>' : '') + '</span>';
+      var on = (S.music || 'none') === o[0], playing = listen && listen.key === o[0];
+      return '<button type="button" role="radio" class="mp' + (playing ? ' playing' : '') + '" data-m="' + o[0] + '" aria-checked="' + on + '"' +
+        (o[0] === 'none' ? '' : ' aria-label="' + esc(o[1]) + (playing ? ', playing. Tap to pause' : ', tap to play') + '"') + '>' +
+        (o[0] === 'none' ? '' : '<span class="mp-ic" aria-hidden="true">' + (playing ? '<i></i><i></i><i></i>' : '▶') + '</span>') + esc(o[1]) + '</button>';
     }).join('');
-    [].forEach.call(el.querySelectorAll('.mp-sel'), function (b) { b.onclick = function () {
-      var m = b.dataset.m; if (m === S.music) return;
-      S.music = m; S.touched = true; changed(); musicUI();
-    }; });
-    [].forEach.call(el.querySelectorAll('.mp-play'), function (b) { b.onclick = function () {
-      var was = listen && listen.b === b; stopListen(); if (was) return;
-      var a = new Audio(SONG_BASE + SONGS[b.dataset.p].file); a.play().catch(function () {});
-      b.classList.add('on'); b.textContent = '❚❚'; listen = { a: a, b: b }; a.onended = stopListen;
+    [].forEach.call(el.querySelectorAll('.mp'), function (b) { b.onclick = function () {
+      var m = b.dataset.m, was = listen && listen.key === m;
+      stopListen();
+      if (m !== 'none' && !was) {   // tap a song: choose it and hear it; tap it again to pause
+        var src = m === 'upload' ? (audioURL || S.musicUrl) : SONG_BASE + SONGS[m.slice(4)].file;
+        if (src) { var a = new Audio(src); a.play().catch(function () {}); listen = { a: a, key: m }; a.onended = function () { if (listen && listen.a === a) { listen = null; musicPick(); } }; }
+      }
+      if (m !== S.music) { S.music = m; S.touched = true; changed(); }
+      musicUI();
     }; });
   }
   function idb(fn) { try { var r = indexedDB.open('wtw-builder', 1); r.onupgradeneeded = function () { r.result.createObjectStore('files'); }; r.onsuccess = function () { fn(r.result.transaction('files', 'readwrite').objectStore('files')); }; } catch (e) {} }
   function setAudio(f, keep) {
+    if (listen && listen.key === 'upload') stopListen();
     if (audioURL) URL.revokeObjectURL(audioURL);
     audioFile = f || null; audioURL = f ? URL.createObjectURL(f) : '';
     if (!keep) idb(function (st) { if (f) st.put(f, 'song'); else st.delete('song'); });
