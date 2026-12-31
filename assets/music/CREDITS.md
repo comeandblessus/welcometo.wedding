@@ -8,5 +8,8 @@ Both recordings are free for commercial use. They were trimmed, faded and loudne
 | `santoor-assi-ghat.m4a` | North temples (Kamakhya, Jagannath, Somnath) | Excerpt of "Santoor and Tabla at Assi Ghat, Varanasi" by Samuel Corwin, from *Selected Field Recordings from India and Nepal, Volume II (Religious Music)*. Source: https://freemusicarchive.org/music/Samuel_Corwin/ | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ (attribution shown in each temple site's footer) |
 | `shiva-piano.m4a` | Shiva temples (Kedarnath, Kashi Vishwanath) | AI-generated devotional piano supplied by the site owner on 31 December 2026, who confirmed it was generated with ChatGPT for this site. Leading silence trimmed, looped with short fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
 | `demo-piano.m4a` | Non-temple demo invitations (Royal, Marigold, Ivory, Destination) | AI-generated piano supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Short loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
+| `warm-melody.m4a` | Builder music choice "Warm melody" | AI-generated track supplied by the site owner on 31 December 2026, generated with ChatGPT for this site. Leading silence trimmed, loop fades, loudness-matched. | Owner-supplied AI-generated audio (no third-party recording) |
+
+In the builder, couples can choose Devotional piano (`shiva-piano.m4a`), Gentle piano (`demo-piano.m4a`) or Warm melody (`warm-melody.m4a`).
 
 The Golden Temple keeps the composed kirtan-style raag from `assets/raag.js`.

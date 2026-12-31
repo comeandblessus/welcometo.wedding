@@ -97,6 +97,13 @@ textarea{min-height:90px;resize:vertical;line-height:1.5}
 input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,154,59,.18)}
 input[type=color]{padding:3px;width:44px;min-height:40px;height:40px;border-radius:10px}
 .music-up{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}.music-up input{display:none}
+.music-pick{display:flex;flex-wrap:wrap;gap:.5rem;margin:.1rem 0 .7rem}
+.mp{display:inline-flex;align-items:stretch;border:1px solid var(--line,#e6d8c8);border-radius:99px;background:#fff;overflow:hidden}
+.mp-sel{border:0;background:none;font:inherit;font-size:.9rem;color:inherit;padding:.55rem .95rem;min-height:44px;cursor:pointer}
+.mp-play{border:0;border-left:1px solid var(--line,#e6d8c8);background:none;color:var(--maroon);width:44px;min-height:44px;cursor:pointer;font-size:.85rem}
+.mp-play.on{background:var(--maroon);color:#fff}
+.mp:has(.mp-sel[aria-checked=true]){border-color:var(--maroon);box-shadow:0 0 0 1px var(--maroon) inset;background:#fff7f2}
+.mp-sel[aria-checked=true]{font-weight:600;color:var(--maroon)}
 details.more{border:1px dashed var(--line);border-radius:14px;padding:.2rem .9rem;margin:.2rem 0 1rem;background:color-mix(in srgb,var(--card) 60%,transparent)}
 details.more>summary{cursor:pointer;list-style:none;padding:.65rem 0;font-size:.9rem;color:var(--maroon);display:flex;align-items:center;gap:.4rem;min-height:44px}
 details.more>summary::before{content:'+';display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:.8rem;flex:none}
@@ -292,8 +299,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <div class="temples" id="temples" role="radiogroup" aria-label="Temple"></div>
       <div class="temples dests" id="dests" role="radiogroup" aria-label="Destination"></div>
       <div class="f" id="music-f"><span>Music <small>(optional)</small></span>
+        <div class="music-pick" id="music-pick" role="radiogroup" aria-label="Music"></div>
         <div class="music-up"><label class="btn ghost sm">♪ Upload a song<input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,.mp3,.m4a" id="music-in"></label><span id="music-name" class="note" style="margin:0"></span><button class="linkbtn" type="button" id="music-rm" hidden>Remove</button></div>
-        <small class="note" style="margin:0">MP3 or M4A, up to 12 MB. It plays softly when guests open your site. Please use music you have the right to share.</small></div>
+        <small class="note" style="margin:0">Pick one of ours (▶ to listen), or upload your own MP3 or M4A, up to 12 MB. It plays softly when guests open your site. Please only upload music you have the right to share.</small></div>
       <div class="nav-row"><span></span><button class="btn" data-go="+1">Next: the couple →</button></div>
     </section>
 
@@ -591,7 +599,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (o.theme === 'temple') cfg.temple = o.temple;
     if (o.hindi !== false && L2() !== 'hi') cfg.lang2 = L2();
     if (o.theme === 'destination') cfg.destination = o.destination || 'udaipur';
-    if (o.music === 'upload') cfg.music = (audioFile && audioURL) || o.musicUrl || '';   // their own song: on this device while editing, hosted once published
+    if (o.music === 'upload') cfg.music = (audioFile && audioURL) || o.musicUrl || '';
+    else if (/^lib:/.test(o.music || '') && SONGS[o.music.slice(4)]) cfg.music = SONG_BASE + SONGS[o.music.slice(4)].file;   // one of our own tracks   // their own song: on this device while editing, hosted once published
     var bl = o.blessing === 'custom' ? (o.blessingText || '').trim() : BLESS[o.blessing] && (function (b) { var x = { en: b.en }; x[L2()] = b[L2()]; return x; })(BLESS[o.blessing]);
     if (bl) cfg.blessing = bl;
     if (o.hashtag) cfg.hashtag = o.hashtag.trim();
@@ -792,6 +801,35 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 
   /* ---------- the couple's own song: kept on this device (IndexedDB) until published, then hosted with the site ---------- */
   var audioFile = null, audioURL = '';
+  // our own tracks, free for any couple to use (see /assets/music/CREDITS.md)
+  var SONGS = {
+    'devotional-piano': { name: 'Devotional piano', file: 'shiva-piano.m4a' },
+    'gentle-piano': { name: 'Gentle piano', file: 'demo-piano.m4a' },
+    'warm-melody': { name: 'Warm melody', file: 'warm-melody.m4a' }
+  };
+  var SONG_BASE = (/(^|\.)welcometo\.wedding$/.test(location.hostname) ? 'https://welcometo.wedding' : location.origin) + '/assets/music/';
+  var listen = null;
+  function stopListen() { if (listen) { listen.a.pause(); listen.b.classList.remove('on'); listen.b.textContent = '▶'; listen = null; } }
+  function musicPick() {
+    var el = $('#music-pick'); if (!el) return; stopListen();
+    var up = audioFile || (S.music === 'upload' && S.musicUrl);
+    var opts = [['none', 'No music']].concat(Object.keys(SONGS).map(function (k) { return ['lib:' + k, SONGS[k].name]; }));
+    if (up) opts.push(['upload', '♪ ' + (S.musicName || 'Your song')]);
+    el.innerHTML = opts.map(function (o) {
+      var lib = o[0].indexOf('lib:') === 0;
+      return '<span class="mp"><button type="button" role="radio" class="mp-sel" data-m="' + o[0] + '" aria-checked="' + ((S.music || 'none') === o[0]) + '">' + esc(o[1]) + '</button>' +
+        (lib ? '<button type="button" class="mp-play" data-p="' + o[0].slice(4) + '" aria-label="Listen to ' + esc(o[1]) + '">▶</button>' : '') + '</span>';
+    }).join('');
+    [].forEach.call(el.querySelectorAll('.mp-sel'), function (b) { b.onclick = function () {
+      var m = b.dataset.m; if (m === S.music) return;
+      S.music = m; S.touched = true; changed(); musicUI();
+    }; });
+    [].forEach.call(el.querySelectorAll('.mp-play'), function (b) { b.onclick = function () {
+      var was = listen && listen.b === b; stopListen(); if (was) return;
+      var a = new Audio(SONG_BASE + SONGS[b.dataset.p].file); a.play().catch(function () {});
+      b.classList.add('on'); b.textContent = '❚❚'; listen = { a: a, b: b }; a.onended = stopListen;
+    }; });
+  }
   function idb(fn) { try { var r = indexedDB.open('wtw-builder', 1); r.onupgradeneeded = function () { r.result.createObjectStore('files'); }; r.onsuccess = function () { fn(r.result.transaction('files', 'readwrite').objectStore('files')); }; } catch (e) {} }
   function setAudio(f, keep) {
     if (audioURL) URL.revokeObjectURL(audioURL);
@@ -800,9 +838,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     musicUI();
   }
   function musicUI() {
-    var has = S.music === 'upload' && (audioFile || S.musicUrl);
-    $('#music-name').textContent = has ? '♪ ' + (S.musicName || 'Your song') + (audioFile ? '' : ' (on your live site)') : 'No music';
-    $('#music-rm').hidden = !has;
+    var has = audioFile || (S.music === 'upload' && S.musicUrl);   // an uploaded song exists (chosen or not)
+    $('#music-name').textContent = has ? '♪ ' + (S.musicName || 'Your song') + (audioFile ? '' : ' (on your live site)') : '';
+    $('#music-rm').hidden = !has; $('#music-name').hidden = !has;
+    musicPick();
   }
   $('#music-in').onchange = function () {
     var f = this.files[0]; this.value = ''; if (!f) return;
@@ -810,7 +849,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (f.size > 12e6) return toast('That song is over 12 MB. Try a shorter or compressed version.');
     S.music = 'upload'; S.musicName = f.name.replace(/\.[^.]+$/, '').slice(0, 60); S.touched = true; setAudio(f); changed(); toast('Song added');
   };
-  $('#music-rm').onclick = function () { S.music = 'none'; S.musicUrl = ''; S.musicName = ''; setAudio(null); changed(); };
+  $('#music-rm').onclick = function () { if (S.music === 'upload') S.music = 'none'; S.musicUrl = ''; S.musicName = ''; setAudio(null); changed(); };
   idb(function (st) { var g = st.get('song'); g.onsuccess = function () { if (g.result && S.music === 'upload') { setAudio(g.result, true); changed(); } else musicUI(); }; });
 
   /* ---------- Hindi filled in automatically from the English (names, parents, city, functions) ----------
@@ -1224,7 +1263,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       var cfg = toWedding(S);
       if (!cfg.domain) cfg.domain = slug + '.' + ZONE;
       cfg.rsvp.endpoint = API + 'rsvp?site=' + slug;   // replies always reach the couple's dashboard
-      var songKey = audioFile ? (/\.m4a$/i.test(audioFile.name) || /mp4|m4a|aac/.test(audioFile.type) ? 'music.m4a' : 'music.mp3') : '';
+      var songKey = audioFile && S.music === 'upload' ? (/\.m4a$/i.test(audioFile.name) || /mp4|m4a|aac/.test(audioFile.type) ? 'music.m4a' : 'music.mp3') : '';
       if (songKey && d.uploads[songKey]) { cfg.music = 'https://' + slug + '.' + ZONE + '/' + songKey; S.musicUrl = cfg.music; }
       else if (/^blob:/.test(cfg.music || '')) cfg.music = S.musicUrl || '';   // never publish a link that only works on this device
       return Promise.all([ogImage(cfg, isPrivate()), pageHtml(cfg)]).then(function (r) {
