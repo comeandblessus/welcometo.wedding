@@ -277,6 +277,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   <a class="help-wa wa-help" data-wa="Hi! I need help creating my wedding website." aria-label="Need help? Chat with us on WhatsApp" title="Need help? Chat with us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A7.9 7.9 0 1 1 12 19.9zm4.4-5.9c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.7 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.5z"/></svg><span>Need help?</span></a>
   <div class="acct" id="acct" hidden></div>
 </header>
+<dialog class="sites" id="left" aria-labelledby="left-h"><div class="sites-in"><div class="sites-top"><h2 id="left-h">Check these before publishing</h2><button class="linkbtn" type="button" id="left-x" aria-label="Close">✕</button></div><p style="margin:0">Your guests would see these. Sample details come from the example wedding we started you with.</p><ul id="left-list" style="margin:0;padding-left:1.2rem"></ul><div class="row" style="display:flex;flex-wrap:wrap;gap:.5rem"><button class="btn gold sm" type="button" id="left-fix">Fix them</button><button class="btn ghost sm" type="button" id="left-rm">Remove the sample functions</button><button class="btn ghost sm" type="button" id="left-go">Publish anyway</button></div></div></dialog>
 <dialog class="sites gate" id="gate" aria-labelledby="gate-h"><div class="sites-in"><div class="sites-top"><h2 id="gate-h">Create your free account</h2><button class="linkbtn" type="button" id="gate-x" aria-label="Close">✕</button></div><p style="margin:0" id="gate-p">Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.</p><div id="gate-btn" style="min-height:44px;display:flex;justify-content:center;margin:.4rem 0"></div><p class="note" style="margin:0;font-size:.78rem">We only receive your name, email and photo from Google. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p></div></dialog>
 <dialog class="sites ai" id="ai" aria-labelledby="ai-h"><form class="sites-in" id="ai-form" method="dialog" novalidate>
   <div class="sites-top" style="justify-content:flex-end"><button class="linkbtn" type="button" id="ai-x" aria-label="Close">✕</button></div>
@@ -440,7 +441,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/assets/temples.js"></script>
 <script src="/assets/metrics.js" defer></script>
-<script src="/assets/help.js?v=20261231e" defer></script>
+<script src="/assets/help.js?v=20261231f" defer></script>
 <script src="/assets/ads.js" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
@@ -485,8 +486,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       date: day(0), time: '19:30', city: 'Udaipur, Rajasthan', cityHi: '', blessing: 'ganesh', blessingText: '', hashtag: '',
       story: 'We met over a delayed train and argued about chai for three hours. Six years later, we are ready to begin forever, and we would love you there.', storyHi: '',
       events: [
-        { name: 'Mehendi', nameHi: 'मेहंदी', nameHiAuto: true, date: day(-1), start: '15:00', end: '19:00', venue: 'The Courtyard', address: 'Lal Ghat, Udaipur', map: '', dress: 'Greens & pinks', c1: '#3f7d3a', c2: '#e75a8a', note: '' },
-        { name: 'Wedding', nameHi: 'विवाह', nameHiAuto: true, date: day(0), start: '19:30', end: '23:30', venue: 'Lakeside Mandap', address: 'Lake Pichola, Udaipur', map: '', dress: 'Traditional Indian formal', c1: '#c0392b', c2: '#d8a846', note: '' }
+        { name: 'Mehendi', nameHi: 'मेहंदी', nameHiAuto: true, auto: true, date: day(-1), start: '15:00', end: '19:00', venue: 'The Courtyard', address: 'Lal Ghat, Udaipur', map: '', dress: 'Greens & pinks', c1: '#3f7d3a', c2: '#e75a8a', note: '' },
+        { name: 'Wedding', nameHi: 'विवाह', nameHiAuto: true, auto: true, date: day(0), start: '19:30', end: '23:30', venue: 'Lakeside Mandap', address: 'Lake Pichola, Udaipur', map: '', dress: 'Traditional Indian formal', c1: '#c0392b', c2: '#d8a846', note: '' }
       ],
       gallery: [], travel: [], contacts: [], rsvp: { deadline: '', whatsapp: '', endpoint: '' }, livestream: '', domain: ''
     };
@@ -566,7 +567,40 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   if (qp.get('dest') && DESTS[qp.get('dest')]) { S.theme = 'destination'; S.destination = qp.get('dest'); }
 
   function get(path) { return path.split('.').reduce(function (o, k) { return o == null ? undefined : o[k]; }, S); }
-  function set(path, v) { var ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v; changed(); }
+  function set(path, v) {
+    var was = S.date, ks = path.split('.'), o = S; for (var i = 0; i < ks.length - 1; i++) o = o[ks[i]]; o[ks[ks.length - 1]] = v;
+    if (path === 'date') followDate(was, v);
+    else if (/^events\.\d+\.date$/.test(path)) o.auto = false;   // a date picked by hand stays put
+    changed();
+  }
+  /* sample details: the starter functions (their venues), names and story. Functions whose date nobody has picked
+     ('auto': the starter ones, and ones added before any real date) move with the wedding date. */
+  var SAMPLE_VENUES = [['The Courtyard', 'Lal Ghat, Udaipur'], ['Lakeside Mandap', 'Lake Pichola, Udaipur']];
+  function sampleVenue(e) { return SAMPLE_VENUES.some(function (v) { return e.venue === v[0] && (e.address || '') === v[1]; }); }
+  function isAuto(e) { return e.auto === true || (e.auto === undefined && sampleVenue(e)); }
+  var ISO = /^\d{4}-\d\d-\d\d$/;
+  function addDays(iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+  function followDate(was, now) {
+    if (ISO.test(was || '')) S.dateWas = was;
+    if (!ISO.test(now || '') || !ISO.test(S.dateWas || '')) return;
+    var n = Math.round((new Date(now + 'T12:00:00Z') - new Date(S.dateWas + 'T12:00:00Z')) / 864e5); S.dateWas = now;
+    if (!n) return;
+    var moved = 0;
+    (S.events || []).forEach(function (e) { if (isAuto(e) && ISO.test(e.date || '')) { e.date = addDays(e.date, n); moved++; } });
+    if (moved) render('events');
+  }
+  function leftovers() {
+    var out = [], sm = sample();
+    (S.events || []).forEach(function (e, i) { if (sampleVenue(e)) out.push((e.name || 'Function ' + (i + 1)) + ': sample venue “' + e.venue + '”'); });
+    if ([['Riddhi', 'Yash'], ['Simrat', 'Ranveer']].some(function (p) { return S.bride.name === p[0] && S.groom.name === p[1]; })) out.push('Sample names ' + S.bride.name + ' & ' + S.groom.name);
+    if ((S.story || '').trim() === sm.story) out.push('Sample message (“We met over a delayed train…”)');
+    var today = new Date().toISOString().slice(0, 10);
+    if (ISO.test(S.date || '') && S.date < today) out.push('The wedding date (' + S.date + ') has already passed');
+    if (ISO.test(S.date || '')) (S.events || []).forEach(function (e, i) {
+      if (ISO.test(e.date || '') && Math.abs(new Date(e.date) - new Date(S.date)) > 14 * 864e5) out.push((e.name || 'Function ' + (i + 1)) + ' is on ' + new Date(e.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ', far from the wedding date');
+    });
+    return out;
+  }
   var saveT, prevT;
   function changed(now) {
     clearTimeout(saveT); saveT = setTimeout(function () {
@@ -597,13 +631,13 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       events: o.events.filter(function (e) { return e.name && e.date; }).map(function (e, i) {
         var ev = { id: slugify(e.name) + '-' + (i + 1), name: bi(e.name, e.nameHi), start: e.date + 'T' + (e.start || '18:00') + ':00+05:30',
           venue: e.venue || '', address: e.address || '', color: e.c1 || '#c0392b' };
-        if (e.end) ev.end = e.date + 'T' + e.end + ':00+05:30';
+        if (e.end) ev.end = (e.end <= (e.start || '18:00') ? addDays(e.date, 1) : e.date) + 'T' + e.end + ':00+05:30';   // ends after midnight: the next day
         ev.map = e.map || (e.venue || e.address ? 'https://maps.google.com/?q=' + encodeURIComponent([e.venue, e.address].filter(Boolean).join(', ')) : '');
         if (e.dress) { ev.dress = e.dress; ev.dressColors = [e.c1, e.c2].filter(Boolean); }
         if (e.note) ev.note = e.note;
         return ev;
       }),
-      rsvp: { deadline: o.rsvp.deadline || '', whatsapp: (o.rsvp.whatsapp || '').replace(/[^\d]/g, ''), endpoint: o.rsvp.endpoint || '' }
+      rsvp: { deadline: o.rsvp.deadline || '', whatsapp: waNum(o.rsvp.whatsapp), endpoint: o.rsvp.endpoint || '' }
     };
     if (o.theme === 'temple') cfg.temple = o.temple;
     if (o.hindi !== false && L2() !== 'hi') cfg.lang2 = L2();
@@ -620,6 +654,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     var dom = cleanDomain(o.domain); if (dom) cfg.domain = dom;
     return cfg;
   }
+  // wa.me needs the country code: a 10-digit Indian mobile (or 0 + 10 digits) gets 91
+  function waNum(x) { var d = String(x || '').replace(/\D/g, ''); if (/^0[6-9]\d{9}$/.test(d)) d = d.slice(1); if (/^[6-9]\d{9}$/.test(d)) d = '91' + d; return d; }
   function cleanDomain(d) { return String(d || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''); }
 
   /* ---------- the page we publish (also exactly what the preview shows) ---------- */
@@ -646,14 +682,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi' + (l2f ? '&family=' + l2f : '') + '&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261231e">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261231f">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding).' + (opt.locked ? ' This invitation is private.' : ' Edit the details below; everything else comes from the theme.') + ' -->\n' +
       (opt.locked ?
-        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231e'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
-        '\x3Cscript src="' + base + '/assets/lock.js?v=20261231e"><\/script>\n</body>\n</html>\n' :
+        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231f'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
+        '\x3Cscript src="' + base + '/assets/lock.js?v=20261231f"><\/script>\n</body>\n</html>\n' :
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231e"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231f"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
 
   /* ---------- live preview ---------- */
@@ -1096,9 +1132,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     }, function (c, i) { return c.title || 'Note ' + (i + 1); });
   }
   function addEvent(f) {
-    var last = S.events[S.events.length - 1], d = last ? last.date : S.date;
+    var last = S.events[S.events.length - 1], mine = last && !isAuto(last) && last.date, d = mine || S.date;
     OPEN.events = S.events.length;   // the new one opens for editing
-    S.events.push({ name: f ? f[0] : '', nameHi: f && L2() === 'hi' ? f[1] : '', nameHiAuto: !!f, date: d, start: '18:00', end: '', venue: '', address: S.city || '', map: '', dress: '', c1: f ? f[2] : '#c0392b', c2: f ? f[3] : '#d8a846', note: '' });
+    S.events.push({ name: f ? f[0] : '', nameHi: f && L2() === 'hi' ? f[1] : '', nameHiAuto: !!f, auto: !mine, date: d, start: '18:00', end: '', venue: '', address: S.city || '', map: '', dress: '', c1: f ? f[2] : '#c0392b', c2: f ? f[3] : '#d8a846', note: '' });
     render('events'); changed(); if (f) hiFill('events.' + (S.events.length - 1) + '.name', true);
     var items = $$('#events .item'); if (items.length) items[items.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
@@ -1116,6 +1152,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       [S.date, 'Wedding date set'],
       [cfg.events.length, cfg.events.length + ' function' + (cfg.events.length === 1 ? '' : 's') + ' with date and time'],
       [cfg.events.every(function (e) { return e.venue; }), 'Every function has a venue'],
+      (function (l) { return [!l.length, l.length ? 'Check before publishing: ' + l.join('; ') : 'No sample details or odd dates']; })(leftovers()),
       host === 'us' ? [S.hosted && S.hosted.live, S.hosted && S.hosted.live ? 'Live at ' + S.hosted.slug + '.welcometo.wedding' : 'Published'] : [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
       host === 'us' ? null : [/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom), dom ? 'Domain: ' + dom : 'Domain chosen']
     ];
@@ -1267,7 +1304,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   }
   var UNLOCKING = false, freeNow = false;   // freeNow: a coupon covered the whole price
   function publishSite() {
-    if (!ready() || needAuth(publishSite)) return;
+    if (!ready()) return;
+    if (!sampleOk && leftovers().length) return sampleWarn();   // before sign-in, so nobody signs in only to be told
+    if (needAuth(publishSite)) return;
     if (S.private && S.theme !== 'plain' && pnorm(S.passcode).length < 4) { go(5); var pc = $('#passcode'); if (pc) pc.focus(); return toast('Add a passcode of at least 4 letters or numbers, or switch to Anyone with the link'); }
     var h = S.hosted || {}, sub = $('#sub'), slug = sub ? hostSlug(sub.value) : h.slug, btn = $('#publish'), label = btn.textContent;
     if (!slug || slug.length < 3) { if (sub) sub.focus(); return toast('Pick an address first'); }
@@ -1297,6 +1336,25 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       toast(e.message); var m = $('#sub-msg'); if (m) { m.className = 'pub-msg bad'; m.textContent = e.message; }
     });
   }
+  // before publishing: the starter wedding's details are still in (guests would see them)
+  var sampleOk = false;
+  function sampleWarn() {
+    var d = $('#left'), l = leftovers();
+    $('#left-list').innerHTML = l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    $('#left-rm').hidden = !(S.events || []).some(sampleVenue);
+    if (!d.open) d.showModal();
+  }
+  $('#left-x').onclick = $('#left-fix').onclick = function () {
+    $('#left').close(); var l = leftovers().join(' ');
+    go(/venue|far from/.test(l) ? 2 : /names|wedding date/.test(l) ? 1 : 3);
+  };
+  $('#left-rm').onclick = function () {
+    S.events = S.events.filter(function (e) { return !sampleVenue(e); }); OPEN.events = -1; render('events'); changed(true); $('#left').close();
+    if (!S.events.length) { go(2); toast('Sample functions removed. Add your own functions.'); }
+    else if (leftovers().length) sampleWarn(); else publishSite();
+  };
+  $('#left-go').onclick = function () { sampleOk = true; $('#left').close(); publishSite(); };
+  $('#left').addEventListener('click', function (e) { if (e.target === this) this.close(); });
   // Razorpay Checkout for publishing an address; resolves true once the backend has verified the payment
   var rzLoad = null;
   function payFor(slug) {
@@ -1588,7 +1646,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     ['bride', 'groom'].forEach(function (r) { var p = d[r] || {}; put(S[r], 'name', p.name); put(S[r], 'parents', p.parents); if (hiOk) { put(S[r], 'nameHi', p.nameHi); put(S[r], 'parentsHi', p.parentsHi); } });
     if (d.bride.name || d.groom.name) got.push('names');
     if (d.bride.parents || d.groom.parents) got.push('parents');
+    var wasDate = S.date;
     if (put(S, 'date', d.date) + put(S, 'time', d.time)) got.push('wedding date');
+    followDate(wasDate, S.date);
     if (put(S, 'city', d.city)) got.push('city'); if (hiOk) put(S, 'cityHi', d.cityHi);
     if (d.blessing === 'custom' && d.blessingText) { S.blessing = 'custom'; S.blessingText = d.blessingText; } else if (BLESS[d.blessing]) S.blessing = d.blessing;
     if (put(S, 'hashtag', d.hashtag)) got.push('hashtag');
@@ -1596,7 +1656,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     if (d.events.length) {
       S.events = d.events.map(function (e) {
         var p = FN.filter(function (f) { return f[0].toLowerCase() === e.name.toLowerCase(); })[0];
-        return { name: e.name || 'Function', nameHi: hiOk ? e.nameHi || (p ? p[1] : '') : '', nameHiAuto: !(hiOk && e.nameHi), date: e.date || S.date, start: e.start || '', end: e.end || '', venue: e.venue, address: e.address, map: '', dress: e.dress, c1: p ? p[2] : '#c0392b', c2: p ? p[3] : '#d8a846', note: '' };
+        return { name: e.name || 'Function', nameHi: hiOk ? e.nameHi || (p ? p[1] : '') : '', nameHiAuto: !(hiOk && e.nameHi), auto: !e.date, date: e.date || S.date, start: e.start || '', end: e.end || '', venue: e.venue, address: e.address, map: '', dress: e.dress, c1: p ? p[2] : '#c0392b', c2: p ? p[3] : '#d8a846', note: '' };
       });
       got.push(d.events.length + (d.events.length > 1 ? ' functions' : ' function'));
     }

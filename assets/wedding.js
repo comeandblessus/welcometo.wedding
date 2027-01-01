@@ -119,14 +119,24 @@
   function fmt(d, o, tz) { o = Object.assign({ timeZone: tz || TZ }, o); return new Intl.DateTimeFormat(locale(), o).format(d); }
   function time(d, tz) { return fmt(d, { hour: 'numeric', minute: '2-digit' }, tz); }
   function digits(n) { return lang !== 'en' ? n.toLocaleString(locale(), { useGrouping: false }) : String(n); }
-  function endOf(ev) { return ev.end ? new Date(ev.end) : new Date(new Date(ev.start).getTime() + 3 * 36e5); }
-  function wa(num, text) { return 'https://wa.me/' + (num ? String(num).replace(/\D/g, '') : '') + '?text=' + encodeURIComponent(text); }
+  // an end at or before the start means it runs past midnight (sites published before the builder fixed this)
+  function endOf(ev) { var s = new Date(ev.start), e = ev.end ? new Date(ev.end) : new Date(s.getTime() + 3 * 36e5); if (e <= s) e = new Date(e.getTime() + 864e5); return e; }
+  // wa.me needs the country code: a 10-digit Indian mobile (or 0 + 10 digits) gets 91
+  function waNum(x) { var d = String(x || '').replace(/\D/g, ''); if (/^0[6-9]\d{9}$/.test(d)) d = d.slice(1); if (/^[6-9]\d{9}$/.test(d)) d = '91' + d; return d; }
+  function wa(num, text) { return 'https://wa.me/' + waNum(num) + '?text=' + encodeURIComponent(text); }
   var localTZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return TZ; } })();
   var abroad = localTZ && localTZ !== TZ && localTZ !== 'Asia/Calcutta';
   var bride = W.couple.bride, groom = W.couple.groom;
   var initials = (t(bride.name).charAt(0) || '') + '&' + (t(groom.name).charAt(0) || '');
   var initialsEn = (bride.name.en || bride.name).charAt(0) + ' & ' + (groom.name.en || groom.name).charAt(0);
   var mainDate = new Date(W.date);
+  // the main function for the opening card: the one at the wedding's date and time; else the wedding-day one that sounds like the
+  // wedding, else the first that day (the wedding time and the function's start time are set separately in the builder)
+  function mainEvent() {
+    var ev = W.events || [], day = String(W.date).slice(0, 10), same = ev.filter(function (e) { return String(e.start).slice(0, 10) === day; });
+    return ev.filter(function (e) { return e.start === W.date; })[0] ||
+      same.filter(function (e) { return /wedding|vivah|vivaah|shaadi|shadi|phera|lagan|muhurtham|anand karaj|nikah/i.test(typeof e.name === "object" ? e.name.en : e.name); })[0] || same[0];
+  }
   var NOW = params.get('now') && !isNaN(new Date(params.get('now'))) ? new Date(params.get('now')) : null;
   function now() { return NOW || new Date(); }
   function status(ev) { var n = now(), s = new Date(ev.start), e = endOf(ev); return n >= s && n <= e ? 'live' : n > e ? 'past' : 'future'; }
@@ -895,7 +905,7 @@
   function hasScene() { return !PLAIN && (!!(FX && T) || !!GATES[W.theme]); }
   function scene(still, again) {
     if (FX && T) {
-      var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
+      var main = mainEvent();
       return FX.intro({
         guest: guest, dear: u('dear'), invited: u('invited'), youreInvited: u('youreInvited'),
         open: u('openInvite'), skip: u('skipIntro'), together: u('together'), inviteLine: u('inviteLine'),
@@ -989,7 +999,7 @@
   if (W.theme === 'destination') GATES.destination = { leaf: 'dest-leaf', top: '', walk: DEST_WALK[destId].solo ? { img: destId + '-near', vp: DEST_WALK[destId].vp } :   // solo: one image, glide straight to the mandap
     { img: destId + '-walk', vp: DEST_WALK[destId].vp, near: destId + '-near', nvp: DEST_WALK[destId].nvp } };
   function gate(g, still, again) {
-    var main = (W.events || []).filter(function (e) { return e.start === W.date; })[0];
+    var main = mainEvent();
     var place = (main && main.venue ? t(main.venue) + ' · ' : '') + t(W.city).split(',')[0];
     var leaf = function (side) { return '<div class="gate-leaf ' + side + '"><i style="background-image:url(' + OA + g.leaf + '.webp)"></i></div>'; };
     var el = document.createElement('div');
