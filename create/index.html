@@ -690,7 +690,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     });
     return out;
   }
-  var saveT, prevT, pvHold = 0;   // pvHold: don't reload the preview while the couple's opening is playing
+  var saveT, prevT, pvHold = 0, FIRST = false;   // FIRST: right after the names, the preview shows only the opening and the first screen   // pvHold: don't reload the preview while the couple's opening is playing
   function changed(now) {
     clearTimeout(saveT); saveT = setTimeout(function () {
       saveDraft(savedUI);
@@ -777,6 +777,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       (opt.locked ?
         '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231h'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
         '\x3Cscript src="' + base + '/assets/lock.js?v=20261231h"><\/script>\n</body>\n</html>\n' :
+      (opt.first ? '<style>html,body{overflow:hidden!important;overscroll-behavior:none}.scene-cue,.scroll-cue,.dock,.wtw-cta{display:none!important}</style>\n' : '') +
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' + (opt.auto ? 'window.WTW_AUTO = true;\n' : '') : '') + '<\/script>\n' +
       scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231h"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
@@ -798,7 +799,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
         front.classList.remove('front'); front.setAttribute('aria-hidden', 'true'); front.setAttribute('tabindex', '-1');
       }, intro ? 50 : 700);
     };
-    back.srcdoc = buildHtml(toWedding(S), { base: '', preview: true, intro: intro === true, auto: !!auto });
+    back.srcdoc = buildHtml(toWedding(S), { base: '', preview: true, intro: intro === true, auto: !!auto, first: FIRST });
   }
   // the preview must always show the couple's site: links inside it open in a new tab, and if anything still
   // navigates a preview frame away (an old cached script, a form, a redirect) we put the site back
@@ -836,7 +837,9 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   }
   function closePreview(fromBack) {
     var st = $('#stage'); if (!st.classList.contains('open')) return;
+    var wasPick = st.classList.contains('pick');
     st.classList.remove('open', 'pick'); document.body.classList.remove('pv-open'); st.style.transform = '';
+    if (wasPick && FIRST) { FIRST = false; clearTimeout(prevT); pvHold = 0; preview(); }   // the full site again once the look is chosen
     if (!fromBack && history.state && history.state.wtwPv) { try { history.back(); } catch (e) {} }
     var n = pvNext; pvNext = null; if (n) n();
   }
@@ -870,7 +873,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     if (centre) $$('#look [aria-checked=true]').forEach(function (b) { try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} });
   }
   function openLook(o) {
-    o = o || {};
+    o = o || {}; FIRST = true;
     openPreview({ pick: true, title: 'Choose your look', go: o.go || 'Use this look →', next: o.next || null });
     clearTimeout(prevT); var anim = S.theme !== 'plain'; pvHold = anim ? Date.now() + 9000 : 0; preview(anim, anim);
   }
@@ -890,6 +893,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   function go(i) {
     if (listen) { stopListen(); musicPick(); }   // leaving step 1 stops a song being played there
     cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    if (FIRST && cur > 0) { FIRST = false; clearTimeout(prevT); pvHold = 0; if (typeof preview === 'function' && S) setTimeout(preview, 0); }
     try { localStorage.setItem(KEY + '-step', String(cur)); } catch (e) {}   // a refresh comes back to this step
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
     $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
@@ -1927,6 +1931,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     quickApply(b, g, d, c, false);
   };
   function quickApply(b, g, d, c, fromHome) {
+    FIRST = true;
     S.bride.name = b; S.groom.name = g; S.bride.nameHi = ''; S.groom.nameHi = '';
     set('date', d);   // the starter functions move with it
     {
