@@ -44,6 +44,8 @@
     '.g-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(22,8,24,.82) 0,rgba(22,8,24,.55) 30%,rgba(22,8,24,0) 55%);opacity:0;transition:opacity 1.2s ease}',
     '.tfx.scene.s-reveal .g-scrim{opacity:1}.tfx.gold .tfx-kolam{display:none}',
     '.tfx .tl{position:absolute;inset:0;transform-origin:50% 58%;transition:transform 3.4s cubic-bezier(.3,.05,.15,1)}',
+    /* moving parts get their own layers from the start, so the browser paints them while the invitation waits, not on the first frame of the opening */
+    '.tfx:not(.scene-top) :is(.g-gate,.tfx-gate,.tfx-door){will-change:transform}.tfx .tl{will-change:transform}',
     '.tfx.s-enter .l0{transform:scale(1.03)}.tfx.s-enter .l1{transform:scale(1.1)}.tfx.s-enter .l2{transform:scale(1.22)}.tfx.s-enter .l3{transform:scale(1.42)}.tfx.s-enter .l4{transform:scale(1.85)}',
     '.c-sky{position:absolute;inset:0;background:linear-gradient(#1a0810 0%,#4a1a14 30%,#a24a22 50%,#f0a560 58%,#5a2814 58.2%,#2a1009 100%)}',
     '.c-glow{position:absolute;left:50%;top:58%;width:130vmax;height:70vmax;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,226,170,.85) 0,rgba(255,170,90,.35) 22%,transparent 55%)}',
@@ -181,10 +183,16 @@
   }
 
   /* ---------- sound: a temple bell, synthesised (inharmonic partials, long decay) ---------- */
+  // creating the audio engine costs 50-300 ms of main thread, so it is made while the page is idle (warmAudio), never
+  // in the middle of an animation; all our scripts share the one engine (window.__wtwAC)
+  function audio() {
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    ac = ac || window.__wtwAC || new C(); window.__wtwAC = ac; return ac;
+  }
+  function warmAudio() { var go = function () { try { audio(); } catch (e) {} }; if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200); }
   function bell(vol, base) {
     try {
-      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
-      ac = ac || new C(); if (ac.state === 'suspended') ac.resume();
+      if (!audio()) return; if (ac.state === 'suspended') ac.resume();
       var t = ac.currentTime, out = ac.createGain();
       out.gain.value = vol == null ? 0.22 : vol; out.connect(ac.destination);
       [[1, 1, 4.2], [2.0, .55, 3.2], [2.76, .4, 2.4], [5.4, .22, 1.4], [8.93, .12, .8], [1.006, .6, 4.2]].forEach(function (pt) {
@@ -368,8 +376,10 @@
     }
     if (sc.still) { finish(); return true; }
     document.body.classList.add('locked');
+    if (!sc.silent) warmAudio();
     function open() {
       if (started) return; started = true;
+      if (!sc.silent) { try { if (audio() && ac.state === 'suspended') ac.resume(); } catch (e) {} }   // before the doors move, not during
       add('s-opened'); if (sc.onOpen) sc.onOpen();
       // the majestic version (Kedarnath) holds on the mountains while the clouds part: the names come at 5.4s instead of 2.5s
       var T = maj ? { walk: 7800, enter: 1500, reveal: 5400, settle: 8200 } : { walk: 4600, enter: 1200, reveal: 2500, settle: 4900 };

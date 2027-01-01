@@ -605,8 +605,10 @@ html:not([lang=en]) .scene-cue{letter-spacing:.04em}
 .g-destination.walk .gate-light{background:radial-gradient(ellipse 70% 52% at 50% 50%,rgba(255,251,242,.94),rgba(255,248,236,.78) 50%,rgba(255,244,228,.28) 80%,transparent)}
 /* ivory walk: a petal aisle to the wedding arch by the sea, behind the cascades; an even glide towards the arch once they part */
 .gate-walk{position:absolute;inset:0;z-index:0;overflow:hidden}
+/* moving parts get their own layers from the start (painted while the invitation waits, not on the opening's first frame); the near view is kept at a trace of opacity so it is painted ahead too */
+.gate:not(.scene-top) :is(.gate-leaf,.gate-doors){will-change:transform}.gate :is(.gw-bg,.gw-near){will-change:transform}
 .gw-bg{position:absolute;inset:0;background:var(--w) 50% 30%/cover no-repeat;transition:transform 4.4s cubic-bezier(.42,0,.45,1) .2s}
-.gw-near{opacity:0;transform:scale(.72);transition:transform 4.4s cubic-bezier(.42,0,.45,1) .2s,opacity 1.5s ease 2s}
+.gw-near{opacity:.001;transform:scale(.72);transition:transform 4.4s cubic-bezier(.42,0,.45,1) .2s,opacity 1.5s ease 2s}
 @media (orientation:portrait){.gw-bg{background-image:var(--t);background-position:50% 50%}}
 .gate.walk.s-open .gw-bg{transform:scale(1.5)}.gate.walk.s-open .gw-near{transform:none;opacity:1}
 .gate.walk .dust{display:none}

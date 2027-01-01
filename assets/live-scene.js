@@ -89,7 +89,7 @@
   /* ---------- sound (WebAudio, synthesised) ---------- */
   var ac = null;
   function A() {
-    try { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = ac || new C(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; }
+    try { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = ac || window.__wtwAC || new C(); window.__wtwAC = ac; if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; }
   }
   function partials(base, list, vol) {
     var a = A(); if (!a) return; var t = a.currentTime, out = a.createGain(); out.gain.value = vol; out.connect(a.destination);
