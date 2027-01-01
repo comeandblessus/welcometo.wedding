@@ -1789,7 +1789,9 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     set('date', d);   // the starter functions move with it
     {
       S.city = c; S.cityHi = '';
-      (S.events || []).forEach(function (ev) { if (ev.sample && sampleVenue(ev)) ev.address = c; });   // example venues, in their city (still flagged as examples)
+      // the example functions keep their names and times; the example venue, dress code and note go, so guests never see them
+      (S.events || []).forEach(function (ev) { if (ev.sample && sampleVenue(ev)) { ev.venue = ''; ev.address = c; ev.dress = ''; ev.note = ''; ev.map = ''; } });
+      if ((S.story || '').trim() === sample().story) S.story = '';
     }
     qsHide(); init(); changed(true); clearTimeout(prevT); pvHold = Date.now() + 9000; go(0); preview(true, true);
     if (matchMedia('(max-width:980px)').matches) $('#stage').classList.add('open');
