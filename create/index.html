@@ -268,6 +268,13 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 }
 .stage .close{display:none}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}.logo b{display:none}.temples{grid-template-columns:repeat(3,1fr)}}
+/* ---------- guidance ---------- */
+.skip-pub{display:inline-flex;align-items:center;min-height:40px;margin:-.4rem 0 1rem;padding:0;border:0;background:none;color:var(--maroon);font:500 .88rem var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.steps small.opt{font-size:.62rem;letter-spacing:.06em;color:var(--muted);text-transform:lowercase;margin-left:.2rem}
+.steps button[aria-current=step] small.opt{color:inherit;opacity:.75}
+.item.need{border-color:#ecc7bd}.item.need .item-h small{color:#b3261e}
+#checklist .fix{display:inline-flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:baseline;min-height:36px;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+#checklist .fix b{font-weight:500;color:var(--maroon);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 /* ---------- preview sheet on phones ---------- */
 .stage-grab,.stage-title,.stage-foot{display:none}
 @media (max-width:980px){
@@ -402,12 +409,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     <section class="step" data-step="couple">
       <p class="kicker">Step 2 of 6</p>
       <h2>The <em>couple</em></h2>
-      <p class="lead">Names, families and the main ceremony. Everything is in English; add a second language (Hindi, Marathi, Tamil and more) if your family would like it.</p>
-      <div class="ai-card"><span class="ai-ic" aria-hidden="true">✨</span><span><b>Skip the typing</b><small>Upload your wedding card, a WhatsApp screenshot, a handwritten note or a PDF, and AI fills this in for you.</small></span><button class="btn sm" type="button" id="ai-open">Upload or paste</button></div>
-      <div class="ai-done" id="ai-done" hidden></div>
-      <div class="lang-row" role="group" aria-label="Languages on your site"><span>Languages on your site</span>
-        <div class="seg"><button type="button" data-lang2="off">English only</button><button type="button" data-lang2="on">English + one more</button></div>
-        <div class="l2-picks" id="l2-picks" role="radiogroup" aria-label="Second language"></div></div>
+      <p class="lead">Names, the main ceremony and your families. Add a second language further down if your family would like it.</p>
       <div class="grid2">
         <label class="f"><span>Bride's name</span><input data-k="bride.name" autocomplete="off"></label>
         <label class="f"><span>Groom's name</span><input data-k="groom.name" autocomplete="off"></label>
@@ -429,6 +431,9 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       </div>
       <label class="f" id="blessing-custom" hidden><span>Your blessing line</span><input data-k="blessingText"></label>
       </details>
+      <div class="lang-row" role="group" aria-label="Languages on your site"><span>Languages on your site</span>
+        <div class="seg"><button type="button" data-lang2="off">English only</button><button type="button" data-lang2="on">English + one more</button></div>
+        <div class="l2-picks" id="l2-picks" role="radiogroup" aria-label="Second language"></div></div>
       <button class="hi-toggle" type="button" data-hi="couple-hi" data-tpl="+ Check {L} (filled in for you)">+ Check Hindi (filled in for you)</button>
       <div class="hi-fields" id="couple-hi">
         <p class="hi-note" data-tpl="Written in {L} automatically as you type the English. Fix any spelling here; your changes are kept.">Written in Hindi automatically as you type the English. Fix any spelling here; your changes are kept.</p>
@@ -447,6 +452,8 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
         <div class="photo"><div class="thumb" data-thumb="bride.photo"></div><div><label class="btn ghost sm">Bride's photo<input type="file" accept="image/*" data-photo="bride.photo"></label><button class="linkbtn" type="button" data-clear="bride.photo">Remove</button></div></div>
         <div class="photo"><div class="thumb" data-thumb="groom.photo"></div><div><label class="btn ghost sm">Groom's photo<input type="file" accept="image/*" data-photo="groom.photo"></label><button class="linkbtn" type="button" data-clear="groom.photo">Remove</button></div></div>
       </div>
+      <div class="ai-card"><span class="ai-ic" aria-hidden="true">✨</span><span><b>Skip the typing</b><small>Upload your wedding card, a WhatsApp screenshot, a handwritten note or a PDF, and AI fills this in for you.</small></span><button class="btn sm" type="button" id="ai-open">Upload or paste</button></div>
+      <div class="ai-done" id="ai-done" hidden></div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="btn" data-go="+1">Next: functions →</button></div>
     </section>
 
@@ -461,9 +468,10 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     </section>
 
     <section class="step" data-step="story">
-      <p class="kicker">Step 4 of 6</p>
+      <p class="kicker">Step 4 of 6 · optional</p>
       <h2>Your <em>story</em></h2>
       <p class="lead">A few lines about how you met, and a handful of photos.</p>
+      <button class="skip-pub" type="button" data-skip>Nothing to add? Skip to Publish →</button>
       <label class="f"><span>Your story</span><textarea data-k="story" rows="4" placeholder="e.g. We met at a friend’s wedding in Pune…"></textarea></label>
       <button class="hi-toggle" type="button" data-hi="story-hi" data-tpl="+ Add {L} (optional)">+ Add Hindi (optional)</button>
       <div class="hi-fields" id="story-hi"><label class="f"><span data-en="Your story">आपकी कहानी</span><textarea data-k="storyHi" lang="hi" rows="4"></textarea></label></div>
@@ -473,9 +481,10 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     </section>
 
     <section class="step" data-step="extras">
-      <p class="kicker">Step 5 of 6</p>
+      <p class="kicker">Step 5 of 6 · optional</p>
       <h2>For your <em>guests</em></h2>
       <p class="lead">Who guests can call, and travel tips. Both are optional. Guest replies come to your dashboard automatically.</p>
+      <button class="skip-pub" type="button" data-skip>Nothing to add? Skip to Publish →</button>
       <div class="box" id="contacts-box">
         <h3>Family to call</h3>
         <div id="contacts"></div>
@@ -924,13 +933,15 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   // the keyboard needs the room: hide the bar while typing
   document.addEventListener('focusin', function (e) { if (e.target.matches('input:not([type=file]):not([type=color]),textarea,select')) $('#mbar').classList.add('kb'); });
   document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches('input,textarea,select')) $('#mbar').classList.remove('kb'); }, 80); });
-  $('#steps').innerHTML = STEPS.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + s[1] + '"><b>' + (i + 1) + '</b><span>' + s[1] + '</span></button>'; }).join('');
+  var OPTIONAL = { story: 1, extras: 1 };
+  $('#steps').innerHTML = STEPS.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + s[1] + (OPTIONAL[s[0]] ? ' (optional)' : '') + '"><b>' + (i + 1) + '</b><span>' + s[1] + (OPTIONAL[s[0]] ? ' <small class="opt">optional</small>' : '') + '</span></button>'; }).join('');
   $$('#steps button').forEach(function (b, i) { b.onclick = function () { go(i); }; });
   function stepMenu(on) { $('#steps').classList.toggle('open', on); $('#step-now').setAttribute('aria-expanded', String(on)); }
   $('#step-now').onclick = function (e) { e.stopPropagation(); stepMenu(!$('#steps').classList.contains('open')); };
   document.addEventListener('click', function (e) { if (!e.target.closest('#steps')) stepMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') stepMenu(false); });
   $$('[data-go]').forEach(function (b) { b.onclick = function () { go(cur + (+b.dataset.go)); }; });
+  $$('[data-skip]').forEach(function (b) { b.onclick = function () { go(STEPS.length - 1); }; });
 
   /* ---------- simple fields ---------- */
   function bindFields(root) {
@@ -1250,13 +1261,13 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   function listUI(name, el, fields, title, sum) {
     el.innerHTML = S[name].map(function (it, i) {
       var fold = sum && OPEN[name] !== i;
-      return '<div class="item' + (fold ? ' fold' : '') + '"><div class="item-h">' + (sum ? '<button type="button" class="sum" data-tg="' + i + '" aria-expanded="' + !fold + '"><span class="tx"><b>' + esc(title(it, i)) + '</b><small>' + esc(sum(it)) + '</small></span><span class="tg" aria-hidden="true"></span></button>' : '<b>' + esc(title(it, i)) + '</b>') + '<div class="item-tools">' +
+      return '<div class="item' + (fold ? ' fold' : '') + (sum && /Add a/.test(sum(it)) ? ' need' : '') + '"><div class="item-h">' + (sum ? '<button type="button" class="sum" data-tg="' + i + '" aria-expanded="' + !fold + '"><span class="tx"><b>' + esc(title(it, i)) + '</b><small>' + esc(sum(it)) + '</small></span><span class="tg" aria-hidden="true"></span></button>' : '<b>' + esc(title(it, i)) + '</b>') + '<div class="item-tools">' +
         (i ? '<button type="button" data-up="' + i + '" aria-label="Move up">↑</button>' : '') +
         '<button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></div></div>' + fields(it, i) +
         (sum ? '<button type="button" class="btn ghost sm item-done" data-tg="' + i + '">✓ Done</button>' : '') + '</div>';
     }).join('');
     $$('[data-k]', el).forEach(function (inp) {
-      inp.addEventListener('input', function () { set(inp.dataset.k, inp.value); var it = inp.closest('.item'), i = +inp.dataset.k.split('.')[1]; it.querySelector('.item-h b').textContent = title(S[name][i], i); if (sum) it.querySelector('.item-h small').textContent = sum(S[name][i]); });
+      inp.addEventListener('input', function () { set(inp.dataset.k, inp.value); var it = inp.closest('.item'), i = +inp.dataset.k.split('.')[1]; it.querySelector('.item-h b').textContent = title(S[name][i], i); if (sum) { it.querySelector('.item-h small').textContent = sum(S[name][i]); it.classList.toggle('need', /Add a/.test(sum(S[name][i]))); } });
     });
     $$('[data-tg]', el).forEach(function (b) {
       b.onclick = function () {
@@ -1311,15 +1322,31 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   function checklist() {
     var cfg = toWedding(S), dom = cleanDomain(S.domain);
     var items = [
-      [S.bride.name && S.groom.name, 'Both names added'],
-      [S.date, 'Wedding date set'],
-      [cfg.events.length, cfg.events.length + ' function' + (cfg.events.length === 1 ? '' : 's') + ' with date and time'],
-      [cfg.events.every(function (e) { return e.venue; }), 'Every function has a venue'],
-      (function (l) { return [!l.length, l.length ? 'Check before publishing: ' + l.join('; ') : 'No sample details or odd dates']; })(leftovers()),
-      host === 'us' ? [S.hosted && S.hosted.live, S.hosted && S.hosted.live ? 'Live at ' + S.hosted.slug + '.welcometo.wedding' : 'Published'] : [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
+      [S.bride.name && S.groom.name, 'Both names added', 'names'],
+      [S.date, 'Wedding date set', 'date'],
+      [cfg.events.length, cfg.events.length + ' function' + (cfg.events.length === 1 ? '' : 's') + ' with date and time', 'events'],
+      [cfg.events.length && cfg.events.every(function (e) { return e.venue; }), 'Every function has a venue', 'venue'],
+      (function (l) { return [!l.length, l.length ? 'Check before publishing: ' + l.join('; ') : 'No sample details or odd dates', 'left']; })(leftovers()),
+      host === 'us' ? [S.hosted && S.hosted.live, S.hosted && S.hosted.live ? 'Live at ' + S.hosted.slug + '.welcometo.wedding' : 'Published', 'publish'] : [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
       host === 'us' ? null : [/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom), dom ? 'Domain: ' + dom : 'Domain chosen']
     ];
-    $('#checklist').innerHTML = items.filter(Boolean).map(function (x) { return '<li class="' + (x[0] ? 'ok' : '') + '">' + esc(x[1]) + '</li>'; }).join('');
+    $('#checklist').innerHTML = items.filter(Boolean).map(function (x) {
+      return '<li class="' + (x[0] ? 'ok' : '') + '">' + (!x[0] && x[2] ? '<button type="button" class="fix" data-fix="' + x[2] + '">' + esc(x[1]) + ' <b>Fix →</b></button>' : esc(x[1])) + '</li>';
+    }).join('');
+    $$('#checklist [data-fix]').forEach(function (b) { b.onclick = function () { fixIt(b.dataset.fix); }; });
+  }
+  // from the Publish checklist: go to the thing that is missing and put the cursor in it
+  function fixIt(k) {
+    var focus = function (sel) { setTimeout(function () { var el = $(sel); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus({ preventScroll: true }); } }, 350); };
+    if (k === 'names') { go(1); focus(S.bride.name ? '[data-k="groom.name"]' : '[data-k="bride.name"]'); }
+    else if (k === 'date') { go(1); focus('[data-k="date"]'); }
+    else if (k === 'events') { go(2); focus('#ev-chips button'); }
+    else if (k === 'venue') {
+      var i = -1; (S.events || []).some(function (e, j) { if (e.name && e.date && !e.venue) { i = j; return true; } });
+      go(2); if (i > -1) { OPEN.events = i; render('events'); focus('[data-k="events.' + i + '.venue"]'); }
+    }
+    else if (k === 'left') sampleWarn();
+    else if (k === 'publish') { var b = $('#publish'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   }
   function suggestions() {
     if (!$('#sugg')) return;  // own-domain ideas: not shown any more (sites publish to welcometo.wedding)
