@@ -120,6 +120,7 @@
   function time(d, tz) { return fmt(d, { hour: 'numeric', minute: '2-digit' }, tz); }
   function digits(n) { return lang !== 'en' ? n.toLocaleString(locale(), { useGrouping: false }) : String(n); }
   // an end at or before the start means it runs past midnight (sites published before the builder fixed this)
+  function where(ev) { return [t(ev.venue), t(ev.address)].filter(Boolean).join(', '); }
   function endOf(ev) { var s = new Date(ev.start), e = ev.end ? new Date(ev.end) : new Date(s.getTime() + 3 * 36e5); if (e <= s) e = new Date(e.getTime() + 864e5); return e; }
   // wa.me needs the country code: a 10-digit Indian mobile (or 0 + 10 digits) gets 91
   function waNum(x) { var d = String(x || '').replace(/\D/g, ''); if (/^0[6-9]\d{9}$/.test(d)) d = d.slice(1); if (/^[6-9]\d{9}$/.test(d)) d = '91' + d; return d; }
@@ -282,7 +283,7 @@
   function gcalUrl(ev) {
     var f = function (d) { return d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); };
     return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(t(ev.name) + ' – ' + t(bride.name) + ' & ' + t(groom.name)) +
-      '&dates=' + f(new Date(ev.start)) + '/' + f(endOf(ev)) + '&location=' + encodeURIComponent(t(ev.venue) + ', ' + t(ev.address)) +
+      '&dates=' + f(new Date(ev.start)) + '/' + f(endOf(ev)) + '&location=' + encodeURIComponent(where(ev)) +
       '&details=' + encodeURIComponent(location.origin + location.pathname);
   }
 
@@ -304,10 +305,10 @@
         (W.theme === 'temple' ? '' : '<p class="ev-kicker">' + day + '</p>') +
         '<h3>' + te(ev.name) + badge + '</h3><div class="ev-meta">' +
         '<p class="ev-time">' + esc(time(s)) + ' – ' + esc(time(e)) + (abroad ? ' <small>IST</small>' : '') + '</p>' + local +
-        '<p><span class="lbl">' + u('venue') + '</span>' + te(ev.venue) + (ev.address ? ', ' + te(ev.address) : '') + '</p>' +
+        (t(ev.venue) ? '<p><span class="lbl">' + u('venue') + '</span>' + te(ev.venue) + (ev.address ? ', ' + te(ev.address) : '') + '</p>' : '') +   // no venue yet: no empty "Venue" line
         (ev.dress ? '<p><span class="lbl">' + u('dress') + '</span>' + (ev.dressColors || []).map(function (c) { return '<i class="swatch" style="background:' + esc(c) + '"></i>'; }).join('') + ' ' + te(ev.dress) + '</p>' : '') +
         (ev.note ? '<p class="ev-note">' + te(ev.note) + '</p>' : '') + '</div>' +
-        '<div class="ev-actions">' + (ev.map ? '<a class="chip pri" target="_blank" rel="noopener" href="' + esc(ev.map) + '">↗ ' + u('directions') + '</a>' : '') +
+        '<div class="ev-actions">' + (ev.map && (t(ev.venue) || !/maps\.google\.com\/\?q=/.test(ev.map)) ? '<a class="chip pri" target="_blank" rel="noopener" href="' + esc(ev.map) + '">↗ ' + u('directions') + '</a>' : '') +
         '<details class="cal"><summary class="chip">+ ' + u('addCal') + '</summary><div class="cal-menu">' +
         '<a class="chip" target="_blank" rel="noopener" href="' + esc(gcalUrl(ev)) + '">' + u('gcal') + '</a>' +
         '<button class="chip" data-ics="' + i + '">' + u('ics') + '</button></div></details></div></div></article>';
@@ -592,7 +593,7 @@
     var x = function (s) { return String(s).replace(/[\\;,]/g, '\\$&').replace(/\n/g, '\\n'); };
     var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//welcometo.wedding//EN', 'BEGIN:VEVENT',
       'UID:' + W.slug + '-' + ev.id + '@welcometo.wedding', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(new Date(ev.start)), 'DTEND:' + f(endOf(ev)),
-      'SUMMARY:' + x(t(ev.name) + ' – ' + t(bride.name) + ' & ' + t(groom.name)), 'LOCATION:' + x(t(ev.venue) + ', ' + t(ev.address)),
+      'SUMMARY:' + x(t(ev.name) + ' – ' + t(bride.name) + ' & ' + t(groom.name)), 'LOCATION:' + x(where(ev)),
       'DESCRIPTION:' + x(location.origin + location.pathname), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
@@ -1120,7 +1121,7 @@
         var sd = new Date(e.start);
         g.fillStyle = ink; g.font = '600 38px "Cormorant Garamond", "' + LANGS[L2][2] + '", serif'; g.fillText(t(e.name), W2 / 2, y); y += 40;
         g.fillStyle = muted; g.font = '28px Jost, "Noto Sans Devanagari", sans-serif';
-        g.fillText(fmt(sd, { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + time(sd) + ' \u00b7 ' + t(e.venue), W2 / 2, y, W2 - 200); y += rowH - 40;
+        g.fillText(fmt(sd, { weekday: 'short', day: 'numeric', month: 'short' }) + ' \u00b7 ' + time(sd) + (t(e.venue) ? ' \u00b7 ' + t(e.venue) : ''), W2 / 2, y, W2 - 200); y += rowH - 40;
       });
       g.fillStyle = acc; g.font = '26px Jost, sans-serif'; g.fillText((W.domain || 'welcometo.wedding') + location.pathname, W2 / 2, H2 - 90);
       var blob = function () { c.toBlob(function (b) { done(b); }, 'image/png'); };

@@ -472,7 +472,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/assets/temples.js"></script>
 <script src="/assets/metrics.js" defer></script>
-<script src="/assets/help.js?v=20261231g" defer></script>
+<script src="/assets/help.js?v=20261231h" defer></script>
 <script src="/assets/ads.js" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
@@ -663,7 +663,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
         var ev = { id: slugify(e.name) + '-' + (i + 1), name: bi(e.name, e.nameHi), start: e.date + 'T' + (e.start || '18:00') + ':00+05:30',
           venue: e.venue || '', address: e.address || '', color: e.c1 || '#c0392b' };
         if (e.end) ev.end = (e.end <= (e.start || '18:00') ? addDays(e.date, 1) : e.date) + 'T' + e.end + ':00+05:30';   // ends after midnight: the next day
-        ev.map = e.map || (e.venue || e.address ? 'https://maps.google.com/?q=' + encodeURIComponent([e.venue, e.address].filter(Boolean).join(', ')) : '');
+        ev.map = e.map || (e.venue ? 'https://maps.google.com/?q=' + encodeURIComponent([e.venue, e.address].filter(Boolean).join(', ')) : '');   // no venue yet: no directions to a whole city
         if (e.dress) { ev.dress = e.dress; ev.dressColors = [e.c1, e.c2].filter(Boolean); }
         if (e.note) ev.note = e.note;
         return ev;
@@ -713,14 +713,14 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       '<link rel="icon" href="' + base + '/favicon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="' + base + '/apple-touch-icon.png">\n' +
       '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Jost:wght@300;400&family=Tiro+Devanagari+Hindi' + (l2f ? '&family=' + l2f : '') + '&display=swap" rel="stylesheet">\n' +
-      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261231g">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
+      '<link rel="stylesheet" href="' + base + '/assets/wedding.css?v=20261231h">\n</head>\n<body data-theme="' + cfg.theme + '">\n<div id="app"></div>\n' +
       '<noscript><p style="padding:2rem;text-align:center">' + esc(title) + ': please enable JavaScript to view this invitation.</p></noscript>\n' +
       '\x3C!-- Made with Welcome To Wedding (https://welcometo.wedding).' + (opt.locked ? ' This invitation is private.' : ' Edit the details below; everything else comes from the theme.') + ' -->\n' +
       (opt.locked ?
-        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231g'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
-        '\x3Cscript src="' + base + '/assets/lock.js?v=20261231g"><\/script>\n</body>\n</html>\n' :
+        '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WTW_SCRIPTS = ' + JSON.stringify(scripts.map(function (f) { return base + '/assets/' + f + '?v=20261231h'; })) + ';\nwindow.WTW_LOCKED = ' + JSON.stringify(opt.locked) + ';\n<\/script>\n' +
+        '\x3Cscript src="' + base + '/assets/lock.js?v=20261231h"><\/script>\n</body>\n</html>\n' :
       '\x3Cscript>\nwindow.WTW_BASE = ' + JSON.stringify(base) + ';\nwindow.WEDDING = ' + json + ';\n' + (opt.preview ? 'window.WTW_PREVIEW = true;\nwindow.WEDDING.skipIntro = ' + (opt.intro ? 'false' : 'true') + ';\n' + (opt.auto ? 'window.WTW_AUTO = true;\n' : '') : '') + '<\/script>\n' +
-      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231g"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
+      scripts.map(function (f) { return '\x3Cscript src="' + base + '/assets/' + f + '?v=20261231h"><\/script>'; }).join('\n') + '\n</body>\n</html>\n');
   }
 
   /* ---------- live preview ---------- */
