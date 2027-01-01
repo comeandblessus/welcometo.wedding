@@ -1896,7 +1896,18 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   // quick start: a fresh builder (or one still holding only the example couple) first asks whose wedding it is
   var PLACEHOLDER = [['Riddhi', 'Yash'], ['Simrat', 'Ranveer'], ['Riya', 'Arjun'], ['Riddhima', 'Yash']];
   function placeholderNames() { return (!S.bride.name && !S.groom.name) || PLACEHOLDER.some(function (p) { return S.bride.name === p[0] && S.groom.name === p[1]; }); }
-  var quick = !wantOpen && !qp.get('step') && !S.pid && !(S.hosted && S.hosted.slug) && placeholderNames();
+  // from the homepage's "Use this theme": names, date and city already given (kept in this browser only, removed once read)
+  var HAND = null;
+  try { var hd = JSON.parse(localStorage.getItem('wtw-qs') || 'null'); localStorage.removeItem('wtw-qs'); if (hd && Date.now() - hd.at < 15 * 60e3 && hd.b && hd.g && ISO.test(hd.d || '') && hd.c) HAND = hd; } catch (e) {}
+  if (HAND && (wantOpen || qp.get('step'))) HAND = null;
+  if (HAND && !placeholderNames()) {
+    if (S.pid || (S.hosted && S.hosted.slug)) {   // the open site is saved in their account: start a new one in the chosen look
+      var keep = { theme: S.theme, temple: S.temple, destination: S.destination };
+      S = sample(); S.bride.name = ''; S.groom.name = ''; S.story = ''; delete S.pid; delete S.hosted;
+      S.theme = keep.theme; S.temple = keep.temple; S.destination = keep.destination;
+    } else HAND = null;   // a site in progress only on this device: keep it (their names stay as they were)
+  }
+  var quick = !HAND && !wantOpen && !qp.get('step') && !S.pid && !(S.hosted && S.hosted.slug) && placeholderNames();
   function qsShow() {
     var th = THEMES.filter(function (t) { return t.id === S.theme && t.art; })[0] || THEMES[0], q = $('#qs');
     q.style.backgroundImage = 'url(' + th.art + ')'; q.hidden = false; $('#qs-d').min = new Date().toISOString().slice(0, 10); document.body.style.overflow = 'hidden';
@@ -1913,6 +1924,9 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var today = new Date().toISOString().slice(0, 10), bad = !b ? ['#qs-b', 'Please add the bride’s name.'] : !g ? ['#qs-g', 'Please add the groom’s name.'] :
       !ISO.test(d) ? ['#qs-d', 'Please pick your wedding date.'] : d < today ? ['#qs-d', 'That date has already passed. Please pick your wedding date.'] : !c ? ['#qs-c', 'Please add the city.'] : null;
     if (bad) { $('#qs-err').textContent = bad[1]; $('#qs-err').hidden = false; $(bad[0]).focus(); return; }
+    quickApply(b, g, d, c, false);
+  };
+  function quickApply(b, g, d, c, fromHome) {
     S.bride.name = b; S.groom.name = g; S.bride.nameHi = ''; S.groom.nameHi = '';
     set('date', d);   // the starter functions move with it
     {
@@ -1924,9 +1938,9 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     qsHide(); init(); changed(true); clearTimeout(prevT); pvHold = Date.now() + 9000; go(0);
     if (!matchMedia('(max-width:980px)').matches) preview(true, true);
     if (matchMedia('(max-width:980px)').matches) openLook({ go: 'Use this look →', next: function () { go(1); } });
-    else toast('Here’s your invitation! Next: pick a look and add your functions.');
-    if (window.wtwTrack) wtwTrack('quickstart_done', true);
-  };
+    else toast(fromHome ? 'Here’s your invitation in this look! Next: add your functions.' : 'Here’s your invitation! Next: pick a look and add your functions.');
+    if (window.wtwTrack) wtwTrack(fromHome ? 'home_names_applied' : 'quickstart_done', true);
+  }
   $('#qs-ai').onclick = function () { qsHide(); go(1); aiOpen(); };
 
   var step0 = 0;
@@ -1934,7 +1948,11 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   else if (hadDraft && !qp.has('new') && !qp.has('theme') && !qp.has('temple') && !qp.has('dest')) { try { step0 = +(localStorage.getItem(KEY + '-step') || 0) || 0; } catch (e) {} }
   if (INAPP) $('#panel').insertAdjacentHTML('afterbegin', inappHtml('banner'));
   if (INAPP) bindInapp($('#panel'));
-  restoreDraft(function () { init(); go(step0); preview(); savedUI(true); if (quick) qsShow(); });
+  restoreDraft(function () {
+    init(); go(step0); savedUI(true);
+    if (HAND) quickApply(HAND.b, HAND.g, HAND.d < new Date().toISOString().slice(0, 10) ? S.date : HAND.d, HAND.c, true);
+    else { preview(); if (quick) qsShow(); }
+  });
 })();
 </script>
 </body>
