@@ -294,10 +294,10 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <section class="qs" id="qs" hidden aria-labelledby="qs-h"><form class="qs-card" id="qs-form" novalidate>
   <a class="qs-logo" href="/"><img src="/assets/brand/logo.svg" alt="" width="28" height="28">Welcome <i>To</i> Wedding</a>
   <h1 id="qs-h">Let’s make your <em>invitation</em></h1>
-  <p class="qs-sub">Tell us whose wedding it is. You’ll see your own invitation in a few seconds.</p>
+  <p class="qs-sub">Four details and you’ll see your own invitation in a few seconds.</p>
   <div class="qs-names"><label>Bride’s name<input id="qs-b" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Priya"></label><span class="amp" aria-hidden="true">&amp;</span><label>Groom’s name<input id="qs-g" autocomplete="off" autocapitalize="words" enterkeyhint="next" placeholder="Rohan"></label></div>
-  <div class="qs-more"><label>Wedding date <small>(optional)</small><input id="qs-d" type="date"></label><label>City <small>(optional)</small><input id="qs-c" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Jaipur"></label></div>
-  <p class="qs-err" id="qs-err" role="alert" hidden>Please add both names.</p>
+  <div class="qs-more"><label>Wedding date<input id="qs-d" type="date" required></label><label>City<input id="qs-c" required autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Jaipur"></label></div>
+  <p class="qs-err" id="qs-err" role="alert" hidden></p>
   <button class="btn gold" type="submit">See our invitation →</button>
   <div class="qs-alt"><button type="button" id="qs-ai">✨ Have a wedding card? Let AI fill it in</button><a href="/dashboard/">I already have a site</a></div>
   <p class="qs-note">Free to try · no sign-in until you publish · you can change everything later</p>
@@ -1771,7 +1771,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   var quick = !wantOpen && !qp.get('step') && !S.pid && !(S.hosted && S.hosted.slug) && placeholderNames();
   function qsShow() {
     var th = THEMES.filter(function (t) { return t.id === S.theme && t.art; })[0] || THEMES[0], q = $('#qs');
-    q.style.backgroundImage = 'url(' + th.art + ')'; q.hidden = false; document.body.style.overflow = 'hidden';
+    q.style.backgroundImage = 'url(' + th.art + ')'; q.hidden = false; $('#qs-d').min = new Date().toISOString().slice(0, 10); document.body.style.overflow = 'hidden';
     if (ISO.test(S.date || '') && S.date >= new Date().toISOString().slice(0, 10) && !placeholderNames()) $('#qs-d').value = S.date;
     if (matchMedia('(min-width:700px)').matches) setTimeout(function () { $('#qs-b').focus(); }, 50);
     if (window.wtwTrack) wtwTrack('quickstart_seen', true);
@@ -1782,10 +1782,12 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
   $('#qs-form').onsubmit = function (e) {
     e.preventDefault();
     var b = $('#qs-b').value.trim().replace(/\s+/g, ' '), g = $('#qs-g').value.trim().replace(/\s+/g, ' '), d = $('#qs-d').value, c = $('#qs-c').value.trim().replace(/\s+/g, ' ');
-    if (!b || !g) { $('#qs-err').hidden = false; (b ? $('#qs-g') : $('#qs-b')).focus(); return; }
+    var today = new Date().toISOString().slice(0, 10), bad = !b ? ['#qs-b', 'Please add the bride’s name.'] : !g ? ['#qs-g', 'Please add the groom’s name.'] :
+      !ISO.test(d) ? ['#qs-d', 'Please pick your wedding date.'] : d < today ? ['#qs-d', 'That date has already passed. Please pick your wedding date.'] : !c ? ['#qs-c', 'Please add the city.'] : null;
+    if (bad) { $('#qs-err').textContent = bad[1]; $('#qs-err').hidden = false; $(bad[0]).focus(); return; }
     S.bride.name = b; S.groom.name = g; S.bride.nameHi = ''; S.groom.nameHi = '';
-    if (ISO.test(d)) set('date', d);   // the starter functions move with it
-    if (c) {
+    set('date', d);   // the starter functions move with it
+    {
       S.city = c; S.cityHi = '';
       (S.events || []).forEach(function (ev) { if (ev.sample && sampleVenue(ev)) ev.address = c; });   // example venues, in their city (still flagged as examples)
     }
