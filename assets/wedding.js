@@ -1054,7 +1054,7 @@
     if (AUTO) { el.querySelector('.gate-skip').remove(); autoOpen(el, open); } else el.querySelector('.gate-open').focus({ preventScroll: true });
   }
   // ?auto=1 (the homepage's phone demo): the opening plays by itself, silently, once the phone is on screen
-  var AUTO = params.has('auto');
+  var AUTO = params.has('auto') || !!window.WTW_AUTO;   // WTW_AUTO: the builder's quick start plays the couple's opening by itself
   function autoOpen(el, open) {
     var go = function () { setTimeout(open, 1100); };
     if (!window.IntersectionObserver) return go();
