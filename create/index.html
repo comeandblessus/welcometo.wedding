@@ -268,6 +268,23 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 }
 .stage .close{display:none}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}.logo b{display:none}.temples{grid-template-columns:repeat(3,1fr)}}
+/* ---------- preview sheet on phones ---------- */
+.stage-grab,.stage-title,.stage-foot{display:none}
+@media (max-width:980px){
+  .stage{justify-content:flex-start;gap:.5rem;padding:calc(.4rem + env(safe-area-inset-top,0px)) 16px calc(.8rem + env(safe-area-inset-bottom,0px));border-radius:0}
+  .stage-grab{display:flex;justify-content:center;width:100%;padding:.35rem 0 .1rem;touch-action:none}.stage-grab i{width:44px;height:5px;border-radius:9px;background:rgba(74,13,22,.25)}
+  .stage-tools{width:min(390px,100%);gap:.5rem;touch-action:none}
+  .stage-title{display:block;flex:1;min-width:0;margin:0;font-family:var(--display);font-size:1.3rem;font-weight:500;color:var(--maroon);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stage .saved{display:none}
+  .stage #replay{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;flex:none}.stage #replay em{display:none}
+  .stage .close{order:3;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;flex:none;font-size:0}.stage .close::before{content:"✕";font-size:1rem}
+  .device{flex:1;height:auto!important;min-height:0;width:min(390px,100%)}
+  .stage-foot{display:grid;gap:.35rem;justify-items:center;width:min(390px,100%)}
+  .stage-go{width:100%;min-height:54px;font-size:.88rem}
+  .stage-foot small{font-size:.78rem;color:var(--muted);text-align:center}
+  body.pv-open{overflow:hidden}
+  body.pv-open .toast{z-index:50}
+}
 /* ---------- phones: easier to use ---------- */
 input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity:1}
 .step-now{display:none}
@@ -480,13 +497,16 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   </main>
 
   <aside class="stage" id="stage" aria-label="Live preview">
+    <div class="stage-grab" id="stage-grab" aria-hidden="true"><i></i></div>
     <div class="stage-tools">
-      <button class="btn ghost sm close" type="button" id="close-prev">✕ Close</button>
+      <p class="stage-title" id="stage-title">Your invitation</p>
+      <button class="btn ghost sm close" type="button" id="close-prev" aria-label="Close the preview">✕ Close</button>
       <span class="seg dev"><button type="button" data-dev="phone" aria-pressed="true">Phone</button><button type="button" data-dev="desk" aria-pressed="false">Desktop</button></span>
-      <button class="btn ghost sm" type="button" id="replay">▶ Play the opening</button>
+      <button class="btn ghost sm" type="button" id="replay" aria-label="Play the opening again"><span aria-hidden="true">▶</span><em> Play the opening</em></button>
       <span class="saved" id="saved"></span>
     </div>
     <div class="device" id="device"><iframe class="pv front" title="Live preview of your wedding website"></iframe><iframe class="pv" title="Live preview (loading)" aria-hidden="true" tabindex="-1"></iframe></div>
+    <div class="stage-foot"><button class="btn gold stage-go" type="button" id="stage-go">Keep editing</button><small id="stage-hint">Your changes show up here as you type.</small></div>
   </aside>
 </div>
 <button class="btn mob-prev" type="button" id="open-prev">👁 Preview</button>
@@ -787,8 +807,37 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   $$('.pv').forEach(guardPreview);
   $('#replay').onclick = function () { preview(true); };
   $$('[data-dev]').forEach(function (b) { b.onclick = function () { $$('[data-dev]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); $('#device').classList.toggle('desk', b.dataset.dev === 'desk'); }; });
-  $('#open-prev').onclick = function () { $('#stage').classList.add('open'); };
-  $('#close-prev').onclick = function () { $('#stage').classList.remove('open'); };
+  // the preview on phones is a sheet: one big button says what comes next, Back (the phone's) closes it, so does a swipe down
+  var pvNext = null;
+  function openPreview(o) {
+    o = o || {};
+    $('#stage-title').textContent = o.title || 'Your invitation';
+    $('#stage-go').textContent = o.go || 'Keep editing';
+    $('#stage-hint').textContent = o.hint || 'Your changes show up here as you type.';
+    pvNext = o.next || null;
+    var st = $('#stage'); if (st.classList.contains('open')) return;
+    st.classList.add('open'); document.body.classList.add('pv-open');
+    try { history.pushState({ wtwPv: 1 }, ''); } catch (e) {}
+  }
+  function closePreview(fromBack) {
+    var st = $('#stage'); if (!st.classList.contains('open')) return;
+    st.classList.remove('open'); document.body.classList.remove('pv-open'); st.style.transform = '';
+    if (!fromBack && history.state && history.state.wtwPv) { try { history.back(); } catch (e) {} }
+    var n = pvNext; pvNext = null; if (n) n();
+  }
+  addEventListener('popstate', function () { closePreview(true); });
+  $('#open-prev').onclick = function () { openPreview(); };
+  $('#close-prev').onclick = function () { closePreview(); };
+  $('#stage-go').onclick = function () { closePreview(); };
+  (function () {   // swipe the sheet down from its top bar to close it
+    var y0 = null, dy = 0, st = $('#stage');
+    ['stage-grab', 'stage-tools'].forEach(function (id) {
+      var el = id === 'stage-grab' ? $('#stage-grab') : st.querySelector('.stage-tools');
+      el.addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; y0 = e.touches[0].clientY; dy = 0; st.style.transition = 'none'; }, { passive: true });
+      el.addEventListener('touchmove', function (e) { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); st.style.transform = 'translateY(' + dy + 'px)'; }, { passive: true });
+      el.addEventListener('touchend', function () { if (y0 == null) return; st.style.transition = ''; y0 = null; if (dy > 90) closePreview(); else st.style.transform = ''; });
+    });
+  })();
 
   /* ---------- steps ---------- */
   var cur = 0;
@@ -814,7 +863,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   $('#panel').addEventListener('input', startGoal, true); $('#panel').addEventListener('change', startGoal, true);
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#panel button, #panel label, #panel [role=radio], #steps button, #mb-next')) startGoal(e); }, true);   // picking a theme counts too
   $('#mb-back').onclick = function () { go(cur - 1); };
-  $('#mb-pv').onclick = function () { $('#stage').classList.add('open'); };
+  $('#mb-pv').onclick = function () { openPreview(); };
   $('#mb-next').onclick = function () {
     if (cur < STEPS.length - 1) return go(cur + 1);
     // on the last step: if the address and publish button are in view, publish; otherwise bring them into view first
@@ -1826,8 +1875,8 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       if ((S.story || '').trim() === sample().story) S.story = '';
     }
     qsHide(); init(); changed(true); clearTimeout(prevT); pvHold = Date.now() + 9000; go(0); preview(true, true);
-    if (matchMedia('(max-width:980px)').matches) $('#stage').classList.add('open');
-    toast('Here’s your invitation! Next: pick a look and add your functions.');
+    if (matchMedia('(max-width:980px)').matches) openPreview({ title: b + ' & ' + g + '’s invitation', go: 'Next: choose your look →', hint: 'You can change everything. Tap 👁 Preview any time to see it again.' });
+    else toast('Here’s your invitation! Next: pick a look and add your functions.');
     if (window.wtwTrack) wtwTrack('quickstart_done', true);
   };
   $('#qs-ai').onclick = function () { qsHide(); go(1); aiOpen(); };
