@@ -139,7 +139,11 @@
     return '<svg class="' + (cls || '') + '" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + s +
       '<circle cx="50" cy="50" r="7"/><circle cx="50" cy="50" r="45" stroke-dasharray="2 5"/></svg>';
   }
+  // painted frame arches (Codex image generation, assets/openings/arch-*.webp); the thin line arch stays as the fallback
+  var ARCH_ART = { royal: 'royal', ivory: 'ivory', destination: 'dest', marigold: 'marigold' };
   function arch() {
+    var k = ARCH_ART[W.theme];
+    if (k) return '<img class="arch-art a-' + k + '" src="' + AB + '/assets/openings/arch-' + k + '.webp" alt="" aria-hidden="true" decoding="async">';
     var outer = 'M24 900V330C24 210 110 150 170 118C205 98 225 70 230 20C235 70 255 98 290 118C350 150 436 210 436 330V900';
     var inner = 'M44 900V336C44 226 124 172 180 140C210 122 225 100 230 64C235 100 250 122 280 140C336 172 416 226 416 336V900';
     return '<svg class="arch" viewBox="0 0 460 900" fill="none" stroke="currentColor" aria-hidden="true">' +
@@ -187,7 +191,7 @@
   if (W.theme === 'temple' && W.music === 'raag' && !W.raag && !(T && T.track && T.track(templeId))) W.music = '';
   function heroArt() {
     if (PLAIN) return '';
-    if (W.theme === 'marigold') return toran();
+    if (W.theme === 'marigold') return arch();
     if (W.theme === 'temple' && T) return templeId === 'golden' ? toran() : bells();   // no bells at a gurdwara
     return arch();
   }
@@ -482,13 +486,29 @@
     ctx.font = '400 13px ' + cs.getPropertyValue('--sans'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText('✦  ' + u('scratch') + '  ✦', r.width / 2, r.height / 2);
     ctx.globalCompositeOperation = 'destination-out';
+    // painted foil (Codex image generation) replaces the plain gradient once it has loaded, if nobody has scratched yet
+    var FOIL = { royal: ['royal', '#4a0d16'], temple: ['royal', '#4a0d16'], marigold: ['marigold', '#fff'], ivory: ['ivory', '#6e3a40'], destination: ['dest', '#5a3a14'] }[W.theme];
+    if (FOIL) {
+      var fi = new Image(); fi.crossOrigin = 'anonymous'; fi.decoding = 'async';
+      fi.onload = function () {
+        if (moves || !c.isConnected) return;
+        ctx.globalCompositeOperation = 'source-over'; ctx.clearRect(0, 0, r.width, r.height);
+        var s = Math.max(r.width / fi.width, r.height / fi.height), w = fi.width * s, h = fi.height * s;
+        ctx.drawImage(fi, (r.width - w) / 2, (r.height - h) / 2, w, h);
+        ctx.fillStyle = FOIL[1]; ctx.shadowColor = FOIL[1] === '#fff' ? 'rgba(90,20,0,.55)' : 'rgba(255,255,255,.55)'; ctx.shadowOffsetY = FOIL[1] === '#fff' ? 1 : 1; ctx.shadowBlur = 2;
+        ctx.font = '500 13px ' + cs.getPropertyValue('--sans'); ctx.fillText('✦  ' + u('scratch') + '  ✦', r.width / 2, r.height / 2);
+        ctx.shadowColor = 'transparent'; ctx.globalCompositeOperation = 'destination-out';
+      };
+      fi.src = AB + '/assets/openings/foil-' + FOIL[0] + '.webp';
+    }
     function pt(e) { var b = c.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
     function scrape(e) {
       var p = pt(e); ctx.beginPath(); ctx.arc(p[0], p[1], 24, 0, Math.PI * 2); ctx.fill();
       if (++moves % 8 === 0 && cleared() > .45) done();
     }
     function cleared() {
-      var d = ctx.getImageData(0, 0, c.width, c.height).data, clear = 0, n = 0;
+      var d; try { d = ctx.getImageData(0, 0, c.width, c.height).data; } catch (e) { return moves > 40 ? 1 : 0; }
+      var clear = 0, n = 0;
       for (var j = 3; j < d.length; j += 64) { n++; if (d[j] < 30) clear++; }
       return clear / n;
     }
@@ -986,7 +1006,7 @@
         '<p class="gate-place" style="--i:4">' + esc(place) + '</p></div></div>' +
       '<div class="gate-doors">' + leaf('l') + leaf('r') + '<span class="gate-seam"></span></div>' + g.top +
       '<div class="gate-card">' + (guest ? '<p class="gate-dear">' + u('dear') + ' <b>' + esc(guest) + ',</b></p><p class="gate-inv">' + u('invited') + '</p>' : '<p class="gate-dear"><b>' + u('youreInvited') + '</b></p>') +
-        '<button class="gate-seal" type="button" aria-label="' + esc(u('openInvite')) + '"><b>' + esc(initialsEn.replace(/ /g, '')) + '</b></button>' +
+        '<button class="gate-seal art" type="button" aria-label="' + esc(u('openInvite')) + '"><b>' + esc(initialsEn.replace(/ /g, '')) + '</b></button>' +
         '<button class="gate-open" type="button">' + u('openInvite') + '</button></div>' +
       '<button class="gate-skip" type="button">' + u('skipIntro') + ' ›</button>' + dust(18);
     document.body.appendChild(el);

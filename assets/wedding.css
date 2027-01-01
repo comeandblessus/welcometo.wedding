@@ -940,3 +940,24 @@ body[data-theme=temple] .foot .walk-window::before{
   body[data-theme=temple] .walk-screen{transform:scaleX(.06)!important}
   body[data-theme=temple] .foot .walk-threshold{--sanctum-light:1!important}
 }
+
+/* ---------- painted details (Codex image generation, assets/openings/): wax seals, frame arches, brass diyas ---------- */
+.gate-seal.art{width:108px;height:108px;margin:.3rem 0 .15rem;border-radius:50%;background:center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 10px 12px rgba(0,0,0,.38));animation:sealGlow 2.6s ease-in-out infinite}
+.gate-seal.art b{display:block;max-width:56%;font:400 1.45rem/1 var(--script);letter-spacing:-.02em;white-space:nowrap;text-shadow:0 -1px 0 rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.28)}
+@keyframes sealGlow{50%{filter:drop-shadow(0 10px 12px rgba(0,0,0,.38)) drop-shadow(0 0 16px color-mix(in srgb,var(--seal) 60%,transparent))}}
+.g-royal .gate-seal.art{background-image:url(openings/seal-royal.webp)}.g-royal .gate-seal.art b{color:#e9c877}
+.g-marigold .gate-seal.art{background-image:url(openings/seal-marigold.webp)}.g-marigold .gate-seal.art b{color:#ffe1ee}
+.g-ivory .gate-seal.art{background-image:url(openings/seal-ivory.webp)}.g-ivory .gate-seal.art b{color:#9a5a62;text-shadow:0 1px 0 rgba(255,255,255,.6),0 -1px 0 rgba(90,30,40,.35)}
+.g-destination .gate-seal.art{background-image:url(openings/seal-dest.webp)}.g-destination .gate-seal.art b{color:#f0cf86}
+.hero-art .arch-art{height:clamp(640px,97%,900px);width:auto;max-width:100%;object-fit:contain;object-position:50% 0;margin-top:.5%;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.hero-art .arch-art.a-royal{opacity:.9}
+.hero-art .arch-art.a-ivory,.hero-art .arch-art.a-dest{opacity:.95}
+body.opening .hero-art .arch-art{animation:archIn 2.2s cubic-bezier(.2,.7,.2,1) .15s both}
+@keyframes archIn{from{opacity:0;transform:scale(1.04) translateY(-1%)}}
+.card-mode .hero-art .arch-art{height:97%}
+/* under a painted scene the hero is short: leave room for the arch's crown above the scratch card */
+body.scene-hero .hero:has(.arch-art){padding-top:clamp(8.5rem,30vw,11rem);padding-bottom:5rem}
+.diya{width:46px;height:31px;border-radius:0;background:url(openings/diya.webp) center bottom/contain no-repeat;box-shadow:none}
+.diya::before{bottom:17px}
+.diya::after{bottom:14px}
+@media (prefers-reduced-motion:reduce){.gate-seal.art{animation:none}body.opening .hero-art .arch-art{animation:none}}
