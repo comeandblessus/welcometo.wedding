@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var V = '20261231b';   // same as the ?v= on the theme files (bumped with them)
+  var V = '20261231c';   // same as the ?v= on the theme files (bumped with them)
   if (!('serviceWorker' in navigator) || !window.caches) return;
   var h = location.hostname;
   if (!(h === 'welcometo.wedding' || h === 'www.welcometo.wedding' || (window.WTW_SW_TEST && /^(localhost|127\.0\.0\.1)$/.test(h)))) return;
@@ -18,7 +18,7 @@
     if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return;
     var tall = innerHeight > innerWidth && innerWidth < 900, A = location.origin + '/assets/';
     var list = ['wedding.css?v=' + V, 'wedding.js?v=' + V, 'temple-fx.js?v=' + V, 'live-scene.js?v=' + V, 'temples.js', 'motion.js', 'raag.js',
-      'openings/temple-door.webp', 'temples/bell.webp', 'brand/logo.svg',
+      'openings/temple-door.webp', 'openings/env-body.webp', 'openings/env-flap.webp', 'openings/env-seal.webp', 'temples/bell.webp', 'brand/logo.svg',
       'openings/kedarnath-scene-tall.webp', 'openings/kedarnath-gate-tall.webp', 'temples/kedarnath-night-sm.webp'];
     // the builder's preview is a phone-shaped frame (tall art); a computer also shows the full-size art
     if (!tall) list.push('openings/kedarnath-scene-wide.webp', 'openings/kedarnath-gate-wide.webp', 'temples/kedarnath-night.webp');
