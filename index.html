@@ -70,6 +70,8 @@ section{padding:6rem 0}
 .nav .btn{min-height:40px;padding:.5rem 1.2rem;font-size:.72rem}
 @media (max-width:860px){.nav-links{display:none}}
 @media (max-width:560px){.nav-r{gap:.7rem}.nav-sites{letter-spacing:.1em;font-size:.68rem}}
+@media (max-width:430px){.nav .btn .nw{display:none}.nav .wrap{gap:.5rem}.nav-r{gap:.55rem}.nav .logo{gap:.45rem}.nav .logo b{font-size:1rem!important}.nav .btn{padding:.45rem .6rem!important;letter-spacing:.03em!important}}
+@media (max-width:370px){.nav-sites{display:none}}
 @media (max-width:480px){.logo svg,.logo img{width:30px;height:30px}.logo b{font-size:1.12rem;white-space:nowrap}.nav .btn{padding:.45rem .8rem;white-space:nowrap;letter-spacing:.06em;font-size:.68rem;overflow:visible}}
 
 /* hero */
@@ -297,7 +299,7 @@ footer a.mail{color:var(--maroon)}
 })();
 </script>
 </head>
-<body>
+<body data-wa-fab="Hi! I have a question about Welcome To Wedding.">
 
 <nav class="nav"><div class="wrap">
   <a class="logo" href="/" aria-label="Welcome To Wedding home">
@@ -305,7 +307,7 @@ footer a.mail{color:var(--maroon)}
     <b>Welcome <i>To</i> Wedding</b>
   </a>
   <div class="nav-links"><a href="#themes">Themes</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></div>
-  <div class="nav-r"><a class="nav-sites" href="/dashboard/" hidden>Sign in</a><a class="btn" href="/create/?signup=1">Create your site</a></div>
+  <div class="nav-r"><a class="nav-sites" href="/dashboard/" hidden>Sign in</a><a class="btn" href="/create/?signup=1">Create <span class="nw">your </span>site</a></div>
 </div></nav>
 
 <header class="hero"><div class="wrap">
@@ -457,14 +459,14 @@ footer a.mail{color:var(--maroon)}
     <details><summary>Is our site private?</summary><p>Wedding sites are hidden from Google, so only people with your link can find them.</p></details>
     <details><summary>How long does the site stay up?</summary><p>The free Lite Invitation stays live for 1 month. A ₹999 wedding website stays live for 1 year, and after that you can keep it for ₹499 a year. A specialized website stays live forever.</p></details>
   </div>
-  <p class="ask">Still have a question? Email us at <a href="mailto:comeandblessus@gmail.com">comeandblessus@gmail.com</a></p>
+  <p class="ask">Still have a question? <a data-wa="Hi! I have a question about Welcome To Wedding.">Chat with us on WhatsApp</a> (+1 (814) 549-3412) or email <a href="mailto:comeandblessus@gmail.com">comeandblessus@gmail.com</a></p>
 </div></section>
 
 <section id="start" class="cta"><div class="wrap">
   <p class="kicker">Start your site</p>
   <h2>Let your guests come and <em>bless</em> you</h2>
   <p class="lead">Design it yourself in the website builder and publish it in minutes. Want something one of a kind? Our specialist will design it with you.</p>
-  <div class="cta-row"><a class="btn gold" href="/create/?signup=1">Open website builder →</a><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website" data-spec>Specialized website</a></div>
+  <div class="cta-row"><a class="btn gold" href="/create/?signup=1">Open website builder →</a><a class="btn ghost" href="mailto:comeandblessus@gmail.com?subject=Specialized%20wedding%20website" data-spec>Specialized website</a><a class="btn ghost" data-wa="Hi! I need help creating my wedding website.">💬 Chat on WhatsApp</a></div>
   <p class="req-alt">Already have a site? <a href="/links/">Make personal guest links →</a></p>
 </div></section>
 
@@ -485,12 +487,12 @@ footer a.mail{color:var(--maroon)}
     </div>
     <p class="req-err" role="alert"></p>
     <button class="btn gold" type="submit">Open email with my details</button>
-    <p class="req-note">Your details open in your email app, ready to send to comeandblessus@gmail.com.</p>
+    <p class="req-note">Your details open in your email app, ready to send to comeandblessus@gmail.com. Prefer WhatsApp? <a data-wa="Hi! I would like a specialized wedding website.">Message us on WhatsApp</a>.</p>
   </form>
 </dialog>
 
 <footer><div class="wrap">
-  <span>© 2026 Welcome To Wedding · <a class="mail" href="mailto:comeandblessus@gmail.com">✉️ comeandblessus@gmail.com</a></span>
+  <span>© 2026 Welcome To Wedding · <a class="mail" href="mailto:comeandblessus@gmail.com">✉️ comeandblessus@gmail.com</a> · <a data-wa="Hi! I have a question about Welcome To Wedding.">💬 WhatsApp</a></span>
   <span><a href="/riddhi-yash/">Royal demo</a> · <a href="/ananya-kabir/">Marigold demo</a> · <a href="/sakshi-dev/">Ivory demo</a> · <a href="/lakshmi-karthik/">Temple demo</a> · <a href="/links/">Guest links</a><span class="foot-sites" hidden> · <a href="/dashboard/">Your sites</a></span> · <a href="/contact/">Contact us</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></span>
 </div></footer>
 
@@ -560,6 +562,7 @@ footer a.mail{color:var(--maroon)}
     .catch(function(){});
 })();
 </script>
+<script src="/assets/help.js?v=20261231b" defer></script>
 <script src="/assets/ads.js" defer></script>
 <script>
 /* the live demo in the phone is ~1 MB of temple paintings: start it only after this page has loaded and the phone is

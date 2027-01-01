@@ -32,6 +32,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .steps button b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:.7rem;margin-right:.35rem;font-weight:500}
 .steps button[aria-current=step]{background:var(--maroon);color:#fbefd9}
 .steps button.done b{background:var(--gold);border-color:var(--gold);color:#fff}
+.help-wa{flex:none;display:inline-flex;align-items:center;gap:.35rem;min-height:40px;padding:0 .8rem 0 .6rem;border-radius:99px;border:1px solid #1f9e55;color:#17804a;background:#fff;font:500 .8rem var(--sans);text-decoration:none;white-space:nowrap;margin-left:.4rem}
+.help-wa:hover{background:#eefaf2}.help-wa svg{width:18px;height:18px}
+.help-line{margin:2rem 0 0;padding:.9rem 1rem;border:1px dashed var(--line);border-radius:14px;font-size:.88rem;color:var(--muted,#6b5b55);display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.help-line a{color:#17804a;font-weight:500}
 .acct{flex:none;display:flex;align-items:center;margin-left:.4rem;min-height:40px}
 .acct .who{display:flex;align-items:center;gap:.45rem;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.2rem .7rem .2rem .2rem;cursor:pointer;font-size:.82rem;min-height:40px;max-width:220px}
 .acct .who img,.acct .who .av{width:32px;height:32px;border-radius:50%;flex:none;object-fit:cover;background:var(--gold);color:#fff;display:grid;place-items:center;font-weight:500}
@@ -75,7 +79,7 @@ dialog.ai{width:min(600px,calc(100vw - 24px));max-height:calc(100vh - 32px)}
 .site-row small{color:var(--muted);font-size:.78rem}
 .site-row .acts{display:flex;gap:.3rem;align-items:center}
 .sites-act{display:flex;gap:.5rem;flex-wrap:wrap}
-@media (max-width:520px){.acct .who span{display:none}.acct .who{padding:.2rem}}
+@media (max-width:520px){.acct .who span{display:none}.acct .who{padding:.2rem}.help-wa{width:38px;min-height:38px;height:38px;padding:0;justify-content:center;margin-left:.15rem}.top{gap:.45rem}.steps{gap:0!important}.steps button{min-width:31px!important;padding:.2rem!important}.acct{margin-left:.2rem}.help-wa span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 .app{display:grid;grid-template-columns:minmax(380px,520px) 1fr;min-height:calc(100% - 64px)}
 .panel{padding:1.6rem max(16px,1.6rem) 7rem;border-right:1px solid var(--line);background:var(--bg)}
 .step{display:none;animation:in .4s ease}
@@ -270,6 +274,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <header class="top">
   <a class="logo" href="/" aria-label="Welcome To Wedding home"><img src="/assets/brand/logo.svg" alt="" width="32" height="32"><b>Welcome <i>To</i> Wedding</b></a>
   <nav class="steps" id="steps" aria-label="Steps"></nav>
+  <a class="help-wa wa-help" data-wa="Hi! I need help creating my wedding website." aria-label="Need help? Chat with us on WhatsApp" title="Need help? Chat with us on WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.3 14.7L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7c-1.5 0-2.9-.4-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A7.9 7.9 0 1 1 12 19.9zm4.4-5.9c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.2-2.8c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.7 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.6-.5z"/></svg><span>Need help?</span></a>
   <div class="acct" id="acct" hidden></div>
 </header>
 <dialog class="sites gate" id="gate" aria-labelledby="gate-h"><div class="sites-in"><div class="sites-top"><h2 id="gate-h">Create your free account</h2><button class="linkbtn" type="button" id="gate-x" aria-label="Close">✕</button></div><p style="margin:0" id="gate-p">Your site is saved to your Google account, so only you can change it, and you can keep editing from any phone or laptop.</p><div id="gate-btn" style="min-height:44px;display:flex;justify-content:center;margin:.4rem 0"></div><p class="note" style="margin:0;font-size:.78rem">We only receive your name, email and photo from Google. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a> · <a href="/terms/" target="_blank" rel="noopener">Terms</a></p></div></dialog>
@@ -415,6 +420,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
       <div id="hosts"></div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
+    <p class="help-line"><span>Stuck, or not sure what to fill in?</span> <a class="wa-help" data-wa="Hi! I need help creating my wedding website.">Chat with us on WhatsApp →</a> <span>A real person will help you finish your site.</span></p>
   </main>
 
   <aside class="stage" id="stage" aria-label="Live preview">
@@ -434,6 +440,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="/assets/temples.js"></script>
 <script src="/assets/metrics.js" defer></script>
+<script src="/assets/help.js?v=20261231b" defer></script>
 <script src="/assets/ads.js" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
@@ -701,6 +708,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
     $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
     $('#panel').scrollTop = 0; scrollTo({ top: 0, behavior: 'smooth' });
+    document.querySelectorAll('.wa-help').forEach(function (a) { if (window.wtwWa) a.href = wtwWa("Hi! I need help creating my wedding website. I'm on the " + STEPS[cur][1] + ' step.'); });
     if (STEPS[cur][0] === 'publish') { checklist(); hosts(); if (!customer() && window.wtwGoal) wtwGoal('publish_step_reached', {}, true); }
     $('#mb-back').hidden = cur === 0;
     var last = cur === STEPS.length - 1;
@@ -1306,7 +1314,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
             if (btn) btn.textContent = 'Confirming payment…';
             authed('pay/verify', { slug: slug, razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature })
               .then(function () { if (S.hosted) S.hosted.paid = true; changed(true); toast('Payment received. Publishing your site…'); if (window.wtwTrack) wtwTrack('paid'); if (window.wtwGoal) wtwGoal('purchase', { value: o.amount / 100, currency: o.currency || 'INR', transaction_id: r.razorpay_payment_id, items: [{ item_id: 'publish', item_name: 'Publish wedding site', price: o.amount / 100, quantity: 1 }] }); resolve(true); })
-              .catch(function (e) { reset(); toast(e.message + ' If money was taken, email comeandblessus@gmail.com and we will sort it out.'); resolve(false); });
+              .catch(function (e) { reset(); toast(e.message + ' If money was taken, WhatsApp us on +1 (814) 549-3412 or email comeandblessus@gmail.com and we will sort it out.'); resolve(false); });
           },
           modal: { ondismiss: function () { reset(); toast('Payment cancelled. Your site is saved; publish whenever you are ready.'); resolve(false); } }
         });

@@ -9,6 +9,7 @@
  *   publish_step_reached   reached the Publish step                                    once per browser
  *   checkout_started       the Razorpay payment window opened (amount)
  *   free_site_published    a site went live without a payment (Lite, free account, full coupon)
+ *   whatsapp_chat          tapped a "Chat on WhatsApp" button
  *   purchase               the server verified a payment (amount, Razorpay payment ID); once per payment ID, ever
  * Nothing personal is sent: no names, emails, phone numbers or wedding details. Page addresses are cleaned first
  * (guest names in ?to=, passcodes in #k= and everything else are dropped; only theme/temple/dest and ad-click IDs stay).
@@ -27,6 +28,7 @@
       publish_step_reached: '',
       checkout_started: '',
       free_site_published: '',
+      whatsapp_chat: '',
       purchase: '-1J_CIPWq9AdELCJ8LpF'   // 'Purchase' conversion
     }
   };
