@@ -18,6 +18,7 @@
     return '';
   }
   function supported() {
+    if (canFast()) return 'mp4';
     var c = document.createElement('canvas'); if (!c.captureStream) return '';
     var t = pickType(); return t ? (/mp4/.test(t) ? 'mp4' : 'webm') : '';
   }
@@ -328,10 +329,124 @@
     };
   }
 
-  /* ---------- recording ---------- */
+  /* ---------- making the file ---------- */
   var job = null;
   function cancel() { if (job) { job.stop = true; if (job.finish) job.finish(); } }
+  function abortErr() { var e = new Error('cancelled'); e.cancelled = true; return e; }
+  // make(): encoded frame by frame, off screen and faster than real time, where the browser can (WebCodecs);
+  // otherwise played once on a hidden canvas and recorded as it plays (MediaRecorder). onProgress(p, mode): mode 'fast' or 'live'
+  function canFast() { return !!(window.VideoEncoder && window.VideoFrame && window.EncodedVideoChunk); }
   function make(cfg, o) {
+    o = o || {};
+    if (!canFast() || (o.music && !window.AudioEncoder)) return live(cfg, o);   // no AAC encoder: the recorder adds the music instead
+    return fast(cfg, o).then(null, function (e) {
+      if (e && e.cancelled) throw e;
+      if (window.console) console.warn('wtwVideo: fast path failed, recording instead', e);
+      return live(cfg, o);
+    });
+  }
+
+  var MUXER = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.js', muxP = null;
+  function loadMuxer() {
+    if (window.Mp4Muxer) return Promise.resolve();
+    if (muxP) return muxP;
+    muxP = new Promise(function (ok, no) {
+      var sc = document.createElement('script'); sc.src = MUXER; sc.crossOrigin = 'anonymous';
+      sc.integrity = 'sha384-SujebcgqCNlLMRSnVkLD+3eWOzsxobv30Bct+0lV+fc1EHHEuvcePwmDgMzpnptj';
+      sc.onload = function () { window.Mp4Muxer ? ok() : no(new Error('muxer')); }; sc.onerror = function () { muxP = null; no(new Error('muxer')); };
+      document.head.appendChild(sc);
+    });
+    return muxP;
+  }
+  var BITRATE = 3.5e6, RATE = 48000;
+  function pickVideo() {
+    var cs = ['avc1.640028', 'avc1.4d0028', 'avc1.42001f', 'avc1.42e01e'], i = 0;
+    function next() {
+      if (i >= cs.length) return Promise.resolve('');
+      var c = cs[i++];
+      return VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: BITRATE, framerate: FPS, avc: { format: 'avc' } })
+        .then(function (r) { return r && r.supported ? c : next(); }, next);
+    }
+    return next();
+  }
+  function pickAudio() {
+    if (!window.AudioEncoder || !window.AudioData) return Promise.resolve(false);
+    return AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 128000 })
+      .then(function (r) { return !!(r && r.supported); }, function () { return false; });
+  }
+  // the whole soundtrack, faded in and out, rendered ahead of time (no speakers, no autoplay rules)
+  function soundtrack(url, D) {
+    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (!url || !OAC) return Promise.resolve(null);
+    var len = Math.ceil(D * RATE), oc = new OAC(2, len, RATE);
+    return within(fetch(url).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }), 15000)
+      .then(function (b) { if (!b) throw 0; return new Promise(function (ok, no) { var p = oc.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no); }); })
+      .then(function (buf) {
+        var src = oc.createBufferSource(), g = oc.createGain();
+        src.buffer = buf; src.loop = buf.duration < D + 1; src.connect(g); g.connect(oc.destination);
+        g.gain.setValueAtTime(0, 0); g.gain.linearRampToValueAtTime(.9, 1.2); g.gain.setValueAtTime(.9, Math.max(1.3, D - 2.4)); g.gain.linearRampToValueAtTime(0, D);
+        src.start(0);
+        return oc.startRendering();
+      }).then(null, function () { return null; });
+  }
+  function fast(cfg, o) {
+    var lk = look(cfg), pl = plan(cfg), me = job = { stop: false }, prog = o.onProgress || function () {};
+    var canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    prog(0, 'fast');
+    return Promise.all([loadMuxer(), pickVideo(), o.music ? pickAudio() : false]).then(function (r) {
+      if (!r[1]) throw new Error('no H.264 encoder');
+      if (o.music && !r[2]) throw new Error('no AAC encoder');
+      return Promise.all([prepare(cfg, lk, null, ''), o.music ? soundtrack(o.music, pl.D) : null]).then(function (x) { return { codec: r[1], res: x[0], snd: x[1] }; });
+    }).then(function (x) {
+      if (me.stop) throw abortErr();
+      var draw = renderer(ctx, cfg, lk, pl, x.res, o.link), err = null;
+      var muxer = new Mp4Muxer.Muxer({
+        target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
+        video: { codec: 'avc', width: W, height: H, frameRate: FPS },
+        audio: x.snd ? { codec: 'aac', numberOfChannels: 2, sampleRate: RATE } : undefined
+      });
+      var venc = new VideoEncoder({ output: function (c, m) { muxer.addVideoChunk(c, m); }, error: function (e) { err = e; } });
+      venc.configure({ codec: x.codec, width: W, height: H, bitrate: BITRATE, framerate: FPS, avc: { format: 'avc' } });
+      var N = Math.ceil(pl.D * FPS), i = 0;
+      me.finish = function () { try { venc.close(); } catch (e) {} };
+      return new Promise(function (ok, no) {
+        (function step() {
+          if (me.stop) return no(abortErr());
+          if (err) return no(err);
+          var until = performance.now() + 24;
+          while (i < N && performance.now() < until && venc.encodeQueueSize < 6) {
+            draw(i / FPS);
+            var f = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / FPS), duration: Math.round(1e6 / FPS) });
+            venc.encode(f, { keyFrame: i % (FPS * 2) === 0 }); f.close(); i++;
+          }
+          prog(.92 * i / N, 'fast');
+          if (i < N) setTimeout(step, venc.encodeQueueSize >= 6 ? 4 : 0); else ok();
+        })();
+      }).then(function () { return venc.flush(); }).then(function () {
+        venc.close();
+        if (!x.snd) return;
+        var aerr = null, aenc = new AudioEncoder({ output: function (c, m) { muxer.addAudioChunk(c, m); }, error: function (e) { aerr = e; } });
+        aenc.configure({ codec: 'mp4a.40.2', sampleRate: RATE, numberOfChannels: 2, bitrate: 128000 });
+        var L = x.snd.getChannelData(0), R = x.snd.numberOfChannels > 1 ? x.snd.getChannelData(1) : L, len = L.length, B = 4800;
+        for (var off = 0; off < len; off += B) {
+          var n = Math.min(B, len - off), d = new Float32Array(n * 2);
+          d.set(L.subarray(off, off + n), 0); d.set(R.subarray(off, off + n), n);
+          var ad = new AudioData({ format: 'f32-planar', sampleRate: RATE, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(off / RATE * 1e6), data: d });
+          aenc.encode(ad); ad.close();
+        }
+        return aenc.flush().then(function () { aenc.close(); if (aerr) throw aerr; });
+      }).then(function () {
+        if (me.stop) throw abortErr();
+        muxer.finalize();
+        if (job === me) job = null;
+        prog(1, 'fast');
+        return { blob: new Blob([muxer.target.buffer], { type: 'video/mp4' }), ext: 'mp4', seconds: Math.round(pl.D), music: o.music ? !!x.snd : null, mode: 'fast' };
+      });
+    }).then(null, function (e) { if (job === me) job = null; throw e; });
+  }
+
+  function live(cfg, o) {
     o = o || {};
     var type = pickType();
     if (!type) return Promise.reject(new Error('unsupported'));
@@ -339,6 +454,7 @@
     if (ac && ac.resume) { var rp = ac.resume(); if (rp && rp.catch) rp.catch(function () {}); }
     var canvas = o.canvas || document.createElement('canvas'); canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d'), lk = look(cfg), pl = plan(cfg), me = job = { stop: false };
+    if (o.onProgress) o.onProgress(0, 'live');
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
     function abort() { var e = new Error('cancelled'); e.cancelled = true; return e; }
     function done() { if (ac && ac.close && ac.state !== 'closed') ac.close().catch(function () {}); ac = null; if (job === me) job = null; }
@@ -365,14 +481,14 @@
           done();
           if (me.stop) return reject(abort());
           var mime = (rec.mimeType || type).split(';')[0];
-          resolve({ blob: new Blob(chunks, { type: mime }), ext: /mp4/.test(mime) ? 'mp4' : 'webm', seconds: Math.round(pl.D), music: res.musicWanted ? hadAudio : null });
+          resolve({ blob: new Blob(chunks, { type: mime }), ext: /mp4/.test(mime) ? 'mp4' : 'webm', seconds: Math.round(pl.D), music: res.musicWanted ? hadAudio : null, mode: 'live' });
         };
         rec.onerror = function (e) { done(); reject(e.error || new Error('recording failed')); };
         function frame() {
           if (me.stop) return;
           var t = (performance.now() - t0) / 1000;
           draw(Math.min(t, pl.D));
-          if (o.onProgress) o.onProgress(Math.min(1, t / pl.D));
+          if (o.onProgress) o.onProgress(Math.min(1, t / pl.D), 'live');
           if (t >= pl.D + .2) { me.finish(); return; }
           me.raf = requestAnimationFrame(frame);
         }
@@ -394,5 +510,5 @@
     return prepare(cfg, lk, null, '').then(function (res) { renderer(canvas.getContext('2d'), cfg, lk, pl, res, canvas.dataset.link || '')(t == null ? 3 : t); return pl.D; });
   }
 
-  window.wtwVideo = { supported: supported, make: make, cancel: cancel, still: still, plan: function (cfg) { return plan(cfg).D; } };
+  window.wtwVideo = { supported: supported, make: make, fast: fast, live: live, cancel: cancel, still: still, plan: function (cfg) { return plan(cfg).D; } };
 })();

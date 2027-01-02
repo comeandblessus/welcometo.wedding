@@ -278,6 +278,11 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
 .vid-dlg .sites-in{gap:.7rem;padding:1rem 1.1rem 1.2rem}
 .vid-frame{position:relative;margin:0 auto;height:min(62dvh,560px);aspect-ratio:9/16;max-width:100%;border-radius:14px;overflow:hidden;background:#140406;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
 .vid-frame canvas,.vid-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#140406}
+.vid-making{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:.5rem;background:radial-gradient(circle at 50% 42%,#6b1622,#2c060c 78%);color:#f6e7c8;text-align:center}
+.vid-making b{font:500 2.4rem/1 var(--serif,Georgia,serif);color:#f3d58a}.vid-making small{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+.vid-seal{width:84px;height:84px;border-radius:50%;border:3px solid rgba(243,213,138,.25);border-top-color:#f3d58a;animation:vidspin 1s linear infinite;margin-bottom:.4rem}
+@keyframes vidspin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.vid-seal{animation-duration:3s}}
 .vid-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.vid-bar i{display:block;height:100%;width:0;background:var(--gold,#c8962e);transition:width .25s linear}
 .vid-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vid-acts .btn{min-height:46px;flex:1 1 9rem;justify-content:center;text-align:center}
 #vid-share{background:#1f9e55;border-color:#1f9e55;color:#fff}
@@ -401,7 +406,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 </form></dialog>
 <dialog class="sites vid-dlg" id="vid-dlg" aria-labelledby="vid-h"><div class="sites-in">
   <div class="sites-top"><h2 id="vid-h">Making your video</h2><button class="linkbtn" type="button" id="vid-x" aria-label="Close">✕</button></div>
-  <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-label="Your invitation video"></canvas><video id="vid-out" playsinline controls hidden></video></div>
+  <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-hidden="true"></canvas><div class="vid-making" id="vid-making"><span class="vid-seal" aria-hidden="true"></span><b id="vid-pc">0%</b><small>Making your video</small></div><video id="vid-out" playsinline controls hidden></video></div>
   <div class="vid-bar" id="vid-bar"><i id="vid-p"></i></div>
   <p class="note" id="vid-st" role="status" style="margin:0">Getting your look ready…</p>
   <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
@@ -567,7 +572,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 <script src="/assets/metrics.js" defer></script>
 <script src="/assets/help.js?v=20261231h" defer></script>
 <script src="/assets/ads.js" defer></script>
-<script src="/assets/video.js?v=20270101a" defer></script>
+<script src="/assets/video.js?v=20270101b" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
 (function () {
@@ -1682,7 +1687,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     b.onclick = function () { var u = location.origin + '/create/' + location.search; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied. Paste it in Chrome or Safari.'); }, function () { toast(u); }); };
   }
   /* ---------- invitation video: drawn and recorded in this browser by /assets/video.js; nothing is uploaded ---------- */
-  var vidURL = '', vidBlob = null, vidExt = 'mp4';
+  var vidURL = '', vidBlob = null, vidExt = 'mp4', vidMode = '';
   function siteLink() {
     var d = cleanDomain(S.domain);
     if (d && S.hosted && S.hosted.live) return d;
@@ -1712,20 +1717,21 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     if (!window.wtwVideo || !wtwVideo.supported()) return;
     var dlg = $('#vid-dlg'), cfg = toWedding(S);
     if (vidURL) { URL.revokeObjectURL(vidURL); vidURL = ''; vidBlob = null; }
-    $('#vid-h').textContent = 'Making your video'; $('#vid-out').hidden = true; $('#vid-out').removeAttribute('src'); $('#vid-cv').hidden = false;
+    $('#vid-h').textContent = 'Making your video'; $('#vid-out').hidden = true; $('#vid-out').removeAttribute('src'); $('#vid-making').hidden = false; $('#vid-pc').textContent = '0%';
     $('#vid-acts').hidden = true; $('#vid-bar').hidden = false; $('#vid-p').style.width = '0';
     $('#vid-st').textContent = 'Getting your look ready…';
     if (!dlg.open) dlg.showModal();
     var secs = Math.round(wtwVideo.plan(cfg));
     wtwVideo.make(cfg, {
       canvas: $('#vid-cv'), music: vidMusic(), link: siteLink(),
-      onProgress: function (p) {
-        $('#vid-p').style.width = (p * 100).toFixed(1) + '%';
-        $('#vid-st').textContent = 'Recording: it plays once, about ' + secs + ' seconds. Please keep this screen open.';
+      onProgress: function (p, mode) {
+        vidMode = mode;
+        $('#vid-p').style.width = (p * 100).toFixed(1) + '%'; $('#vid-pc').textContent = Math.round(p * 100) + '%';
+        $('#vid-st').textContent = mode === 'live' ? 'This takes about ' + secs + ' seconds on this browser. Please keep this screen open.' : 'Usually ready in a few seconds.';
       }
     }).then(function (r) {
       vidBlob = r.blob; vidExt = r.ext; vidURL = URL.createObjectURL(r.blob);
-      var v = $('#vid-out'); v.src = vidURL; v.hidden = false; $('#vid-cv').hidden = true; $('#vid-bar').hidden = true;
+      var v = $('#vid-out'); v.src = vidURL; v.hidden = false; $('#vid-making').hidden = true; $('#vid-bar').hidden = true;
       $('#vid-h').textContent = 'Your video is ready';
       var name = (toWedding(S).slug || 'our-wedding') + '-invitation.' + r.ext, file = null;
       try { file = new File([r.blob], name, { type: r.blob.type }); } catch (e) {}
@@ -1738,7 +1744,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       $('#vid-st').textContent = (r.music === false ? 'We couldn’t add that music, so this video is silent. ' : '') +
         (share ? 'Share it straight to WhatsApp, or save it to your phone.' : 'Save it, then send it on WhatsApp or post it to your Status.') +
         (r.ext === 'webm' ? ' This browser made a WebM file; for WhatsApp, make it in Chrome or Safari.' : '');
-      if (window.wtwTrack) wtwTrack('video_made');
+      if (window.wtwTrack) wtwTrack(r.mode === 'live' ? 'video_made_live' : 'video_made');
     }, function (e) {
       if (e && e.cancelled) return;
       $('#vid-bar').hidden = true;
@@ -1751,7 +1757,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   $('#vid-x').onclick = function () { vidStop(); $('#vid-dlg').close(); };
   $('#vid-dlg').addEventListener('close', vidStop);
   document.addEventListener('visibilitychange', function () {   // a hidden tab stops drawing, so the recording would freeze
-    if (document.hidden && $('#vid-dlg').open && $('#vid-acts').hidden && !$('#vid-bar').hidden) {
+    if (document.hidden && vidMode === 'live' && $('#vid-dlg').open && $('#vid-acts').hidden && !$('#vid-bar').hidden) {
       vidStop(); $('#vid-bar').hidden = true; $('#vid-st').textContent = 'The video stopped because the screen was left. Tap “Make it again” and keep this screen open.';
       $('#vid-acts').hidden = false; $('#vid-share').hidden = true; $('#vid-save').hidden = true;
     }
