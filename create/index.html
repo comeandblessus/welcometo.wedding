@@ -275,6 +275,8 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 .new-pill{display:inline-block;vertical-align:middle;margin-left:.35rem;padding:.1rem .5rem;border-radius:99px;background:var(--maroon);color:#fff;font:500 .62rem/1.5 var(--sans);letter-spacing:.08em;text-transform:uppercase}
 .vid-desc{margin:0 0 .8rem;color:var(--muted);font-size:.92rem;line-height:1.55}
 .vid-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.vid-ready{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin:0 0 .8rem;padding:.7rem .8rem;border-radius:12px;background:#f1f8f2;border:1px solid #cfe3d3;color:#2e6b3c;font-size:.9rem}
+.vid-ready .btn{min-height:44px}
 .vid-song{margin:0 0 .8rem;font-size:.85rem;color:var(--muted)}.vid-song b{font-weight:500;color:var(--ink)}
 #vid-make{min-height:44px}
 dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
@@ -578,6 +580,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
         <p class="vid-desc">A short video of your invitation for WhatsApp, Status and Instagram: your names, date and functions in your look.</p>
         <p class="vid-lock" id="vid-lock" hidden>Complimentary with your website. Download it once your website is paid for.</p>
         <p class="vid-song" id="vid-song"></p>
+        <div class="vid-ready" id="vid-ready" hidden><span>✓ Your video is ready, without the watermark.</span><button class="btn gold sm" type="button" id="vid-get">⬇ Download my video</button></div>
         <div class="vid-row"><button class="btn gold sm" type="button" id="vid-make">🎬 Make my video</button></div>
         <p class="note" id="vid-tip" style="margin:.7rem 0 0" hidden></p>
       </div>
@@ -609,7 +612,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 <script src="/assets/metrics.js" defer></script>
 <script src="/assets/help.js?v=20261231h" defer></script>
 <script src="/assets/ads.js" defer></script>
-<script src="/assets/video.js?v=20270102c" defer></script>
+<script src="/assets/video.js?v=20270102d" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
 (function () {
@@ -1796,7 +1799,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
           handler: function (r) {
             if (btn) btn.textContent = 'Confirming payment…';
             authed('pay/verify', { slug: slug, razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature })
-              .then(function () { if (S.hosted) S.hosted.paid = true; changed(true); toast('Payment received. Publishing your site…'); if (window.wtwTrack) wtwTrack('paid'); if (window.wtwGoal) wtwGoal('purchase', { value: o.amount / 100, currency: o.currency || 'INR', transaction_id: r.razorpay_payment_id, items: [{ item_id: 'publish', item_name: 'Publish wedding site', price: o.amount / 100, quantity: 1 }] }); resolve(true); })
+              .then(function () { if (S.hosted) S.hosted.paid = true; changed(true); toast('Payment received. Publishing your site…'); if (S.vid) setTimeout(vidUI, 0); if (window.wtwTrack) wtwTrack('paid'); if (window.wtwGoal) wtwGoal('purchase', { value: o.amount / 100, currency: o.currency || 'INR', transaction_id: r.razorpay_payment_id, items: [{ item_id: 'publish', item_name: 'Publish wedding site', price: o.amount / 100, quantity: 1 }] }); resolve(true); })
               .catch(function (e) { reset(); toast(e.message + ' If money was taken, WhatsApp us on +1 (814) 549-3412 or email comeandblessus@gmail.com and we will sort it out.'); resolve(false); });
           },
           modal: { ondismiss: function () { reset(); toast('Payment cancelled. Your site is saved; publish whenever you are ready.'); resolve(false); } }
@@ -1915,6 +1918,10 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var song = S.music === 'upload' && (audioFile || S.musicUrl) ? (S.musicName || 'your song') : /^lib:/.test(S.music || '') && SONGS[S.music.slice(4)] ? SONGS[S.music.slice(4)].name : '';
     $('#vid-song').innerHTML = song ? '♪ Music: <b>' + esc(song) + '</b>, the same as your site.' : '♪ No music: your site has none. Pick one on the Theme step and the video plays it too.';
     $('#vid-make').disabled = false;
+    var ready = !!S.vid && !!(S.hosted && S.hosted.paid);
+    $('#vid-ready').hidden = !ready;
+    $('#vid-make').textContent = ready || S.vid ? '🎬 Make a new video' : '🎬 Make my video';
+    $('#vid-make').classList.toggle('ghost', ready); $('#vid-make').classList.toggle('gold', !ready);
     var tip = !siteLink() ? 'Tip: publish first and your site’s address is shown at the end of the video.' : '';
     $('#vid-tip').textContent = tip; $('#vid-tip').hidden = !tip;
   }
@@ -1943,12 +1950,13 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   function vidShow(d, note) {
     clearInterval(vidTick);
     var paid = !d.preview, v = $('#vid-out');
+    v.onloadedmetadata = function () { v.onloadedmetadata = null; try { v.currentTime = 1; } catch (e) {} };   // the first second fades in from black: show the painting instead
     v.src = d.view; v.hidden = false; $('#vid-making').hidden = true; $('#vid-bar').hidden = true;
     v.classList.toggle('locked', !paid); v.oncontextmenu = paid ? null : function (e) { e.preventDefault(); };
     if (!paid) {
       $('#vid-share').hidden = true; $('#vid-save').hidden = true; $('#vid-unlock').hidden = false; $('#vid-acts').hidden = false;
       $('#vid-h').textContent = 'Here’s your video preview';
-      $('#vid-st').textContent = (note || '') + 'This video comes complimentary with your website. To download it, complete the payment for your website' + (PRICE ? ' (one-time ₹' + PRICE + ')' : '') + ', then tap “Make my video” again.';
+      $('#vid-st').textContent = (note || '') + 'This video comes complimentary with your website. Complete the payment for your website' + (PRICE ? ' (one-time ₹' + PRICE + ')' : '') + ' and this same video is ready to download, without the watermark.';
       if (window.wtwTrack) wtwTrack('video_preview');
       return;
     }
@@ -1970,20 +1978,40 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     $('#vid-st').textContent = 'Making your video on our server. It takes about 30 seconds.';
     vidProgress(t0, 40000);
     return authed('video', { cfg: vidServerCfg(cfg), music: music, slug: (S.hosted && S.hosted.slug) || '', link: siteLink(), name: cfg.slug }).then(function (job) {
-      return new Promise(function (ok, no) {
-        (function poll() {
-          if (my !== vidJob) return no(Object.assign(new Error('cancelled'), { cancelled: true }));
-          if (Date.now() - t0 > 240000) return no(new Error('timeout'));
-          authed('video/status', { id: job.id }).then(function (d) {
-            if (my !== vidJob) return;
-            if (d.status === 'done') return ok(d);
-            if (d.status === 'failed') return no(new Error('failed'));
-            setTimeout(poll, 2500);
-          }, function (e) { if (e.status && e.status < 500) no(e); else setTimeout(poll, 4000); });
-        })();
-      });
+      S.vid = job.id; changed();   // this draft's video: unlocked for download once the site is paid for
+      return vidPoll(job.id, my, t0);
     }).then(function (d) {
       vidShow(d, wantMusic && !music ? 'Your own song goes into the video once your site is published. ' : d.music === 'failed' ? 'We couldn’t add the music, so this video is silent. ' : '');
+      vidUI();
+    });
+  }
+  function vidPoll(id, my, t0) {   // ask the server until the video is made (or it fails, or 4 minutes pass)
+    return new Promise(function (ok, no) {
+      (function poll() {
+        if (my !== vidJob) return no(Object.assign(new Error('cancelled'), { cancelled: true }));
+        if (Date.now() - t0 > 240000) return no(new Error('timeout'));
+        authed('video/status', { id: id, slug: (S.hosted && S.hosted.slug) || '' }).then(function (d) {
+          if (my !== vidJob) return;
+          if (d.status === 'done') return ok(d);
+          if (d.status === 'failed') return no(new Error('failed'));
+          setTimeout(poll, 2500);
+        }, function (e) { if (e.status && e.status < 500) no(e); else setTimeout(poll, 4000); });
+      })();
+    });
+  }
+  // after paying: the same video, now without the watermark, ready to save
+  function vidOpen() {
+    if (!S.vid) return;
+    if (needAuth(vidOpen, false, ['Sign in to get your video', 'Sign in with the account you made your video with.'])) return;
+    var dlg = $('#vid-dlg'), my = ++vidJob;
+    $('#vid-h').textContent = 'Your video'; $('#vid-out').hidden = true; $('#vid-making').hidden = false; $('#vid-pc').textContent = '';
+    $('#vid-acts').hidden = true; $('#vid-unlock').hidden = true; $('#vid-bar').hidden = true; $('#vid-st').textContent = 'Getting your video…';
+    if (!dlg.open) dlg.showModal();
+    vidPoll(S.vid, my, Date.now()).then(function (d) { vidShow(d); }, function (e) {
+      if (e && e.cancelled) return;
+      $('#vid-making').hidden = true;
+      $('#vid-st').textContent = e && e.status === 404 ? 'That video has expired (videos are kept for 30 days). Tap “Make my video” to make a new one.' : 'Sorry, we couldn’t get your video just now. Please try again.';
+      if (e && e.status === 404) { S.vid = ''; changed(); vidUI(); }
     });
   }
   function vidMake() {
@@ -2049,6 +2077,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     });
   }
   $('#vid-make').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
+  $('#vid-get').onclick = function () { if (window.wtwTrack) wtwTrack('video_unlocked_open'); vidOpen(); };
   $('#vid-unlock').onclick = function () {
     if (window.wtwTrack) wtwTrack('video_unlock');
     $('#vid-dlg').close(); go(STEPS.length - 1); setTimeout(function () { fixIt('publish'); }, 60);

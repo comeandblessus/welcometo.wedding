@@ -26,7 +26,8 @@
 //   POST /pay/webhook                      Razorpay webhook (payment.captured / order.paid), signed with RAZORPAY_WEBHOOK_SECRET
 //   POST /video {session, cfg, music?, slug?, link?, name?}   signed-in: start an invitation video on the video server (wtw-video), 10/day;
 //                                          a paid site (or a free account) gets the clean video, anything else the watermarked preview
-//   POST /video/status {session, id}       queued | rendering | done (with short-lived view and download links) | failed
+//   POST /video/status {session, id, slug?}  queued | rendering | done | failed. Done: a short-lived link to watch; once the account's site
+//                                          (slug) is paid, the clean copy with a download link, otherwise the watermarked preview
 //
 // The owner token is created on first publish and returned once; only its SHA-256 is stored.
 import crypto from 'node:crypto';
@@ -706,9 +707,10 @@ async function videoStart(b) {
   const link = /^[a-z0-9.-]{3,80}$/.test(b.link || '') ? b.link : '';
   const name = (String(b.name || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60) || 'our-wedding') + '-invitation.mp4';
   const id = crypto.randomBytes(16).toString('hex');
-  await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: `videos/jobs/${id}.json`, Body: JSON.stringify({ cfg, preview: !paid, link, music }), ContentType: 'application/json' }));
+  // unpaid: one drawing, two files: the watermarked preview to watch now, and the clean copy, locked until they pay
+  await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: `videos/jobs/${id}.json`, Body: JSON.stringify({ cfg, preview: !paid, twin: !paid, link, music }), ContentType: 'application/json' }));
   await ddb.send(new PutItemCommand({ TableName: TABLE, Item: {
-    pk: S('VIDJOB#' + id), sk: S('META'), owner: S(sub), status: S('queued'), preview: { BOOL: !paid }, name: S(name), at: S(new Date().toISOString()),
+    pk: S('VIDJOB#' + id), sk: S('META'), owner: S(sub), status: S('queued'), preview: { BOOL: !paid }, twin: { BOOL: !paid }, name: S(name), at: S(new Date().toISOString()),
     ttl: { N: String(Math.floor(Date.now() / 1e3) + 30 * 86400) } } }));
   await new LambdaClient({}).send(new InvokeCommand({ FunctionName: process.env.VIDEO_FN, InvocationType: 'Event', Payload: Buffer.from(JSON.stringify({ id })) }));
   return out(200, { id, preview: !paid });
@@ -718,12 +720,20 @@ async function videoStatus(b) {
   const id = String(b.id || ''); if (!/^[a-f0-9]{32}$/.test(id)) return out(400, { error: 'bad id' });
   const it = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('VIDJOB#' + id), sk: S('META') } }))).Item;
   if (!it || it.owner?.S !== sub) return out(404, { error: 'not found' });
-  const st = it.status?.S || 'queued', r = { id, status: st, preview: !!it.preview?.BOOL };
+  const st = it.status?.S || 'queued', twin = !!it.twin?.BOOL;
+  let locked = !!it.preview?.BOOL;
+  if (locked && twin) {   // paid since? their own paid address (or a free account) unlocks the clean copy
+    const slug = String(b.slug || '').toLowerCase();
+    if (SLUG.test(slug)) { const item = await site(slug); if (item && item.owner?.S === sub && isPaid(item)) locked = false; }
+    if (locked && await freeUser(sub)) locked = false;
+  }
+  const r = { id, status: st, preview: locked };
   if (st === 'done') {
-    const key = `videos/${id}.mp4`;
+    const clean = `videos/${id}.mp4`;
     r.seconds = +(it.seconds?.N || 0); r.music = it.music?.S || 'none';
-    r.view = signedGet(key, 3600);
-    if (!r.preview) r.download = signedGet(key, 3600, { 'response-content-disposition': `attachment; filename="${it.name?.S || 'invitation.mp4'}"` });   // only a paid site's video can be saved
+    if (locked) r.view = signedGet(twin ? `videos/${id}-preview.mp4` : clean, 3600);   // before payment: only the watermarked copy
+    else if (!twin && it.preview?.BOOL) { r.view = signedGet(clean, 3600); r.preview = true; }   // an older preview-only video: nothing clean to unlock
+    else { r.view = signedGet(clean, 3600); r.download = signedGet(clean, 3600, { 'response-content-disposition': `attachment; filename="${it.name?.S || 'invitation.mp4'}"` }); }
   }
   return out(200, r);
 }

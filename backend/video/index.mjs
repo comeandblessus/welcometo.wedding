@@ -39,6 +39,7 @@ async function ffmpegBin() {
 }
 
 // render one video to outFile. job: { cfg, preview, link, music }
+// job.twin: draw the frames clean and also write a watermarked copy to outFile + '.preview.mp4' (one drawing, two encodes)
 export async function render(job, outFile, log = () => {}) {
   const t0 = Date.now();
   let musicFile = '';
@@ -59,15 +60,30 @@ export async function render(job, outFile, log = () => {}) {
       return page;
     }));
     const infos = await Promise.all(pages.map((page) => page.evaluate((cfg, o) => wtwVideo.frames(cfg, o).then((s) => { window.__s = s; return { count: s.count, seconds: s.seconds, fps: s.fps }; }),
-      job.cfg, { link: job.link || '', preview: !!job.preview })));
+      job.cfg, { link: job.link || '', preview: !!job.preview && !job.twin })));
     const info = infos[0];
     log(`frames ${info.count}, ${info.seconds.toFixed(1)}s, ${PAR} renderers ready in ${Date.now() - t0} ms`);
     const D = info.seconds;
+    let markFile = '';
+    if (job.twin) { markFile = outFile + '.mark.png'; await writeFile(markFile, Buffer.from(await pages[0].evaluate(() => window.__s.watermark()), 'base64')); }
     const args = ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(info.fps), '-c:v', 'mjpeg', '-i', 'pipe:0'];
     if (musicFile) args.push('-stream_loop', '-1', '-i', musicFile);
+    if (markFile) args.push('-i', markFile);
     args.push('-t', D.toFixed(2));
-    if (musicFile) args.push('-filter_complex', `[1:a]aresample=48000,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, D - 2.4).toFixed(2)}:d=2.4,volume=0.9[a]`, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '128k', '-ac', '2');
-    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(info.fps), '-movflags', '+faststart', outFile);
+    const enc = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(info.fps), '-movflags', '+faststart'];
+    const aenc = ['-c:a', 'aac', '-b:a', '128k', '-ac', '2'];
+    const afx = `aresample=48000,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, D - 2.4).toFixed(2)}:d=2.4,volume=0.9`;
+    if (markFile) {
+      const mi = musicFile ? 2 : 1;
+      let fc = `[0:v]split=2[vc][vm];[vm][${mi}:v]overlay=0:0:eof_action=repeat[vp]`;
+      if (musicFile) fc += `;[1:a]${afx},asplit=2[ac][ap]`;
+      args.push('-filter_complex', fc);
+      args.push('-map', '[vc]', ...(musicFile ? ['-map', '[ac]', ...aenc] : []), ...enc, '-t', D.toFixed(2), outFile);
+      args.push('-map', '[vp]', ...(musicFile ? ['-map', '[ap]', ...aenc] : []), ...enc, '-t', D.toFixed(2), outFile + '.preview.mp4');
+    } else {
+      if (musicFile) args.push('-filter_complex', `[1:a]${afx}[a]`, '-map', '0:v', '-map', '[a]', ...aenc);
+      args.push(...enc, outFile);
+    }
     const ff = spawn(await ffmpegBin(), args, { stdio: ['pipe', 'ignore', 'pipe'] });
     let ffErr = ''; ff.stderr.on('data', (d) => { ffErr += d; });
     const done = new Promise((ok, no) => { ff.on('close', (c) => (c === 0 ? ok() : no(new Error('ffmpeg ' + c + ': ' + ffErr.slice(-400))))); ff.on('error', no); });
@@ -101,6 +117,7 @@ export async function render(job, outFile, log = () => {}) {
   } finally {
     await Promise.all(browsers.map((b) => b.close().catch(() => {})));
     if (musicFile) await unlink(musicFile).catch(() => {});
+    await unlink(outFile + '.mark.png').catch(() => {});
   }
 }
 
@@ -121,7 +138,8 @@ export const handler = async (event) => {
     const jobObj = await s3.send(new GetObjectCommand({ Bucket: BUCKET, Key: `videos/jobs/${id}.json` }));
     const job = JSON.parse(await jobObj.Body.transformToString());
     const r = await render(job, out, (m) => console.log(id, m));
-    await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: `videos/${id}.mp4`, Body: await readFile(out), ContentType: 'video/mp4' }));
+    await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: `videos/${id}.mp4`, Body: await readFile(out), ContentType: 'video/mp4' }));   // the clean video (locked until the site is paid for)
+    if (job.twin) await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: `videos/${id}-preview.mp4`, Body: await readFile(out + '.preview.mp4'), ContentType: 'video/mp4' }));
     await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: `videos/jobs/${id}.json` })).catch(() => {});   // the names and dates are not kept once the video exists
     await mark('done', { seconds: r.seconds, music: r.music === null ? 'none' : r.music ? 'yes' : 'failed' });
     return { ok: true };
@@ -131,5 +149,6 @@ export const handler = async (event) => {
     return { error: 'failed' };
   } finally {
     await unlink(out).catch(() => {});
+    await unlink(out + '.preview.mp4').catch(() => {});
   }
 };
