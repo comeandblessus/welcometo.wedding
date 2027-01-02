@@ -284,6 +284,8 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
 @keyframes vidspin{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.vid-seal{animation-duration:3s}}
 .vid-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.vid-bar i{display:block;height:100%;width:0;background:var(--gold,#c8962e);transition:width .25s linear}
+.vid-lock{margin:-.3rem 0 .8rem;font-size:.85rem;color:var(--maroon)}.vid-lock::before{content:"🔒 "}
+#vid-out.locked{-webkit-touch-callout:none;user-select:none}
 .vid-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vid-acts .btn{min-height:46px;flex:1 1 9rem;justify-content:center;text-align:center}
 #vid-share{background:#1f9e55;border-color:#1f9e55;color:#fff}
 /* ---------- guidance ---------- */
@@ -406,10 +408,10 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 </form></dialog>
 <dialog class="sites vid-dlg" id="vid-dlg" aria-labelledby="vid-h"><div class="sites-in">
   <div class="sites-top"><h2 id="vid-h">Making your video</h2><button class="linkbtn" type="button" id="vid-x" aria-label="Close">✕</button></div>
-  <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-hidden="true"></canvas><div class="vid-making" id="vid-making"><span class="vid-seal" aria-hidden="true"></span><b id="vid-pc">0%</b><small>Making your video</small></div><video id="vid-out" playsinline controls hidden></video></div>
+  <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-hidden="true"></canvas><div class="vid-making" id="vid-making"><span class="vid-seal" aria-hidden="true"></span><b id="vid-pc">0%</b><small>Making your video</small></div><video id="vid-out" playsinline controls controlslist="nodownload noplaybackrate" disablepictureinpicture hidden></video></div>
   <div class="vid-bar" id="vid-bar"><i id="vid-p"></i></div>
   <p class="note" id="vid-st" role="status" style="margin:0">Getting your look ready…</p>
-  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
+  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="btn gold" type="button" id="vid-unlock" hidden>Publish to download</button><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
 </div></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">Your sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
@@ -542,6 +544,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       <div class="box vid" id="vid-box">
         <h3>Invitation video <span class="new-pill">New</span></h3>
         <p class="note" style="margin:0 0 .8rem">A short video of your invitation for WhatsApp, Status and Instagram: your names, date and functions in your look. It’s made right here on your device and nothing is uploaded.</p>
+        <p class="vid-lock" id="vid-lock" hidden>Try it free. Downloading comes with your published site.</p>
         <div class="vid-row"><label class="vid-music"><span>Music</span><select id="vid-music"></select></label><button class="btn gold sm" type="button" id="vid-make">🎬 Make my video</button></div>
         <p class="note" id="vid-tip" style="margin:.7rem 0 0" hidden></p>
       </div>
@@ -572,7 +575,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 <script src="/assets/metrics.js" defer></script>
 <script src="/assets/help.js?v=20261231h" defer></script>
 <script src="/assets/ads.js" defer></script>
-<script src="/assets/video.js?v=20270101b" defer></script>
+<script src="/assets/video.js?v=20270101c" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
 (function () {
@@ -1693,8 +1696,20 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     if (d && S.hosted && S.hosted.live) return d;
     return S.hosted && S.hosted.live && S.hosted.slug ? S.hosted.slug + '.welcometo.wedding' : '';
   }
+  // the video is free to make and watch; saving or sharing it comes with a paid site
+  var vidPaid = null;   // null: not known yet
+  function vidPaidNow() {
+    if (S.hosted && S.hosted.paid) return Promise.resolve(true);
+    if (!S.hosted || !S.hosted.slug) return Promise.resolve(false);
+    return call('check?slug=' + encodeURIComponent(S.hosted.slug)).then(function (d) {   // the server knows: a paid address costs nothing to publish again
+      var paid = !!(d && !d.free && !d.price && d.price !== undefined);
+      if (paid && S.hosted) { S.hosted.paid = true; changed(); }
+      return paid;
+    }, function () { return false; });
+  }
   function vidUI() {
     var box = $('#vid-box'); if (!box) return;
+    vidPaidNow().then(function (p) { vidPaid = p; $('#vid-lock').hidden = p; });
     var can = window.wtwVideo ? wtwVideo.supported() : '', sel = $('#vid-music'), keep = sel.value;
     var mine = S.music === 'upload' ? (audioFile || S.musicUrl) : /^lib:/.test(S.music || '');
     var opts = (mine ? [['site', 'My site’s music']] : []).concat(Object.keys(SONGS).map(function (k) { return [k, SONGS[k].name]; }), [['none', 'No music']]);
@@ -1718,12 +1733,15 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var dlg = $('#vid-dlg'), cfg = toWedding(S);
     if (vidURL) { URL.revokeObjectURL(vidURL); vidURL = ''; vidBlob = null; }
     $('#vid-h').textContent = 'Making your video'; $('#vid-out').hidden = true; $('#vid-out').removeAttribute('src'); $('#vid-making').hidden = false; $('#vid-pc').textContent = '0%';
-    $('#vid-acts').hidden = true; $('#vid-bar').hidden = false; $('#vid-p').style.width = '0';
+    $('#vid-acts').hidden = true; $('#vid-unlock').hidden = true; $('#vid-bar').hidden = false; $('#vid-p').style.width = '0';
     $('#vid-st').textContent = 'Getting your look ready…';
     if (!dlg.open) dlg.showModal();
-    var secs = Math.round(wtwVideo.plan(cfg));
+    var secs = Math.round(wtwVideo.plan(cfg)), music = vidMusic(), link = siteLink();
+    vidPaidNow().then(function (paid) { vidPaid = paid; return vidRun(cfg, secs, music, link, paid); });
+  }
+  function vidRun(cfg, secs, music, link, paid) {
     wtwVideo.make(cfg, {
-      canvas: $('#vid-cv'), music: vidMusic(), link: siteLink(),
+      canvas: $('#vid-cv'), music: music, link: link, preview: !paid,
       onProgress: function (p, mode) {
         vidMode = mode;
         $('#vid-p').style.width = (p * 100).toFixed(1) + '%'; $('#vid-pc').textContent = Math.round(p * 100) + '%';
@@ -1733,6 +1751,16 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       vidBlob = r.blob; vidExt = r.ext; vidURL = URL.createObjectURL(r.blob);
       var v = $('#vid-out'); v.src = vidURL; v.hidden = false; $('#vid-making').hidden = true; $('#vid-bar').hidden = true;
       $('#vid-h').textContent = 'Your video is ready';
+      v.classList.toggle('locked', !paid);
+      v.oncontextmenu = paid ? null : function (e) { e.preventDefault(); };
+      if (!paid) {
+        $('#vid-share').hidden = true; $('#vid-save').hidden = true; $('#vid-unlock').hidden = false; $('#vid-acts').hidden = false;
+        $('#vid-h').textContent = 'Here’s your video preview';
+        $('#vid-st').textContent = 'To download it without the watermark and share it on WhatsApp, publish your site' + (PRICE ? ' (one-time ₹' + PRICE + ', website and video together)' : '') + '. Then make it again here.';
+        if (window.wtwTrack) wtwTrack('video_preview');
+        return;
+      }
+      $('#vid-unlock').hidden = true;
       var name = (toWedding(S).slug || 'our-wedding') + '-invitation.' + r.ext, file = null;
       try { file = new File([r.blob], name, { type: r.blob.type }); } catch (e) {}
       var share = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
@@ -1754,6 +1782,10 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   }
   $('#vid-make').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
   $('#vid-again').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
+  $('#vid-unlock').onclick = function () {
+    if (window.wtwTrack) wtwTrack('video_unlock');
+    $('#vid-dlg').close(); go(STEPS.length - 1); setTimeout(function () { fixIt('publish'); }, 60);
+  };
   $('#vid-x').onclick = function () { vidStop(); $('#vid-dlg').close(); };
   $('#vid-dlg').addEventListener('close', vidStop);
   document.addEventListener('visibilitychange', function () {   // a hidden tab stops drawing, so the recording would freeze

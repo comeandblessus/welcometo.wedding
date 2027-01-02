@@ -114,7 +114,7 @@
   function inout(x) { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
   function rnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
 
-  function renderer(ctx, cfg, lk, pl, R, link) {
+  function renderer(ctx, cfg, lk, pl, R, link, preview) {
     var ink = lk.ink, c = cfg.couple || {};
     var bride = en(c.bride && c.bride.name) || 'Bride', groom = en(c.groom && c.groom.name) || 'Groom';
     var bride2 = l2(c.bride && c.bride.name), groom2 = l2(c.groom && c.groom.name);
@@ -316,6 +316,23 @@
       txt('Made on welcometo.wedding', H - 24, 18, SANS, ink.soft, .7 * k(2), { sp: 1.5, blur: 6 });
     }
 
+    // the preview watermark: in the picture itself, so a copy saved some other way still shows it
+    function mark() {
+      ctx.save();
+      ctx.translate(W / 2, H / 2); ctx.rotate(-Math.PI / 6);
+      ctx.font = font(92, SANS, '600'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (spacing) ctx.letterSpacing = '14px';
+      ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.strokeStyle = 'rgba(0,0,0,.22)'; ctx.lineWidth = 2;
+      for (var y = -900; y <= 900; y += 300) { ctx.fillText('PREVIEW', 0, y); ctx.strokeText('PREVIEW', 0, y); }
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = 'rgba(20,6,6,.72)'; ctx.fillRect(0, H - 92, W, 92);
+      ctx.font = font(26, SANS, '500'); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f3d58a';
+      if (spacing) ctx.letterSpacing = '3px';
+      ctx.fillText('PREVIEW · WELCOMETO.WEDDING', W / 2, H - 46);
+      ctx.restore();
+    }
+
     var DRAW = { open: open, date: date, event: event, end: end };
     return function (t) {
       ctx.save(); ctx.clearRect(0, 0, W, H);
@@ -325,6 +342,7 @@
       drift(t);
       veil('#000', 1 - ease(t / .8));                       // fade in from black
       veil('#000', ease((t - pl.D + .7) / .7));              // and out at the end
+      if (preview) mark();
       ctx.restore();
     };
   }
@@ -400,7 +418,7 @@
       return Promise.all([prepare(cfg, lk, null, ''), o.music ? soundtrack(o.music, pl.D) : null]).then(function (x) { return { codec: r[1], res: x[0], snd: x[1] }; });
     }).then(function (x) {
       if (me.stop) throw abortErr();
-      var draw = renderer(ctx, cfg, lk, pl, x.res, o.link), err = null;
+      var draw = renderer(ctx, cfg, lk, pl, x.res, o.link, !!o.preview), err = null;
       var muxer = new Mp4Muxer.Muxer({
         target: new Mp4Muxer.ArrayBufferTarget(), fastStart: 'in-memory', firstTimestampBehavior: 'offset',
         video: { codec: 'avc', width: W, height: H, frameRate: FPS },
@@ -460,7 +478,7 @@
     function done() { if (ac && ac.close && ac.state !== 'closed') ac.close().catch(function () {}); ac = null; if (job === me) job = null; }
     return prepare(cfg, lk, ac, o.music).then(function (res) {
       if (me.stop) { done(); throw abort(); }
-      var draw = renderer(ctx, cfg, lk, pl, res, o.link);
+      var draw = renderer(ctx, cfg, lk, pl, res, o.link, !!o.preview);
       draw(0);
       var tracks = canvas.captureStream(FPS).getVideoTracks(), src = null, gain = null;
       if (res.audio && ac.state !== 'running') res.audio = null;   // audio the browser won't play would stall the recording: make it silent instead
@@ -507,7 +525,7 @@
   // draws one moment without recording (for tests and thumbnails)
   function still(cfg, canvas, t) {
     var lk = look(cfg), pl = plan(cfg); canvas.width = W; canvas.height = H;
-    return prepare(cfg, lk, null, '').then(function (res) { renderer(canvas.getContext('2d'), cfg, lk, pl, res, canvas.dataset.link || '')(t == null ? 3 : t); return pl.D; });
+    return prepare(cfg, lk, null, '').then(function (res) { renderer(canvas.getContext('2d'), cfg, lk, pl, res, canvas.dataset.link || '', canvas.dataset.preview === '1')(t == null ? 3 : t); return pl.D; });
   }
 
   window.wtwVideo = { supported: supported, make: make, fast: fast, live: live, cancel: cancel, still: still, plan: function (cfg) { return plan(cfg).D; } };
