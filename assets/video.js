@@ -132,7 +132,7 @@
     function sprite(key, w, h, paint) {
       var c = sprites[key]; if (c) return c;
       c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
-      paint(c.getContext('2d')); sprites[key] = c; return c;
+      paint(c.getContext('2d', { willReadFrequently: !!ctx.getContextAttributes && ctx.getContextAttributes().willReadFrequently })); sprites[key] = c; return c;
     }
     function txt(s, y, px, fam, color, a, o) {
       o = o || {}; if (!s || a <= 0) return;
@@ -557,7 +557,7 @@
   function frames(cfg, o) {
     o = o || {};
     var lk = look(cfg), pl = plan(cfg), canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-    var ctx = canvas.getContext('2d');
+    var ctx = canvas.getContext('2d', { willReadFrequently: true });   // a plain CPU canvas: on a server without a GPU the emulated one is far slower
     return prepare(cfg, lk, null, '').then(function (res) {
       // decode each painting once, up front (without a GPU, drawing an <img> can decode it again every frame)
       var keys = ['a', 'b', 'gate', 'seal', 'diya', 'pb', 'pg'];
