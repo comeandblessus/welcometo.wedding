@@ -1778,6 +1778,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   }
   function vidUI() {
     var box = $('#vid-box'); if (!box) return;
+    box.hidden = S.theme === 'plain'; if (box.hidden) return;   // the video comes with the painted themes, not the free Lite Invitation
     vidPaidNow().then(function (p) { vidPaid = p; $('#vid-lock').hidden = p; });
     var can = window.wtwVideo ? wtwVideo.supported() : '', sel = $('#vid-music'), keep = sel.value;
     var mine = S.music === 'upload' ? (audioFile || S.musicUrl) : /^lib:/.test(S.music || '');
