@@ -359,7 +359,7 @@
     }
 
     var DRAW = { open: open, date: date, event: event, end: end };
-    return function (t) {
+    var drawFrame = function (t) {
       ctx.save(); ctx.clearRect(0, 0, W, H);
       background(t);
       if (pl.evStart >= 0 && t >= pl.evStart - .1 && t < pl.evEnd) header(t);
@@ -370,6 +370,8 @@
       if (preview) mark();
       ctx.restore();
     };
+    drawFrame.mark = function () { ctx.save(); ctx.clearRect(0, 0, W, H); mark(); ctx.restore(); };   // the watermark alone, on a clear canvas
+    return drawFrame;
   }
 
   /* ---------- making the file ---------- */
@@ -569,7 +571,9 @@
       return {
         seconds: pl.D, fps: FPS, count: n, width: W, height: H,
         // JPEG frames i..j-1 as base64 (no data: prefix)
-        batch: function (i, j, q) { var out = []; for (var k = i; k < Math.min(j, n); k++) { draw(k / FPS); out.push(canvas.toDataURL('image/jpeg', q || .9).slice(23)); } return out; }
+        batch: function (i, j, q) { var out = []; for (var k = i; k < Math.min(j, n); k++) { draw(k / FPS); out.push(canvas.toDataURL('image/jpeg', q || .9).slice(23)); } return out; },
+        // the PREVIEW watermark as a transparent PNG (base64), laid over the clean frames to make the preview copy
+        watermark: function () { draw.mark(); return canvas.toDataURL('image/png').slice(22); }
       };
     });
   }
