@@ -275,8 +275,7 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 .new-pill{display:inline-block;vertical-align:middle;margin-left:.35rem;padding:.1rem .5rem;border-radius:99px;background:var(--maroon);color:#fff;font:500 .62rem/1.5 var(--sans);letter-spacing:.08em;text-transform:uppercase}
 .vid-desc{margin:0 0 .8rem;color:var(--muted);font-size:.92rem;line-height:1.55}
 .vid-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
-.vid-music{display:grid;gap:.2rem;font-size:.8rem;color:var(--muted);flex:1 1 10rem}
-.vid-music select{min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 .6rem;font:inherit;font-size:.95rem;color:var(--ink)}
+.vid-song{margin:0 0 .8rem;font-size:.85rem;color:var(--muted)}.vid-song b{font-weight:500;color:var(--ink)}
 #vid-make{min-height:44px}
 dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
 .vid-dlg .sites-in{gap:.7rem;padding:1rem 1.1rem 1.2rem}
@@ -300,13 +299,14 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
   body.pv-peek .stage:not(.open){position:absolute;inset:auto;top:var(--pk-top,0);left:var(--pk-left,16px);width:var(--pk-w,calc(100% - 32px));height:var(--pk-h,210px);transform:none;transition:none;padding:0;gap:0;display:block;border-radius:18px;overflow:hidden;z-index:5;background:#140406;box-shadow:0 10px 26px -16px rgba(40,10,5,.6)}
   body.pv-peek .stage:not(.open) > :not(.device):not(.peek-hit){display:none!important}
   body.pv-peek .stage:not(.open) .device{position:absolute;top:0;left:0;width:390px!important;height:var(--pk-dh,720px)!important;flex:none;padding:0;border-radius:0;background:none;box-shadow:none;transform:scale(var(--pk-s,1));transform-origin:0 0;transition:none}
-  body.pv-peek .stage:not(.open) .device iframe{inset:0;width:100%;height:100%;border-radius:0;pointer-events:none!important}
-  body.pv-peek .stage:not(.open) .peek-hit{display:block;position:absolute;inset:0;z-index:2;border:0;background:linear-gradient(180deg,rgba(20,6,6,.0) 60%,rgba(20,6,6,.35));cursor:pointer;border-radius:18px}
-  body.pv-peek .stage:not(.open) .peek-hit::before{content:"● Live preview";position:absolute;left:10px;top:10px;padding:.2rem .6rem;border-radius:99px;background:rgba(20,6,6,.62);color:#fbefd9;font:500 .66rem/1.4 var(--sans);letter-spacing:.06em}
-  body.pv-peek .stage:not(.open) .peek-hit::after{content:"See full ↗";position:absolute;right:10px;bottom:10px;padding:.35rem .8rem;border-radius:99px;background:#fff;color:var(--maroon);font:500 .74rem/1.4 var(--sans);letter-spacing:.04em;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+  body.pv-peek .stage:not(.open) .device iframe{inset:0;width:100%;height:100%;border-radius:0}
+  body.pv-peek .stage:not(.open) .device iframe.front{pointer-events:auto}
+  body.pv-peek .stage:not(.open)::before{content:"● Live preview · scroll to explore";position:absolute;left:10px;top:10px;z-index:3;padding:.2rem .6rem;border-radius:99px;background:rgba(20,6,6,.62);color:#fbefd9;font:500 .66rem/1.4 var(--sans);letter-spacing:.04em;pointer-events:none}
+  body.pv-peek .stage:not(.open) .peek-hit{display:inline-flex;align-items:center;position:absolute;right:10px;bottom:10px;z-index:3;min-height:40px;padding:0 .9rem;border:0;border-radius:99px;background:#fff;color:var(--maroon);font:500 .76rem/1 var(--sans);letter-spacing:.04em;box-shadow:0 4px 12px -4px rgba(0,0,0,.35);cursor:pointer}
   body.pv-peek.qs-on .stage:not(.open){visibility:hidden}
 }
 /* ---------- guidance ---------- */
+#mb-next.skip,.nav-row .btn.skip{background:#fff;color:var(--maroon);border:1.5px solid var(--maroon);box-shadow:none}
 .step-err{margin:1rem 0 0;padding:.8rem 1rem;border:1px solid #e8b4ad;border-left:4px solid #b3261e;border-radius:12px;background:#fdf1ef;color:#5a1a14;font-size:.92rem}
 .step-err b{display:block;font-weight:500;margin-bottom:.3rem}
 .step-err ul{margin:0;padding-left:1.1rem}.step-err li{margin:.15rem 0}
@@ -360,7 +360,7 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
 /* ---------- phones: easier to use ---------- */
 input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity:1}
 .step-now{display:none}
-.item-done{display:flex;margin:.2rem 0 .9rem auto}
+.item-done{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;margin:.4rem 0 .9rem;font-size:.86rem}
 @media (max-width:520px){
   .step-now{display:inline-flex;align-items:center;gap:.45rem;margin-left:auto;min-height:40px;min-width:0;padding:.25rem .75rem .25rem .3rem;border:1px solid var(--line);border-radius:99px;background:linear-gradient(90deg,#f6ead4 var(--p,0%),var(--card) var(--p,0%));color:var(--ink);font:500 .9rem var(--sans);cursor:pointer;white-space:nowrap;overflow:hidden}
   .step-now b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--maroon);color:#fbefd9;font-size:.8rem;flex:none}
@@ -443,7 +443,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-hidden="true"></canvas><div class="vid-making" id="vid-making"><span class="vid-seal" aria-hidden="true"></span><b id="vid-pc">0%</b><small>Making your video</small></div><video id="vid-out" playsinline controls controlslist="nodownload noplaybackrate" disablepictureinpicture hidden></video></div>
   <div class="vid-bar" id="vid-bar"><i id="vid-p"></i></div>
   <p class="note" id="vid-st" role="status" style="margin:0">Getting your look ready…</p>
-  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="btn gold" type="button" id="vid-unlock" hidden>Complete payment</button><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
+  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="btn gold" type="button" id="vid-unlock" hidden>Complete payment</button></div>
 </div></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">Your sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
@@ -575,9 +575,10 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       <div id="hosts"></div>
       <div class="box vid" id="vid-box">
         <h3>Invitation video <span class="new-pill">New</span></h3>
-        <p class="vid-desc">A short video of your invitation for WhatsApp, Status and Instagram: your names, date and functions in your look. It’s made right here on your device and nothing is uploaded.</p>
+        <p class="vid-desc">A short video of your invitation for WhatsApp, Status and Instagram: your names, date and functions in your look.</p>
         <p class="vid-lock" id="vid-lock" hidden>Complimentary with your website. Download it once your website is paid for.</p>
-        <div class="vid-row"><label class="vid-music"><span>Music</span><select id="vid-music"></select></label><button class="btn gold sm" type="button" id="vid-make">🎬 Make my video</button></div>
+        <p class="vid-song" id="vid-song"></p>
+        <div class="vid-row"><button class="btn gold sm" type="button" id="vid-make">🎬 Make my video</button></div>
         <p class="note" id="vid-tip" style="margin:.7rem 0 0" hidden></p>
       </div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
@@ -586,7 +587,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   </main>
 
   <aside class="stage" id="stage" aria-label="Live preview">
-    <button class="peek-hit" type="button" id="peek-hit" aria-label="See your full invitation"></button>
+    <button class="peek-hit" type="button" id="peek-hit" aria-label="See your full invitation">See full ↗</button>
     <div class="stage-grab" id="stage-grab" aria-hidden="true"><i></i></div>
     <div class="stage-tools">
       <p class="stage-title" id="stage-title">Your invitation</p>
@@ -647,7 +648,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var d = new Date(); d.setMonth(d.getMonth() + 4); var iso = function (x) { return x.toISOString().slice(0, 10); };
     var day = function (n) { var x = new Date(d); x.setDate(x.getDate() + n); return iso(x); };
     return {
-      theme: 'temple', temple: 'kedarnath', destination: 'udaipur', music: 'none', musicUrl: '',
+      theme: 'temple', temple: 'kedarnath', destination: 'udaipur', music: 'none', musicUrl: '', hindi: false,   // English only until they add a second language
       bride: { name: 'Riddhi', nameHi: '', parents: '', parentsHi: '', photo: '' }, groom: { name: 'Yash', nameHi: '', parents: '', parentsHi: '', photo: '' },
       date: day(0), time: '19:30', city: 'Udaipur, Rajasthan', cityHi: '', blessing: 'ganesh', blessingText: '', hashtag: '',
       story: 'We met over a delayed train and argued about chai for three hours. Six years later, we are ready to begin forever, and we would love you there.', storyHi: '',
@@ -774,7 +775,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       if (window.cloudLater) cloudLater();
     }, 300);
     clearTimeout(prevT); prevT = setTimeout(preview, Math.max(now ? 0 : 650, pvHold - Date.now()));
-    checklist();
+    checklist(); if (typeof navLabel === 'function') navLabel();
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function toast(t) { var el = $('#toast'); el.textContent = t; el.classList.remove('act'); el.classList.add('on'); clearTimeout(el.t); el.t = setTimeout(function () { el.classList.remove('on'); }, 2600); }
@@ -1037,6 +1038,22 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       w.scrollTo({ top: Math.max(0, top), behavior: instant ? 'instant' : 'smooth' });
     } catch (e) {}
   }
+  // an optional step with nothing filled in says "Skip"; once they add something it says "Next"
+  function stepEmpty(k) {
+    var st = STEPS[k] && STEPS[k][0], t = function (x) { return String(x || '').trim(); };
+    if (st === 'story') return !t(S.story) && !t(S.storyHi) && !(S.gallery || []).length;
+    if (st === 'extras') return !(S.contacts || []).some(function (c) { return t(c.name) || t(c.phone); }) && !(S.travel || []).some(function (x) { return t(x.title) || t(x.text); }) && !t(S.livestream);
+    return false;
+  }
+  function navLabel() {
+    if (!STEPS[cur] || !$('#mb-next')) return;
+    var last = cur === STEPS.length - 1, skip = !last && { story: 1, extras: 1 }[STEPS[cur][0]] === 1 && stepEmpty(cur);
+    var mb = $('#mb-next');
+    mb.textContent = last ? (S.hosted && S.hosted.live ? 'Update my site' : 'Publish') : skip ? 'Skip →' : 'Next: ' + STEPS[cur + 1][1] + ' →';
+    mb.classList.toggle('skip', skip);
+    var b = $('.step.on .nav-row [data-go="+1"]');
+    if (b) { if (!b.dataset.lbl) b.dataset.lbl = b.textContent; b.textContent = skip ? 'Skip this step →' : b.dataset.lbl; b.classList.toggle('skip', skip); }
+  }
   function go(i) {
     if (listen) { stopListen(); musicPick(); }   // leaving step 1 stops a song being played there
     cur = Math.max(0, Math.min(STEPS.length - 1, i)); if (!(cur >= 0)) cur = 0;   // never NaN
@@ -1053,7 +1070,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     $('#step-now').style.setProperty('--p', ((cur + 1) / STEPS.length * 100) + '%'); stepMenu(false);
     $('#mb-back').hidden = cur === 0;
     var last = cur === STEPS.length - 1;
-    $('#mb-next').textContent = last ? (S.hosted && S.hosted.live ? 'Update my site' : 'Publish') : 'Next: ' + STEPS[cur + 1][1] + ' →';
+    navLabel();
   }
   // sales tracking: the first real edit counts as starting the builder
   var started = false;
@@ -1467,7 +1484,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       return '<div class="item' + (fold ? ' fold' : '') + (sum && /Add a/.test(sum(it)) ? ' need' : '') + '"><div class="item-h">' + (sum ? '<button type="button" class="sum" data-tg="' + i + '" aria-expanded="' + !fold + '"><span class="tx"><b>' + esc(title(it, i)) + '</b><small>' + esc(sum(it)) + '</small></span><span class="tg" aria-hidden="true"></span></button>' : '<b>' + esc(title(it, i)) + '</b>') + '<div class="item-tools">' +
         (i ? '<button type="button" data-up="' + i + '" aria-label="Move up">↑</button>' : '') +
         '<button type="button" data-rm="' + i + '" aria-label="Remove">✕</button></div></div>' + fields(it, i) +
-        (sum ? '<button type="button" class="btn ghost sm item-done" data-tg="' + i + '">✓ Done</button>' : '') + '</div>';
+        (sum ? '<button type="button" class="btn item-done" data-tg="' + i + '">✓ Done</button>' : '') + '</div>';
     }).join('');
     $$('[data-k]', el).forEach(function (inp) {
       inp.addEventListener('input', function () { set(inp.dataset.k, inp.value); var it = inp.closest('.item'), i = +inp.dataset.k.split('.')[1]; it.querySelector('.item-h b').textContent = title(S[name][i], i); if (sum) { it.querySelector('.item-h small').textContent = sum(S[name][i]); it.classList.toggle('need', /Add a/.test(sum(S[name][i]))); } });
@@ -1894,23 +1911,16 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var box = $('#vid-box'); if (!box) return;
     box.hidden = S.theme === 'plain'; if (box.hidden) return;   // the video comes with the painted themes, not the free Lite Invitation
     vidPaidNow().then(function (p) { vidPaid = p; $('#vid-lock').hidden = p; });
-    var can = window.wtwVideo ? wtwVideo.supported() : '', sel = $('#vid-music'), keep = sel.value;
-    var mine = S.music === 'upload' ? (audioFile || S.musicUrl) : /^lib:/.test(S.music || '');
-    var opts = (mine ? [['site', 'My site’s music']] : []).concat(Object.keys(SONGS).map(function (k) { return [k, SONGS[k].name]; }), [['none', 'No music']]);
-    sel.innerHTML = opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('');
-    sel.value = opts.some(function (o) { return o[0] === keep; }) ? keep : mine ? 'site' : 'gentle-piano';
+    var can = window.wtwVideo ? wtwVideo.supported() : '';
+    var song = S.music === 'upload' && (audioFile || S.musicUrl) ? (S.musicName || 'your song') : /^lib:/.test(S.music || '') && SONGS[S.music.slice(4)] ? SONGS[S.music.slice(4)].name : '';
+    $('#vid-song').innerHTML = song ? '♪ Music: <b>' + esc(song) + '</b>, the same as your site.' : '♪ No music: your site has none. Pick one on the Theme step and the video plays it too.';
     $('#vid-make').disabled = !can;
     var tip = !can ? 'This browser can’t make videos. Please open this page in Chrome or Safari.' :
       can === 'webm' ? 'This browser saves the video as WebM, which WhatsApp doesn’t accept. Chrome or Safari saves an MP4.' :
       !siteLink() ? 'Tip: publish first and your site’s address is shown at the end of the video.' : '';
     $('#vid-tip').textContent = tip; $('#vid-tip').hidden = !tip;
   }
-  function vidMusic() {
-    var v = $('#vid-music').value;
-    if (v === 'none') return '';
-    if (v === 'site') return toWedding(S).music || '';
-    return SONGS[v] ? SONG_BASE + SONGS[v].file : '';
-  }
+  function vidMusic() { return toWedding(S).music || ''; }   // the same song as the site
   function vidStop() { if (window.wtwVideo) wtwVideo.cancel(); }
   function vidMake() {
     if (!window.wtwVideo || !wtwVideo.supported()) return;
@@ -1940,7 +1950,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       if (!paid) {
         $('#vid-share').hidden = true; $('#vid-save').hidden = true; $('#vid-unlock').hidden = false; $('#vid-acts').hidden = false;
         $('#vid-h').textContent = 'Here’s your video preview';
-        $('#vid-st').textContent = 'This video comes complimentary with your website. To download it, complete the payment for your website' + (PRICE ? ' (one-time ₹' + PRICE + ')' : '') + ', then make it again here.';
+        $('#vid-st').textContent = 'This video comes complimentary with your website. To download it, complete the payment for your website' + (PRICE ? ' (one-time ₹' + PRICE + ')' : '') + ', then tap “Make my video” again.';
         if (window.wtwTrack) wtwTrack('video_preview');
         return;
       }
@@ -1965,7 +1975,6 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     });
   }
   $('#vid-make').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
-  $('#vid-again').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
   $('#vid-unlock').onclick = function () {
     if (window.wtwTrack) wtwTrack('video_unlock');
     $('#vid-dlg').close(); go(STEPS.length - 1); setTimeout(function () { fixIt('publish'); }, 60);
