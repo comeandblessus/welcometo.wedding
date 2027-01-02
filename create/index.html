@@ -268,6 +268,19 @@ table.dns code{font-family:ui-monospace,Menlo,monospace;font-size:.82rem;word-br
 }
 .stage .close{display:none}
 @media (max-width:520px){.grid2{grid-template-columns:1fr}.logo b{display:none}.temples{grid-template-columns:repeat(3,1fr)}}
+/* ---------- invitation video ---------- */
+.new-pill{display:inline-block;vertical-align:middle;margin-left:.35rem;padding:.1rem .5rem;border-radius:99px;background:var(--maroon);color:#fff;font:500 .62rem/1.5 var(--sans);letter-spacing:.08em;text-transform:uppercase}
+.vid-row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:flex-end}
+.vid-music{display:grid;gap:.2rem;font-size:.8rem;color:var(--muted);flex:1 1 10rem}
+.vid-music select{min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 .6rem;font:inherit;font-size:.95rem;color:var(--ink)}
+#vid-make{min-height:44px}
+dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+.vid-dlg .sites-in{gap:.7rem;padding:1rem 1.1rem 1.2rem}
+.vid-frame{position:relative;margin:0 auto;height:min(62dvh,560px);aspect-ratio:9/16;max-width:100%;border-radius:14px;overflow:hidden;background:#140406;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.vid-frame canvas,.vid-frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#140406}
+.vid-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden}.vid-bar i{display:block;height:100%;width:0;background:var(--gold,#c8962e);transition:width .25s linear}
+.vid-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vid-acts .btn{min-height:46px;flex:1 1 9rem;justify-content:center;text-align:center}
+#vid-share{background:#1f9e55;border-color:#1f9e55;color:#fff}
 /* ---------- guidance ---------- */
 .skip-pub{display:inline-flex;align-items:center;min-height:40px;margin:-.4rem 0 1rem;padding:0;border:0;background:none;color:var(--maroon);font:500 .88rem var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .steps small.opt{font-size:.62rem;letter-spacing:.06em;color:var(--muted);text-transform:lowercase;margin-left:.2rem}
@@ -386,6 +399,13 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   <p class="ai-note">Nothing to upload? Close this and fill in the form yourself.</p>
   <p class="ai-note">🔒 Your files are read once to fill in your form. We don't keep them.</p>
 </form></dialog>
+<dialog class="sites vid-dlg" id="vid-dlg" aria-labelledby="vid-h"><div class="sites-in">
+  <div class="sites-top"><h2 id="vid-h">Making your video</h2><button class="linkbtn" type="button" id="vid-x" aria-label="Close">✕</button></div>
+  <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-label="Your invitation video"></canvas><video id="vid-out" playsinline controls hidden></video></div>
+  <div class="vid-bar" id="vid-bar"><i id="vid-p"></i></div>
+  <p class="note" id="vid-st" role="status" style="margin:0">Getting your look ready…</p>
+  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
+</div></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">Your sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
 <div class="app">
@@ -514,6 +534,12 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
         <p class="note" id="priv-plain" style="margin:.7rem 0 0" hidden>A passcode needs one of the painted themes. The free Lite Invitation is open to anyone with the link.</p>
       </div>
       <div id="hosts"></div>
+      <div class="box vid" id="vid-box">
+        <h3>Invitation video <span class="new-pill">New</span></h3>
+        <p class="note" style="margin:0 0 .8rem">A short video of your invitation for WhatsApp, Status and Instagram: your names, date and functions in your look. It’s made right here on your device and nothing is uploaded.</p>
+        <div class="vid-row"><label class="vid-music"><span>Music</span><select id="vid-music"></select></label><button class="btn gold sm" type="button" id="vid-make">🎬 Make my video</button></div>
+        <p class="note" id="vid-tip" style="margin:.7rem 0 0" hidden></p>
+      </div>
       <div class="nav-row"><button class="linkbtn" data-go="-1">← Back</button><button class="linkbtn" type="button" id="reset">Start over</button></div>
     </section>
     <p class="help-line"><span>Stuck, or not sure what to fill in?</span> <a class="wa-help" data-wa="Hi! I need help creating my wedding website.">Chat with us on WhatsApp →</a> <span>A real person will help you finish your site.</span></p>
@@ -541,6 +567,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 <script src="/assets/metrics.js" defer></script>
 <script src="/assets/help.js?v=20261231h" defer></script>
 <script src="/assets/ads.js" defer></script>
+<script src="/assets/video.js?v=20270101a" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
 (function () {
@@ -908,7 +935,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     $$('#steps button').forEach(function (b, k) { b.setAttribute('aria-current', k === cur ? 'step' : 'false'); b.classList.toggle('done', k < cur); });
     $('#panel').scrollTop = 0; scrollTo({ top: 0, behavior: 'smooth' });
     document.querySelectorAll('.wa-help').forEach(function (a) { if (window.wtwWa) a.href = wtwWa("Hi! I need help creating my wedding website. I'm on the " + STEPS[cur][1] + ' step.'); });
-    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); if (!customer() && window.wtwGoal) wtwGoal('publish_step_reached', {}, true); }
+    if (STEPS[cur][0] === 'publish') { checklist(); hosts(); vidUI(); if (!customer() && window.wtwGoal) wtwGoal('publish_step_reached', {}, true); }
     $('#step-now').innerHTML = '<b>' + (cur + 1) + '</b><span>' + STEPS[cur][1] + '</span><i>' + (cur + 1) + ' of ' + STEPS.length + '</i>';
     $('#step-now').style.setProperty('--p', ((cur + 1) / STEPS.length * 100) + '%'); stepMenu(false);
     $('#mb-back').hidden = cur === 0;
@@ -1654,9 +1681,84 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var b = root.querySelector('[data-inapp-copy]'); if (!b) return;
     b.onclick = function () { var u = location.origin + '/create/' + location.search; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('Link copied. Paste it in Chrome or Safari.'); }, function () { toast(u); }); };
   }
+  /* ---------- invitation video: drawn and recorded in this browser by /assets/video.js; nothing is uploaded ---------- */
+  var vidURL = '', vidBlob = null, vidExt = 'mp4';
+  function siteLink() {
+    var d = cleanDomain(S.domain);
+    if (d && S.hosted && S.hosted.live) return d;
+    return S.hosted && S.hosted.live && S.hosted.slug ? S.hosted.slug + '.welcometo.wedding' : '';
+  }
+  function vidUI() {
+    var box = $('#vid-box'); if (!box) return;
+    var can = window.wtwVideo ? wtwVideo.supported() : '', sel = $('#vid-music'), keep = sel.value;
+    var mine = S.music === 'upload' ? (audioFile || S.musicUrl) : /^lib:/.test(S.music || '');
+    var opts = (mine ? [['site', 'My site’s music']] : []).concat(Object.keys(SONGS).map(function (k) { return [k, SONGS[k].name]; }), [['none', 'No music']]);
+    sel.innerHTML = opts.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('');
+    sel.value = opts.some(function (o) { return o[0] === keep; }) ? keep : mine ? 'site' : 'gentle-piano';
+    $('#vid-make').disabled = !can;
+    var tip = !can ? 'This browser can’t make videos. Please open this page in Chrome or Safari.' :
+      can === 'webm' ? 'This browser saves the video as WebM, which WhatsApp doesn’t accept. Chrome or Safari saves an MP4.' :
+      !siteLink() ? 'Tip: publish first and your site’s address is shown at the end of the video.' : '';
+    $('#vid-tip').textContent = tip; $('#vid-tip').hidden = !tip;
+  }
+  function vidMusic() {
+    var v = $('#vid-music').value;
+    if (v === 'none') return '';
+    if (v === 'site') return toWedding(S).music || '';
+    return SONGS[v] ? SONG_BASE + SONGS[v].file : '';
+  }
+  function vidStop() { if (window.wtwVideo) wtwVideo.cancel(); }
+  function vidMake() {
+    if (!window.wtwVideo || !wtwVideo.supported()) return;
+    var dlg = $('#vid-dlg'), cfg = toWedding(S);
+    if (vidURL) { URL.revokeObjectURL(vidURL); vidURL = ''; vidBlob = null; }
+    $('#vid-h').textContent = 'Making your video'; $('#vid-out').hidden = true; $('#vid-out').removeAttribute('src'); $('#vid-cv').hidden = false;
+    $('#vid-acts').hidden = true; $('#vid-bar').hidden = false; $('#vid-p').style.width = '0';
+    $('#vid-st').textContent = 'Getting your look ready…';
+    if (!dlg.open) dlg.showModal();
+    var secs = Math.round(wtwVideo.plan(cfg));
+    wtwVideo.make(cfg, {
+      canvas: $('#vid-cv'), music: vidMusic(), link: siteLink(),
+      onProgress: function (p) {
+        $('#vid-p').style.width = (p * 100).toFixed(1) + '%';
+        $('#vid-st').textContent = 'Recording: it plays once, about ' + secs + ' seconds. Please keep this screen open.';
+      }
+    }).then(function (r) {
+      vidBlob = r.blob; vidExt = r.ext; vidURL = URL.createObjectURL(r.blob);
+      var v = $('#vid-out'); v.src = vidURL; v.hidden = false; $('#vid-cv').hidden = true; $('#vid-bar').hidden = true;
+      $('#vid-h').textContent = 'Your video is ready';
+      var name = (toWedding(S).slug || 'our-wedding') + '-invitation.' + r.ext, file = null;
+      try { file = new File([r.blob], name, { type: r.blob.type }); } catch (e) {}
+      var share = !!(file && navigator.canShare && navigator.canShare({ files: [file] }));
+      $('#vid-share').hidden = !share; $('#vid-share').onclick = function () {
+        navigator.share({ files: [file], title: 'Our wedding invitation' }).then(function () { if (window.wtwTrack) wtwTrack('video_shared'); }, function () {});
+      };
+      var a = $('#vid-save'); a.href = vidURL; a.download = name; a.onclick = function () { if (window.wtwTrack) wtwTrack('video_saved'); };
+      $('#vid-acts').hidden = false;
+      $('#vid-st').textContent = (r.music === false ? 'We couldn’t add that music, so this video is silent. ' : '') +
+        (share ? 'Share it straight to WhatsApp, or save it to your phone.' : 'Save it, then send it on WhatsApp or post it to your Status.') +
+        (r.ext === 'webm' ? ' This browser made a WebM file; for WhatsApp, make it in Chrome or Safari.' : '');
+      if (window.wtwTrack) wtwTrack('video_made');
+    }, function (e) {
+      if (e && e.cancelled) return;
+      $('#vid-bar').hidden = true;
+      $('#vid-st').textContent = 'Sorry, the video couldn’t be made on this browser. Please try again, or use Chrome or Safari.';
+      $('#vid-acts').hidden = false; $('#vid-share').hidden = true; $('#vid-save').hidden = true;
+    });
+  }
+  $('#vid-make').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
+  $('#vid-again').onclick = function () { $('#vid-save').hidden = false; vidMake(); };
+  $('#vid-x').onclick = function () { vidStop(); $('#vid-dlg').close(); };
+  $('#vid-dlg').addEventListener('close', vidStop);
+  document.addEventListener('visibilitychange', function () {   // a hidden tab stops drawing, so the recording would freeze
+    if (document.hidden && $('#vid-dlg').open && $('#vid-acts').hidden && !$('#vid-bar').hidden) {
+      vidStop(); $('#vid-bar').hidden = true; $('#vid-st').textContent = 'The video stopped because the screen was left. Tap “Make it again” and keep this screen open.';
+      $('#vid-acts').hidden = false; $('#vid-share').hidden = true; $('#vid-save').hidden = true;
+    }
+  });
   function init() {
     $$('[data-k]').forEach(function (el) { var v = get(el.dataset.k); el.value = v == null ? '' : v; });
-    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); langUI(); privUI(); hiAll();
+    themes(); thumbs(); gallery(); render('events'); render('contacts'); render('travel'); side('music'); side('blessing'); suggestions(); hosts(); checklist(); langUI(); privUI(); hiAll(); vidUI();
     // a song on this device belongs to the site it was added to
     if (audioFile && (S.music !== 'upload' || !S.musicName || audioFile.name.indexOf(S.musicName) !== 0)) setAudio(null, true); else musicUI();
   }
