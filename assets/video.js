@@ -528,5 +528,20 @@
     return prepare(cfg, lk, null, '').then(function (res) { renderer(canvas.getContext('2d'), cfg, lk, pl, res, canvas.dataset.link || '', canvas.dataset.preview === '1')(t == null ? 3 : t); return pl.D; });
   }
 
-  window.wtwVideo = { supported: supported, make: make, fast: fast, live: live, cancel: cancel, still: still, plan: function (cfg) { return plan(cfg).D; } };
+  // frame by frame, for our video server (backend/video): it draws each frame here and encodes them with ffmpeg
+  function frames(cfg, o) {
+    o = o || {};
+    var lk = look(cfg), pl = plan(cfg), canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    return prepare(cfg, lk, null, '').then(function (res) {
+      var draw = renderer(ctx, cfg, lk, pl, res, o.link || '', !!o.preview), n = Math.ceil(pl.D * FPS);
+      return {
+        seconds: pl.D, fps: FPS, count: n, width: W, height: H,
+        // JPEG frames i..j-1 as base64 (no data: prefix)
+        batch: function (i, j, q) { var out = []; for (var k = i; k < Math.min(j, n); k++) { draw(k / FPS); out.push(canvas.toDataURL('image/jpeg', q || .9).slice(23)); } return out; }
+      };
+    });
+  }
+
+  window.wtwVideo = { supported: supported, make: make, fast: fast, live: live, cancel: cancel, still: still, frames: frames, plan: function (cfg) { return plan(cfg).D; } };
 })();

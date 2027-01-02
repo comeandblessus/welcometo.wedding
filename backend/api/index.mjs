@@ -24,13 +24,17 @@
 //   POST /pay/order {session, slug, coupon?} takes an optional coupon; a coupon that brings the price to 0 publishes without payment
 //   POST /pay/verify {session, slug, razorpay_order_id, razorpay_payment_id, razorpay_signature}
 //   POST /pay/webhook                      Razorpay webhook (payment.captured / order.paid), signed with RAZORPAY_WEBHOOK_SECRET
+//   POST /video {session, cfg, music?, slug?, link?, name?}   signed-in: start an invitation video on the video server (wtw-video), 10/day;
+//                                          a paid site (or a free account) gets the clean video, anything else the watermarked preview
+//   POST /video/status {session, id}       queued | rendering | done (with short-lived view and download links) | failed
 //
 // The owner token is created on first publish and returned once; only its SHA-256 is stored.
 import crypto from 'node:crypto';
 import { DynamoDBClient, GetItemCommand, PutItemCommand, UpdateItemCommand, QueryCommand, DeleteItemCommand } from '@aws-sdk/client-dynamodb';
-import { S3Client, HeadObjectCommand, DeleteObjectsCommand, GetObjectCommand, CopyObjectCommand } from '@aws-sdk/client-s3';
+import { S3Client, HeadObjectCommand, DeleteObjectsCommand, GetObjectCommand, CopyObjectCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { CloudFrontClient, CreateInvalidationCommand } from '@aws-sdk/client-cloudfront';
 import { BedrockRuntimeClient, ConverseCommand } from '@aws-sdk/client-bedrock-runtime';
+import { LambdaClient, InvokeCommand } from '@aws-sdk/client-lambda';
 
 const { TABLE, BUCKET, DIST_ID, ZONE = 'welcometo.wedding', ADMIN_KEY = '', SALT = '', GOOGLE_CLIENT_ID = '' } = process.env;
 const { RAZORPAY_KEY_ID = '', RAZORPAY_KEY_SECRET = '', RAZORPAY_WEBHOOK_SECRET = '', PRICE_INR = '1999' } = process.env;
@@ -88,11 +92,12 @@ const hmac = (k, d) => crypto.createHmac('sha256', k).update(d).digest();
 const signingKey = (day) => hmac(hmac(hmac(hmac('AWS4' + process.env.AWS_SECRET_ACCESS_KEY, day), REGION), 's3'), 'aws4_request');
 
 // Short-lived download link (SigV4 query string) for a private object.
-function signedGet(key, ttl = 300) {
+function signedGet(key, ttl = 300, extra = {}) {
   const amz = new Date().toISOString().replace(/[-:]|\.\d{3}/g, ''), day = amz.slice(0, 8), host = `${BUCKET}.s3.${REGION}.amazonaws.com`;
   const enc = (v) => encodeURIComponent(v).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
   const q = { 'X-Amz-Algorithm': 'AWS4-HMAC-SHA256', 'X-Amz-Credential': `${process.env.AWS_ACCESS_KEY_ID}/${day}/${REGION}/s3/aws4_request`, 'X-Amz-Date': amz, 'X-Amz-Expires': String(ttl), 'X-Amz-SignedHeaders': 'host' };
   if (process.env.AWS_SESSION_TOKEN) q['X-Amz-Security-Token'] = process.env.AWS_SESSION_TOKEN;
+  Object.assign(q, extra);
   const qs = Object.keys(q).sort().map((k) => enc(k) + '=' + enc(q[k])).join('&');
   const path = '/' + key.split('/').map(enc).join('/');
   const canon = ['GET', path, qs, `host:${host}\n`, 'host', 'UNSIGNED-PAYLOAD'].join('\n');
@@ -654,6 +659,75 @@ async function account(path, b) {
   return out(404, { error: 'not found' });
 }
 
+// ---------- invitation videos (rendered by the wtw-video function) ----------
+const VIDEO_PER_DAY = 10;
+const VIDEO_THEMES = new Set(['royal', 'marigold', 'ivory', 'destination', 'temple']);   // not the free Lite Invitation
+const vtext = (v, n) => {   // a name or line: plain text, or { en, <lang> }
+  if (v && typeof v === 'object') { const o = {}; for (const [k, x] of Object.entries(v).slice(0, 3)) if (/^[a-z]{2}$/.test(k)) o[k] = clip(x, n); return o; }
+  return clip(v, n);
+};
+const vphoto = (d) => (typeof d === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d) && d.length < 2e6 ? d : '');
+const vcolor = (c) => (/^#[0-9a-fA-F]{6}$/.test(c || '') ? c : '#c0392b');
+const vwhen = (t) => (/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?([+-]\d\d:\d\d|Z)?$/.test(t || '') ? t : '');
+function videoCfg(c) {   // only what the video draws, checked and trimmed
+  c = c && typeof c === 'object' ? c : {};
+  const cp = c.couple || {}, person = (x) => ({ name: vtext(x && x.name, 60), photo: vphoto(x && x.photo) });
+  return {
+    theme: c.theme, temple: clip(c.temple, 20), destination: clip(c.destination, 20), date: vwhen(c.date), city: vtext(c.city, 60),
+    couple: { bride: person(cp.bride), groom: person(cp.groom) },
+    events: (Array.isArray(c.events) ? c.events : []).slice(0, 12).map((e) => ({ name: vtext(e && e.name, 60), start: vwhen(e && e.start), venue: clip(e && e.venue, 120), color: vcolor(e && e.color) })).filter((e) => e.start)
+  };
+}
+async function videoStart(b) {
+  const sub = await who(b.session); if (!sub) return out(401, { error: 'Please sign in to make your video.' });
+  if (!process.env.VIDEO_FN) return out(503, { error: 'Video is not available right now.' });
+  const cfg = videoCfg(b.cfg);
+  if (!VIDEO_THEMES.has(cfg.theme)) return out(400, { error: 'The video comes with the painted themes.' });
+  if (!cfg.date || !cfg.couple.bride.name || !cfg.couple.groom.name) return out(400, { error: 'Add both names and the wedding date first.' });
+  // paid? the couple's own paid address, or a free account
+  const slug = String(b.slug || '').toLowerCase();
+  let paid = false;
+  if (SLUG.test(slug)) { const item = await site(slug); paid = !!item && item.owner?.S === sub && isPaid(item); }
+  if (!paid) paid = await freeUser(sub);
+  // ten a day per account
+  const day = new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
+  try {
+    await ddb.send(new UpdateItemCommand({
+      TableName: TABLE, Key: { pk: S('USER#' + sub), sk: S('VIDEO#' + day) },
+      UpdateExpression: 'ADD n :one SET #t = :ttl', ConditionExpression: 'attribute_not_exists(n) OR n < :max',
+      ExpressionAttributeNames: { '#t': 'ttl' },
+      ExpressionAttributeValues: { ':one': { N: '1' }, ':max': { N: String(VIDEO_PER_DAY) }, ':ttl': { N: String(Math.floor(Date.now() / 1e3) + 3 * 86400) } }
+    }));
+  } catch (e) {
+    if (e.name === 'ConditionalCheckFailedException') return out(429, { error: `You have made ${VIDEO_PER_DAY} videos today. Please try again tomorrow.` });
+    throw e;
+  }
+  const music = /^https:\/\/([a-z0-9-]+\.)?welcometo\.wedding\//.test(b.music || '') ? clip(b.music, 300) : '';
+  const link = /^[a-z0-9.-]{3,80}$/.test(b.link || '') ? b.link : '';
+  const name = (String(b.name || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 60) || 'our-wedding') + '-invitation.mp4';
+  const id = crypto.randomBytes(16).toString('hex');
+  await s3.send(new PutObjectCommand({ Bucket: BUCKET, Key: `videos/jobs/${id}.json`, Body: JSON.stringify({ cfg, preview: !paid, link, music }), ContentType: 'application/json' }));
+  await ddb.send(new PutItemCommand({ TableName: TABLE, Item: {
+    pk: S('VIDJOB#' + id), sk: S('META'), owner: S(sub), status: S('queued'), preview: { BOOL: !paid }, name: S(name), at: S(new Date().toISOString()),
+    ttl: { N: String(Math.floor(Date.now() / 1e3) + 30 * 86400) } } }));
+  await new LambdaClient({}).send(new InvokeCommand({ FunctionName: process.env.VIDEO_FN, InvocationType: 'Event', Payload: Buffer.from(JSON.stringify({ id })) }));
+  return out(200, { id, preview: !paid });
+}
+async function videoStatus(b) {
+  const sub = await who(b.session); if (!sub) return out(401, { error: 'Please sign in again.' });
+  const id = String(b.id || ''); if (!/^[a-f0-9]{32}$/.test(id)) return out(400, { error: 'bad id' });
+  const it = (await ddb.send(new GetItemCommand({ TableName: TABLE, Key: { pk: S('VIDJOB#' + id), sk: S('META') } }))).Item;
+  if (!it || it.owner?.S !== sub) return out(404, { error: 'not found' });
+  const st = it.status?.S || 'queued', r = { id, status: st, preview: !!it.preview?.BOOL };
+  if (st === 'done') {
+    const key = `videos/${id}.mp4`;
+    r.seconds = +(it.seconds?.N || 0); r.music = it.music?.S || 'none';
+    r.view = signedGet(key, 3600);
+    if (!r.preview) r.download = signedGet(key, 3600, { 'response-content-disposition': `attachment; filename="${it.name?.S || 'invitation.mp4'}"` });   // only a paid site's video can be saved
+  }
+  return out(200, r);
+}
+
 export async function handler(event) {
   const method = event.requestContext?.http?.method || 'GET', path = (event.rawPath || '/').replace(/\/+$/, '') || '/';
   const q = event.queryStringParameters || {};
@@ -662,6 +736,10 @@ export async function handler(event) {
   if (method === 'POST' && path === '/import') {   // the only route that takes files (up to ~6 MB, the Function URL limit)
     let ib; try { ib = JSON.parse(raw || '{}'); } catch { return out(400, { error: 'bad json' }); }
     try { return await importInvite(ib); } catch (e) { console.error(e); return out(500, { error: 'Something went wrong. Please try again.' }); }
+  }
+  if (method === 'POST' && path === '/video') {   // carries the couple's photos (up to ~6 MB)
+    let vb; try { vb = JSON.parse(raw || '{}'); } catch { return out(400, { error: 'bad json' }); }
+    try { return await videoStart(vb); } catch (e) { console.error(e); return out(500, { error: 'Something went wrong. Please try again.' }); }
   }
   if (raw.length > 20000) return out(413, { error: 'too large' });
   let b = {};
@@ -684,6 +762,7 @@ export async function handler(event) {
     if (method === 'POST' && path === '/pay/order') return await payOrder(b);
     if (method === 'POST' && path === '/pay/verify') return await payVerify(b);
     if (method === 'POST' && path === '/stats') return await stats(b);
+    if (method === 'POST' && path === '/video/status') return await videoStatus(b);
     if (method === 'POST' && path === '/auth/google') return await signIn(b);
     if (method === 'POST' && (path.startsWith('/auth/') || path === '/projects' || path.startsWith('/project/'))) return await account(path, b);
     if (path === '/rsvp') {

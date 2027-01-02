@@ -53,6 +53,9 @@ Parameters:
     Type: String
     Default: ''
     Description: OAuth web client ID for Sign in with Google (public value)
+  VideoCodeKey:
+    Type: String
+    Description: zip of backend/video (the invitation video server) in CodeBucket
     Description: secret mixed into the daily visitor hash
 
 Resources:
@@ -64,6 +67,10 @@ Resources:
       PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
       OwnershipControls: { Rules: [{ ObjectOwnership: BucketOwnerEnforced }] }
       BucketEncryption: { ServerSideEncryptionConfiguration: [{ ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } }] }
+      LifecycleConfiguration:
+        Rules:
+          - { Id: videos-30-days, Status: Enabled, Prefix: videos/, ExpirationInDays: 30 }       # invitation videos are kept 30 days
+          - { Id: video-jobs-2-days, Status: Enabled, Prefix: videos/jobs/, ExpirationInDays: 2 } # a job's details (names, dates) only until it is made
       CorsConfiguration:
         CorsRules:
           - AllowedMethods: [POST, GET]
@@ -169,6 +176,8 @@ Resources:
               - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt Sites.Arn }
               - { Effect: Allow, Action: bedrock:InvokeModel, Resource: [!Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:inference-profile/us.amazon.nova-*', !Sub 'arn:${AWS::Partition}:bedrock:*::foundation-model/amazon.nova-*'] }   # Nova on Bedrock, for the AI import
               - { Effect: Allow, Action: cloudfront:CreateInvalidation, Resource: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${CDN}' }
+              - { Effect: Allow, Action: [s3:PutObject, s3:GetObject], Resource: !Sub '${Sites.Arn}/videos/*' }   # invitation video jobs, and links to the finished videos
+              - { Effect: Allow, Action: lambda:InvokeFunction, Resource: !GetAtt VideoFn.Arn }
 
   ApiLogs:
     Type: AWS::Logs::LogGroup
@@ -187,7 +196,7 @@ Resources:
       Role: !GetAtt ApiRole.Arn
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }
       Environment:
-        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, FREE_EMAILS: !Ref FreeEmails, PRICE_INR: !Ref PriceInr, LIST_PRICE_INR: !Ref ListPriceInr, IMPORT_MODEL: !Ref ImportModel }
+        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites, DIST_ID: !Ref CDN, ZONE: !Ref Zone, ADMIN_KEY: !Ref AdminKey, SALT: !Ref Salt, GOOGLE_CLIENT_ID: !Ref GoogleClientId, RAZORPAY_KEY_ID: !Ref RazorpayKeyId, RAZORPAY_KEY_SECRET: !Ref RazorpayKeySecret, RAZORPAY_WEBHOOK_SECRET: !Ref RazorpayWebhookSecret, FREE_EMAILS: !Ref FreeEmails, PRICE_INR: !Ref PriceInr, LIST_PRICE_INR: !Ref ListPriceInr, IMPORT_MODEL: !Ref ImportModel, VIDEO_FN: !Ref VideoFn }
 
   ApiUrl:
     Type: AWS::Lambda::Url
@@ -203,6 +212,47 @@ Resources:
   ApiUrlInvoke:
     Type: AWS::Lambda::Permission
     Properties: { FunctionName: !Ref Api, Action: lambda:InvokeFunction, Principal: '*', InvokedViaFunctionUrl: true }
+
+  # ---------- invitation video server: headless Chrome draws the frames, ffmpeg encodes them ----------
+  VideoRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }]
+      ManagedPolicyArns: [!Sub 'arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole']
+      Policies:
+        - PolicyName: wtw-video
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - { Effect: Allow, Action: [s3:GetObject, s3:DeleteObject], Resource: !Sub '${Sites.Arn}/videos/jobs/*' }
+              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub '${Sites.Arn}/videos/*' }
+              - { Effect: Allow, Action: dynamodb:UpdateItem, Resource: !GetAtt Table.Arn }
+
+  VideoLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: { LogGroupName: /aws/lambda/wtw-video, RetentionInDays: 30 }
+
+  VideoFn:
+    Type: AWS::Lambda::Function
+    DependsOn: VideoLogs
+    Properties:
+      FunctionName: wtw-video
+      Runtime: nodejs20.x
+      Architectures: [x86_64]
+      Handler: index.handler
+      MemorySize: 3008
+      Timeout: 180
+      EphemeralStorage: { Size: 2048 }
+      Role: !GetAtt VideoRole.Arn
+      Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref VideoCodeKey }
+      Environment:
+        Variables: { TABLE: !Ref Table, BUCKET: !Ref Sites }
+
+  VideoAsync:
+    Type: AWS::Lambda::EventInvokeConfig
+    Properties: { FunctionName: !Ref VideoFn, Qualifier: $LATEST, MaximumRetryAttempts: 0, MaximumEventAgeInSeconds: 900 }   # one try per video
 
 Outputs:
   ApiUrl: { Value: !GetAtt ApiUrl.FunctionUrl }
