@@ -13,6 +13,7 @@ import { writeFile, readFile, unlink } from 'node:fs/promises';
 const RENDER_URL = process.env.RENDER_URL || 'https://welcometo.wedding/assets/render.html';
 const { TABLE, BUCKET } = process.env;
 const BATCH = 15;
+const PAR = Math.max(1, +(process.env.RENDER_PAR || 2));   // Chrome processes drawing frames at once (one per core)
 
 // only our own music: the tracks on welcometo.wedding and couples' songs on <slug>.welcometo.wedding
 function musicOk(u) {
@@ -46,34 +47,52 @@ export async function render(job, outFile, log = () => {}) {
       if (r.ok && buf.length > 1000 && buf.length < 15e6) { musicFile = outFile + '.music'; await writeFile(musicFile, buf); }
     } catch (e) { log('music skipped: ' + e.message); }
   }
-  const b = await browser();
+  // each Chrome draws one stretch of the video; frames go to ffmpeg in order as they arrive
+  const browsers = await Promise.all(Array.from({ length: PAR }, () => browser()));
   try {
-    const page = await b.newPage();
-    page.on('pageerror', (e) => log('page error: ' + e.message));
-    await page.goto(RENDER_URL, { waitUntil: 'load', timeout: 30000 });
-    const info = await page.evaluate((cfg, o) => wtwVideo.frames(cfg, o).then((s) => { window.__s = s; return { count: s.count, seconds: s.seconds, fps: s.fps }; }),
-      job.cfg, { link: job.link || '', preview: !!job.preview });
-    log(`frames ${info.count}, ${info.seconds.toFixed(1)}s, ready in ${Date.now() - t0} ms`);
+    const pages = await Promise.all(browsers.map(async (b) => {
+      const page = await b.newPage();
+      page.on('pageerror', (e) => log('page error: ' + e.message));
+      await page.goto(RENDER_URL, { waitUntil: 'load', timeout: 30000 });
+      return page;
+    }));
+    const infos = await Promise.all(pages.map((page) => page.evaluate((cfg, o) => wtwVideo.frames(cfg, o).then((s) => { window.__s = s; return { count: s.count, seconds: s.seconds, fps: s.fps }; }),
+      job.cfg, { link: job.link || '', preview: !!job.preview })));
+    const info = infos[0];
+    log(`frames ${info.count}, ${info.seconds.toFixed(1)}s, ${PAR} renderers ready in ${Date.now() - t0} ms`);
     const D = info.seconds;
     const args = ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'image2pipe', '-framerate', String(info.fps), '-c:v', 'mjpeg', '-i', 'pipe:0'];
     if (musicFile) args.push('-stream_loop', '-1', '-i', musicFile);
     args.push('-t', D.toFixed(2));
     if (musicFile) args.push('-filter_complex', `[1:a]aresample=48000,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, D - 2.4).toFixed(2)}:d=2.4,volume=0.9[a]`, '-map', '0:v', '-map', '[a]', '-c:a', 'aac', '-b:a', '128k', '-ac', '2');
-    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '22', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(info.fps), '-movflags', '+faststart', outFile);
+    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-r', String(info.fps), '-movflags', '+faststart', outFile);
     const ff = spawn(await ffmpegBin(), args, { stdio: ['pipe', 'ignore', 'pipe'] });
     let ffErr = ''; ff.stderr.on('data', (d) => { ffErr += d; });
     const done = new Promise((ok, no) => { ff.on('close', (c) => (c === 0 ? ok() : no(new Error('ffmpeg ' + c + ': ' + ffErr.slice(-400))))); ff.on('error', no); });
     const write = (buf) => new Promise((ok) => { if (ff.stdin.write(buf)) ok(); else ff.stdin.once('drain', ok); });
-    for (let i = 0; i < info.count; i += BATCH) {
-      const frames = await page.evaluate((a, z) => window.__s.batch(a, z, 0.9), i, i + BATCH);
-      for (const f of frames) await write(Buffer.from(f, 'base64'));
+    const n = info.count, frames = new Array(n), waiters = new Map();
+    const arrived = (i) => { const w = waiters.get(i); if (w) { waiters.delete(i); w(); } };
+    const per = Math.ceil(n / PAR);
+    const work = pages.map(async (page, k) => {
+      for (let i = k * per; i < Math.min(n, (k + 1) * per); i += BATCH) {
+        const got = await page.evaluate((a, z) => window.__s.batch(a, z, 0.9), i, Math.min(i + BATCH, (k + 1) * per));
+        got.forEach((f, j) => { frames[i + j] = Buffer.from(f, 'base64'); arrived(i + j); });
+      }
+    });
+    const failed = Promise.all(work).then(() => null, (e) => e);
+    for (let i = 0; i < n; i++) {
+      if (!frames[i]) {
+        const e = await Promise.race([new Promise((ok) => waiters.set(i, ok)).then(() => null), failed.then((x) => x || new Promise(() => {}))]);
+        if (e) throw e;
+      }
+      await write(frames[i]); frames[i] = null;
     }
     ff.stdin.end();
     await done;
     log(`encoded in ${Date.now() - t0} ms`);
     return { seconds: Math.round(D), music: job.music ? !!musicFile : null };
   } finally {
-    await b.close().catch(() => {});
+    await Promise.all(browsers.map((b) => b.close().catch(() => {})));
     if (musicFile) await unlink(musicFile).catch(() => {});
   }
 }

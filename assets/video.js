@@ -128,18 +128,34 @@
 
     function font(px, fam, st) { return (st ? st + ' ' : '') + Math.round(px) + 'px ' + fam; }
     // one line of text, centred, shrunk to fit; a: opacity, rise: pixels it still has to travel up
+    var sprites = {};
+    function sprite(key, w, h, paint) {
+      var c = sprites[key]; if (c) return c;
+      c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h));
+      paint(c.getContext('2d')); sprites[key] = c; return c;
+    }
     function txt(s, y, px, fam, color, a, o) {
       o = o || {}; if (!s || a <= 0) return;
-      var sp = o.sp || 0, maxW = o.maxW || W - 110;
-      ctx.save();
-      ctx.globalAlpha = clamp(a); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = color;
-      ctx.font = font(px, fam, o.st);
-      if (spacing) ctx.letterSpacing = sp ? sp + 'px' : '0px';
-      else if (sp) s = s.split('').join(' ');
-      var w = ctx.measureText(s).width; if (w > maxW) { px *= maxW / w; ctx.font = font(px, fam, o.st); }
-      if (ink.shadow) { ctx.shadowColor = ink.shadow; ctx.shadowBlur = o.blur == null ? 16 : o.blur; }
-      ctx.fillText(s, W / 2 + (o.dx || 0), y + (o.rise || 0));
-      ctx.restore();
+      var sp = o.sp || 0, maxW = o.maxW || W - 110, blur = ink.shadow ? (o.blur == null ? 16 : o.blur) : 0;
+      var key = ['t', s, px, fam, o.st || '', color, sp, maxW, blur, ink.shadow].join('|');
+      var c = sprites[key];
+      if (!c) {
+        var m = document.createElement('canvas').getContext('2d'), str = s;
+        m.font = font(px, fam, o.st);
+        if (spacing) m.letterSpacing = sp ? sp + 'px' : '0px'; else if (sp) str = s.split('').join(' ');
+        var w = m.measureText(str).width, fpx = px; if (w > maxW) { fpx = px * maxW / w; m.font = font(fpx, fam, o.st); w = maxW; }
+        var pad = Math.ceil(blur * 2 + 6), asc = Math.ceil(fpx * 1.15), desc = Math.ceil(fpx * .45);
+        c = sprite(key, w + pad * 2, asc + desc + pad * 2, function (g) {
+          g.font = font(fpx, fam, o.st); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = color;
+          if (spacing) g.letterSpacing = sp ? sp + 'px' : '0px';
+          if (blur) { g.shadowColor = ink.shadow; g.shadowBlur = blur; }
+          g.fillText(str, (w + pad * 2) / 2, pad + asc);
+        });
+        c.by = pad + asc;
+      }
+      ctx.globalAlpha = clamp(a);
+      ctx.drawImage(c, W / 2 + (o.dx || 0) - c.width / 2, y + (o.rise || 0) - c.by);
+      ctx.globalAlpha = 1;
     }
     function wrap(s, px, fam, st, maxW, lines) {
       ctx.font = font(px, fam, st); var words = String(s).split(/\s+/), out = [], line = '';
@@ -155,9 +171,12 @@
     }
     function scrim(y0, y1, a, down) {
       if (!ink.scrim || a <= 0) return;
-      var g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(down ? 1 : 0, 'rgba(' + ink.scrim + ',' + a + ')'); g.addColorStop(down ? 0 : 1, 'rgba(' + ink.scrim + ',0)');
-      ctx.fillStyle = g; ctx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0));
+      var h = Math.abs(y1 - y0), c = sprite(['s', h, down, ink.scrim].join('|'), W, h, function (g) {
+        var gr = g.createLinearGradient(0, 0, 0, h);
+        gr.addColorStop(down ? 1 : 0, 'rgba(' + ink.scrim + ',1)'); gr.addColorStop(down ? 0 : 1, 'rgba(' + ink.scrim + ',0)');
+        g.fillStyle = gr; g.fillRect(0, 0, W, h);
+      });
+      ctx.globalAlpha = clamp(a); ctx.drawImage(c, 0, Math.min(y0, y1)); ctx.globalAlpha = 1;
     }
     function veil(color, a) { if (a <= 0) return; ctx.globalAlpha = clamp(a); ctx.fillStyle = color; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
     function rule(y, w, a) { if (a <= 0) return; ctx.globalAlpha = clamp(a); ctx.fillStyle = ink.line; ctx.fillRect(W / 2 - w / 2, y, w, 1.5); ctx.beginPath(); ctx.arc(W / 2, y + .75, 3.2, 0, 7); ctx.fillStyle = ink.gold; ctx.fill(); ctx.globalAlpha = 1; }
@@ -187,10 +206,10 @@
     }
     function drift(t) {
       if (lk.plain) return;
+      var glow = sprite('glow', 64, 64, function (g) { var gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,236,180,.95)'); gr.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
       sparks.forEach(function (p) {
         var a = .35 + .65 * Math.max(0, Math.sin(t * p.f * 2 + p.ph)); ctx.globalAlpha = a * .8;
-        var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.s * 4); g.addColorStop(0, 'rgba(255,236,180,.95)'); g.addColorStop(1, 'rgba(255,220,140,0)');
-        ctx.fillStyle = g; ctx.fillRect(p.x - p.s * 4, p.y - p.s * 4, p.s * 8, p.s * 8);
+        ctx.drawImage(glow, p.x - p.s * 4, p.y - p.s * 4, p.s * 8, p.s * 8);
       });
       ctx.globalAlpha = 1;
       petals.forEach(function (p) {
@@ -246,7 +265,10 @@
 
     function open(u, s) {
       scrim(0, 940, .74 * ease((u - 1.8) / 1), false);
-      if (ink.scrim) { var hz = ctx.createRadialGradient(W / 2, 500, 40, W / 2, 500, 420); hz.addColorStop(0, 'rgba(' + ink.scrim + ',' + (.42 * ease((u - 2.4) / 1)) + ')'); hz.addColorStop(1, 'rgba(' + ink.scrim + ',0)'); ctx.fillStyle = hz; ctx.fillRect(0, 60, W, 900); }
+      if (ink.scrim && u > 2.4) {
+        var hc = sprite('halo|' + ink.scrim, W, 900, function (g) { var hz = g.createRadialGradient(W / 2, 440, 40, W / 2, 440, 420); hz.addColorStop(0, 'rgba(' + ink.scrim + ',1)'); hz.addColorStop(1, 'rgba(' + ink.scrim + ',0)'); g.fillStyle = hz; g.fillRect(0, 0, W, 900); });
+        ctx.globalAlpha = .42 * ease((u - 2.4) / 1); ctx.drawImage(hc, 0, 60); ctx.globalAlpha = 1;
+      }
       seal(u);
       var k = function (at) { return ease((u - at) / .9); }, up = function (at) { return (1 - k(at)) * 26; };
       txt('TOGETHER WITH THEIR FAMILIES', 250, 24, SANS, ink.soft, k(2.5), { sp: 5, rise: up(2.5) });
@@ -287,12 +309,15 @@
       var when = p ? DAY[p.wd].slice(0, 3) + ', ' + p.d + ' ' + MON[p.mo - 1].slice(0, 3) + ' ' + p.y + (clock(p) ? '  ·  ' + clock(p) : '') : '';
       var h = 96 + 60 + (name2 ? 44 : 0) + (when ? 52 : 0) + venue.length * 44 + (s.x.more ? 50 : 0) + 30;
       var x = 60, y = 830 - h / 2 + (1 - inA) * 70 - outA * 40, w = W - 120;
-      ctx.save(); ctx.globalAlpha = a;
-      ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
-      rr(x, y, w, h, 26); ctx.fillStyle = ink.card; ctx.fill();
-      ctx.shadowColor = 'transparent'; ctx.lineWidth = 1.5; ctx.strokeStyle = ink.line; ctx.stroke();
-      ctx.fillStyle = e.color || ink.gold; rr(W / 2 - 40, y + 30, 80, 6, 3); ctx.fill();
-      ctx.restore();
+      var cp = 60, card = sprite(['card', w, h, ink.card, ink.line, e.color || ink.gold].join('|'), w + cp * 2, h + cp * 2, function (g) {
+        g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 40; g.shadowOffsetY = 14;
+        var x0 = cp, y0 = cp, rad = 26;
+        g.beginPath(); g.moveTo(x0 + rad, y0); g.arcTo(x0 + w, y0, x0 + w, y0 + h, rad); g.arcTo(x0 + w, y0 + h, x0, y0 + h, rad); g.arcTo(x0, y0 + h, x0, y0, rad); g.arcTo(x0, y0, x0 + w, y0, rad); g.closePath();
+        g.fillStyle = ink.card; g.fill();
+        g.shadowColor = 'transparent'; g.lineWidth = 1.5; g.strokeStyle = ink.line; g.stroke();
+        g.fillStyle = e.color || ink.gold; g.beginPath(); g.moveTo(x0 + w / 2 - 37, y0 + 30); g.arcTo(x0 + w / 2 + 40, y0 + 30, x0 + w / 2 + 40, y0 + 36, 3); g.arcTo(x0 + w / 2 + 40, y0 + 36, x0 + w / 2 - 40, y0 + 36, 3); g.arcTo(x0 + w / 2 - 40, y0 + 36, x0 + w / 2 - 40, y0 + 30, 3); g.arcTo(x0 + w / 2 - 40, y0 + 30, x0 + w / 2 + 40, y0 + 30, 3); g.closePath(); g.fill();
+      });
+      ctx.globalAlpha = a; ctx.drawImage(card, x - cp, y - cp); ctx.globalAlpha = 1;
       var yy = y + 120, sh = ink.shadow; ink.shadow = ink === DARK ? 'rgba(0,0,0,.35)' : '';
       txt(name, yy, 68, DISPLAY, ink.text, a, { st: '500', maxW: w - 60 }); yy += 50;
       if (name2) { txt(name2, yy, 34, DISPLAY, ink.soft, a, { maxW: w - 60 }); yy += 44; }
@@ -534,6 +559,12 @@
     var lk = look(cfg), pl = plan(cfg), canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext('2d');
     return prepare(cfg, lk, null, '').then(function (res) {
+      // decode each painting once, up front (without a GPU, drawing an <img> can decode it again every frame)
+      var keys = ['a', 'b', 'gate', 'seal', 'diya', 'pb', 'pg'];
+      if (!window.createImageBitmap) return res;
+      return Promise.all(keys.map(function (k) { return res[k] ? createImageBitmap(res[k]).then(null, function () { return res[k]; }) : null; }))
+        .then(function (bm) { var r2 = Object.assign({}, res); keys.forEach(function (k, i) { if (bm[i]) r2[k] = bm[i]; }); if (res.b === res.a) r2.b = r2.a; return r2; });
+    }).then(function (res) {
       var draw = renderer(ctx, cfg, lk, pl, res, o.link || '', !!o.preview), n = Math.ceil(pl.D * FPS);
       return {
         seconds: pl.D, fps: FPS, count: n, width: W, height: H,
