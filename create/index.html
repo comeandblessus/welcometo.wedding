@@ -411,7 +411,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   <div class="vid-frame"><canvas id="vid-cv" width="720" height="1280" aria-hidden="true"></canvas><div class="vid-making" id="vid-making"><span class="vid-seal" aria-hidden="true"></span><b id="vid-pc">0%</b><small>Making your video</small></div><video id="vid-out" playsinline controls controlslist="nodownload noplaybackrate" disablepictureinpicture hidden></video></div>
   <div class="vid-bar" id="vid-bar"><i id="vid-p"></i></div>
   <p class="note" id="vid-st" role="status" style="margin:0">Getting your look ready…</p>
-  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="btn gold" type="button" id="vid-unlock" hidden>Publish to download</button><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
+  <div class="vid-acts" id="vid-acts" hidden><button class="btn gold" type="button" id="vid-share">Share on WhatsApp</button><a class="btn" id="vid-save" href="#">Save video</a><button class="btn gold" type="button" id="vid-unlock" hidden>Complete payment</button><button class="linkbtn" type="button" id="vid-again">Make it again</button></div>
 </div></dialog>
 <dialog class="sites" id="sites" aria-labelledby="sites-h"><div class="sites-in"><div class="sites-top"><h2 id="sites-h">Your sites</h2><button class="linkbtn" type="button" id="sites-x" aria-label="Close">✕</button></div><p class="note" id="sites-note" hidden></p><div id="sites-list"></div><div class="sites-act"><button class="btn sm" type="button" id="sites-new">+ Start a new site</button><button class="btn ghost sm" type="button" id="sites-here" hidden>Save what’s on screen as a new site</button></div></div></dialog>
 
@@ -544,7 +544,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       <div class="box vid" id="vid-box">
         <h3>Invitation video <span class="new-pill">New</span></h3>
         <p class="note" style="margin:0 0 .8rem">A short video of your invitation for WhatsApp, Status and Instagram: your names, date and functions in your look. It’s made right here on your device and nothing is uploaded.</p>
-        <p class="vid-lock" id="vid-lock" hidden>Try it free. Downloading comes with your published site.</p>
+        <p class="vid-lock" id="vid-lock" hidden>Complimentary with your website. Download it once your website is paid for.</p>
         <div class="vid-row"><label class="vid-music"><span>Music</span><select id="vid-music"></select></label><button class="btn gold sm" type="button" id="vid-make">🎬 Make my video</button></div>
         <p class="note" id="vid-tip" style="margin:.7rem 0 0" hidden></p>
       </div>
@@ -1756,7 +1756,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       if (!paid) {
         $('#vid-share').hidden = true; $('#vid-save').hidden = true; $('#vid-unlock').hidden = false; $('#vid-acts').hidden = false;
         $('#vid-h').textContent = 'Here’s your video preview';
-        $('#vid-st').textContent = 'To download it without the watermark and share it on WhatsApp, publish your site' + (PRICE ? ' (one-time ₹' + PRICE + ', website and video together)' : '') + '. Then make it again here.';
+        $('#vid-st').textContent = 'This video comes complimentary with your website. To download it, complete the payment for your website' + (PRICE ? ' (one-time ₹' + PRICE + ')' : '') + ', then make it again here.';
         if (window.wtwTrack) wtwTrack('video_preview');
         return;
       }
