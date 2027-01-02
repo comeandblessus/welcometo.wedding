@@ -289,6 +289,12 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
 .vid-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vid-acts .btn{min-height:46px;flex:1 1 9rem;justify-content:center;text-align:center}
 #vid-share{background:#1f9e55;border-color:#1f9e55;color:#fff}
 /* ---------- guidance ---------- */
+.step-err{margin:1rem 0 0;padding:.8rem 1rem;border:1px solid #e8b4ad;border-left:4px solid #b3261e;border-radius:12px;background:#fdf1ef;color:#5a1a14;font-size:.92rem}
+.step-err b{display:block;font-weight:500;margin-bottom:.3rem}
+.step-err ul{margin:0;padding-left:1.1rem}.step-err li{margin:.15rem 0}
+.step-err button{min-height:36px;padding:.2rem 0;border:0;background:none;font:inherit;color:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.item.err{border-color:#b3261e;box-shadow:0 0 0 3px rgba(179,38,30,.1)}
+#panel [aria-invalid=true]{border-color:#b3261e!important;box-shadow:0 0 0 3px rgba(179,38,30,.12)}
 .skip-pub{display:inline-flex;align-items:center;min-height:40px;margin:-.4rem 0 1rem;padding:0;border:0;background:none;color:var(--maroon);font:500 .88rem var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .steps small.opt{font-size:.62rem;letter-spacing:.06em;color:var(--muted);text-transform:lowercase;margin-left:.2rem}
 .steps button[aria-current=step] small.opt{color:inherit;opacity:.75}
@@ -937,6 +943,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   function go(i) {
     if (listen) { stopListen(); musicPick(); }   // leaving step 1 stops a song being played there
     cur = Math.max(0, Math.min(STEPS.length - 1, i));
+    $$('.step-err').forEach(function (x) { x.remove(); });
     if (FIRST && cur > 0) { FIRST = false; clearTimeout(prevT); pvHold = 0; if (typeof preview === 'function' && S) setTimeout(preview, 0); }
     try { localStorage.setItem(KEY + '-step', String(cur)); } catch (e) {}   // a refresh comes back to this step
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
@@ -959,7 +966,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   $('#mb-back').onclick = function () { go(cur - 1); };
   $('#mb-pv').onclick = function () { openPreview(); };
   $('#mb-next').onclick = function () {
-    if (cur < STEPS.length - 1) return go(cur + 1);
+    if (cur < STEPS.length - 1) return goNext(cur + 1);
     // on the last step: if the address and publish button are in view, publish; otherwise bring them into view first
     var b = $('#publish'); if (!b) return;
     var r = b.getBoundingClientRect(), bar = $('#mbar').getBoundingClientRect().top;
@@ -970,13 +977,75 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   document.addEventListener('focusout', function () { setTimeout(function () { var a = document.activeElement; if (!a || !a.matches('input,textarea,select')) $('#mbar').classList.remove('kb'); }, 80); });
   var OPTIONAL = { story: 1, extras: 1 };
   $('#steps').innerHTML = STEPS.map(function (s, i) { return '<button type="button" aria-label="Step ' + (i + 1) + ': ' + s[1] + (OPTIONAL[s[0]] ? ' (optional)' : '') + '"><b>' + (i + 1) + '</b><span>' + s[1] + (OPTIONAL[s[0]] ? ' <small class="opt">optional</small>' : '') + '</span></button>'; }).join('');
-  $$('#steps button').forEach(function (b, i) { b.onclick = function () { go(i); }; });
+  $$('#steps button').forEach(function (b, i) { b.onclick = function () { goNext(i); }; });
   function stepMenu(on) { $('#steps').classList.toggle('open', on); $('#step-now').setAttribute('aria-expanded', String(on)); }
   $('#step-now').onclick = function (e) { e.stopPropagation(); stepMenu(!$('#steps').classList.contains('open')); };
   document.addEventListener('click', function (e) { if (!e.target.closest('#steps')) stepMenu(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') stepMenu(false); });
-  $$('[data-go]').forEach(function (b) { b.onclick = function () { go(cur + (+b.dataset.go)); }; });
-  $$('[data-skip]').forEach(function (b) { b.onclick = function () { go(STEPS.length - 1); }; });
+  $$('[data-go]').forEach(function (b) { b.onclick = function () { goNext(cur + (+b.dataset.go)); }; });
+  $$('[data-skip]').forEach(function (b) { b.onclick = function () { goNext(STEPS.length - 1); }; });
+
+  /* ---------- nothing moves forward while a step has something missing ---------- */
+  // each problem: [what to tell them, the field to put the cursor in, the function's index (Functions step)]
+  function problems(k) {
+    var st = STEPS[k] && STEPS[k][0], out = [], today = new Date().toISOString().slice(0, 10), tr = function (x) { return String(x || '').trim(); };
+    if (st === 'couple') {
+      if (!tr(S.bride.name)) out.push(['Add the bride’s name', '[data-k="bride.name"]']);
+      if (!tr(S.groom.name)) out.push(['Add the groom’s name', '[data-k="groom.name"]']);
+      if (!S.date) out.push(['Pick the wedding date', '[data-k="date"]']);
+      else if (S.date < today) out.push(['The wedding date has already passed. Pick your wedding date', '[data-k="date"]']);
+      if (!tr(S.city)) out.push(['Add the city', '[data-k="city"]']);
+    }
+    if (st === 'events') {
+      if (!S.events.length) out.push(['Add at least one function', '#ev-chips button']);
+      S.events.forEach(function (e, i) {
+        var miss = [];
+        if (!tr(e.name)) miss.push(['name', 'name']);
+        if (!e.date) miss.push(['date', 'date']);
+        if (!e.start) miss.push(['start time', 'start']);
+        if (!tr(e.venue)) miss.push(['venue', 'venue']);
+        if (miss.length) out.push([(tr(e.name) || 'Function ' + (i + 1)) + ': add the ' + miss.map(function (m) { return m[0]; }).join(', ').replace(/, ([^,]*)$/, ' and $1'), '[data-k="events.' + i + '.' + miss[0][1] + '"]', i]);
+      });
+    }
+    if (st === 'extras') {
+      (S.contacts || []).forEach(function (c, i) {
+        if (tr(c.name) && !tr(c.phone)) out.push([tr(c.name) + ': add the phone number, or remove this contact', '[data-k="contacts.' + i + '.phone"]']);
+        else if (!tr(c.name) && tr(c.phone)) out.push(['Add the name for ' + tr(c.phone) + ', or remove this contact', '[data-k="contacts.' + i + '.name"]']);
+      });
+    }
+    return out;
+  }
+  function goNext(i) {
+    i = Math.max(0, Math.min(STEPS.length - 1, i));
+    if (i <= cur) return go(i);
+    for (var k = cur; k < i; k++) {
+      var pr = problems(k);
+      if (pr.length) { if (k !== cur) go(k); stepErr(pr, true); if (window.wtwTrack) wtwTrack('next_blocked'); return; }
+    }
+    go(i);
+  }
+  // the list of what's missing, above the buttons; it updates as they type and goes away once all is done
+  function stepErr(pr, jump) {
+    var step = $('.step.on'); if (!step) return;
+    var box = $('.step-err', step);
+    $$('[aria-invalid=true]', step).forEach(function (x) { x.removeAttribute('aria-invalid'); });
+    $$('.item.err', step).forEach(function (x) { x.classList.remove('err'); });
+    if (!pr.length) { if (box) box.remove(); return; }
+    if (!box) { box = document.createElement('div'); box.className = 'step-err'; box.setAttribute('role', 'alert'); var nav = $('.nav-row', step); step.insertBefore(box, nav); }
+    box.innerHTML = '<b>Please finish these to continue:</b><ul>' + pr.slice(0, 5).map(function (x, n) { return '<li><button type="button" data-err="' + n + '">' + esc(x[0]) + '</button></li>'; }).join('') +
+      (pr.length > 5 ? '<li>and ' + (pr.length - 5) + ' more</li>' : '') + '</ul>';
+    var items = $$('#events > .item');
+    pr.forEach(function (x) { if (x[2] != null && items[x[2]]) items[x[2]].classList.add('err'); var f = $(x[1]); if (f && f.matches('input,textarea,select')) f.setAttribute('aria-invalid', 'true'); });
+    $$('[data-err]', box).forEach(function (b) { b.onclick = function () { errFocus(pr[+b.dataset.err]); }; });
+    if (jump) { errFocus(pr[0]); toast(pr.length === 1 ? pr[0][0] : 'Please finish the details marked in red first.'); }
+  }
+  function errFocus(x) {
+    if (x[2] != null && OPEN.events !== x[2]) { OPEN.events = x[2]; render('events'); stepErr(problems(cur), false); }
+    setTimeout(function () { var f = $(x[1]); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (f.focus) f.focus({ preventScroll: true }); } }, 120);
+  }
+  function errRefresh() { if ($('.step.on .step-err')) stepErr(problems(cur), false); }
+  $('#panel').addEventListener('input', function () { setTimeout(errRefresh, 0); });
+  $('#panel').addEventListener('click', function (e) { if (e.target.closest('[data-rm],#ev-chips button,#add-event,[data-add]')) setTimeout(errRefresh, 0); });
 
   /* ---------- simple fields ---------- */
   function bindFields(root) {
@@ -1362,11 +1431,11 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       [cfg.events.length, cfg.events.length + ' function' + (cfg.events.length === 1 ? '' : 's') + ' with date and time', 'events'],
       [cfg.events.length && cfg.events.every(function (e) { return e.venue; }), 'Every function has a venue', 'venue'],
       (function (l) { return [!l.length, l.length ? 'Check before publishing: ' + l.join('; ') : 'No sample details or odd dates', 'left']; })(leftovers()),
-      host === 'us' ? [S.hosted && S.hosted.live, S.hosted && S.hosted.live ? 'Live at ' + S.hosted.slug + '.welcometo.wedding' : 'Published', 'publish'] : [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
+      host === 'us' ? [S.hosted && S.hosted.live, S.hosted && S.hosted.live ? 'Live at ' + S.hosted.slug + '.welcometo.wedding' : 'Not published yet', 'publish'] : [S.rsvp.whatsapp || S.rsvp.endpoint, 'RSVPs reach you (WhatsApp or Google Sheet)'],
       host === 'us' ? null : [/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(dom), dom ? 'Domain: ' + dom : 'Domain chosen']
     ];
     $('#checklist').innerHTML = items.filter(Boolean).map(function (x) {
-      return '<li class="' + (x[0] ? 'ok' : '') + '">' + (!x[0] && x[2] ? '<button type="button" class="fix" data-fix="' + x[2] + '">' + esc(x[1]) + ' <b>Fix →</b></button>' : esc(x[1])) + '</li>';
+      return '<li class="' + (x[0] ? 'ok' : '') + '">' + (!x[0] && x[2] ? '<button type="button" class="fix" data-fix="' + x[2] + '">' + esc(x[1]) + ' <b>' + (x[2] === 'publish' ? 'Publish ↓' : 'Fix →') + '</b></button>' : esc(x[1])) + '</li>';
     }).join('');
     $$('#checklist [data-fix]').forEach(function (b) { b.onclick = function () { fixIt(b.dataset.fix); }; });
   }
