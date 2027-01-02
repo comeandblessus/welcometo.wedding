@@ -44,12 +44,12 @@ case "${1:-}" in
     fi
     TMP=$(mktemp -d); (cd api && zip -q -X "$TMP/api.zip" index.mjs)
     KEY="api-$(shasum -a 256 "$TMP/api.zip" | cut -c1-16).zip"
-    aws s3 cp "$TMP/api.zip" "s3://$CODE_BUCKET/$KEY" --region "$REGION" >/dev/null
+    aws s3api put-object --bucket "$CODE_BUCKET" --key "$KEY" --body "$TMP/api.zip" --region "$REGION" >/dev/null
     # the video server: its packages for Lambda (Linux x64), installed fresh each time
     mkdir -p "$TMP/video" && cp video/index.mjs video/package.json video/package-lock.json "$TMP/video/"
     (cd "$TMP/video" && npm_config_platform=linux npm_config_arch=x64 npm ci --omit=dev --no-audit --no-fund >/dev/null && zip -q -r -X ../video.zip index.mjs package.json node_modules)
     VKEY="video-$(shasum -a 256 "$TMP/video.zip" | cut -c1-16).zip"
-    aws s3 cp "$TMP/video.zip" "s3://$CODE_BUCKET/$VKEY" --region "$REGION" >/dev/null
+    aws s3api put-object --bucket "$CODE_BUCKET" --key "$VKEY" --body "$TMP/video.zip" --region "$REGION" >/dev/null
     aws cloudformation deploy --region "$REGION" --stack-name "$STACK" --template-file template.yaml \
       --capabilities CAPABILITY_IAM --no-fail-on-empty-changeset \
       --parameter-overrides Zone="$ZONE" CertificateArn="$ARN" CodeBucket="$CODE_BUCKET" CodeKey="$KEY" VideoCodeKey="$VKEY" AdminKey="$ADMIN_KEY" Salt="$SALT" GoogleClientId="${GOOGLE_CLIENT_ID:-}" RazorpayKeyId="${RAZORPAY_KEY_ID:-}" RazorpayKeySecret="${RAZORPAY_KEY_SECRET:-}" RazorpayWebhookSecret="${RAZORPAY_WEBHOOK_SECRET:-}" FreeEmails="${FREE_EMAILS:-}" PriceInr="${PRICE_INR:-999}" ListPriceInr="${LIST_PRICE_INR:-1999}" ImportModel="${IMPORT_MODEL:-us.amazon.nova-pro-v1:0}"

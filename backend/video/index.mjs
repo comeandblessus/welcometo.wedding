@@ -28,8 +28,10 @@ async function browser() {
   const chromium = (await import('@sparticuz/chromium')).default;
   const puppeteer = (await import('puppeteer-core')).default;
   chromium.setGraphicsMode = false;   // 2D canvas only: no WebGL needed
-  return puppeteer.launch({ executablePath: await chromium.executablePath(), headless: chromium.headless, args: chromium.args, defaultViewport: { width: 720, height: 1280 } });
+  exe = exe || chromium.executablePath();   // unpacked once: two launches unpacking at the same time fail (ETXTBSY)
+  return puppeteer.launch({ executablePath: await exe, headless: chromium.headless, args: chromium.args.concat(['--disable-accelerated-2d-canvas', '--disable-gpu-rasterization']), defaultViewport: { width: 720, height: 1280 } });
 }
+let exe = null;
 
 async function ffmpegBin() {
   if (process.env.FFMPEG) return process.env.FFMPEG;
@@ -73,11 +75,15 @@ export async function render(job, outFile, log = () => {}) {
     const n = info.count, frames = new Array(n), waiters = new Map();
     const arrived = (i) => { const w = waiters.get(i); if (w) { waiters.delete(i); w(); } };
     const per = Math.ceil(n / PAR);
+    const spent = pages.map(() => ({ draw: 0, wall: 0 }));
     const work = pages.map(async (page, k) => {
+      const w0 = Date.now();
       for (let i = k * per; i < Math.min(n, (k + 1) * per); i += BATCH) {
-        const got = await page.evaluate((a, z) => window.__s.batch(a, z, 0.9), i, Math.min(i + BATCH, (k + 1) * per));
-        got.forEach((f, j) => { frames[i + j] = Buffer.from(f, 'base64'); arrived(i + j); });
+        const got = await page.evaluate((a, z) => { const t = performance.now(); const f = window.__s.batch(a, z, 0.9); return { f, ms: performance.now() - t }; }, i, Math.min(i + BATCH, (k + 1) * per));
+        spent[k].draw += got.ms;
+        got.f.forEach((f, j) => { frames[i + j] = Buffer.from(f, 'base64'); arrived(i + j); });
       }
+      spent[k].wall = Date.now() - w0;
     });
     const failed = Promise.all(work).then(() => null, (e) => e);
     for (let i = 0; i < n; i++) {
@@ -87,9 +93,10 @@ export async function render(job, outFile, log = () => {}) {
       }
       await write(frames[i]); frames[i] = null;
     }
+    const drawnAt = Date.now() - t0;
     ff.stdin.end();
     await done;
-    log(`encoded in ${Date.now() - t0} ms`);
+    log(`drawing: ${spent.map((x) => Math.round(x.draw) + ' ms in page / ' + x.wall + ' ms wall').join(', ')}; all frames sent at ${drawnAt} ms; encoded in ${Date.now() - t0} ms`);
     return { seconds: Math.round(D), music: job.music ? !!musicFile : null };
   } finally {
     await Promise.all(browsers.map((b) => b.close().catch(() => {})));

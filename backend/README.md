@@ -31,5 +31,14 @@ Stored as per-host, per-day counters (`M#<host>` / `D#<yyyy-mm-dd>`, IST), error
 Dashboard: `https://welcometo.wedding/stats/` with the `ADMIN_KEY` from `~/.config/wtw/secrets.env` (never commit it).
 Couples see their own visitor count under **Guest replies** in the builder.
 
+## Invitation videos
+
+`POST /video` (signed in, 10 a day per account) saves the job to `videos/jobs/<id>.json` and invokes **wtw-video**
+asynchronously. wtw-video (Node 20, x86_64, 3 GB) opens `https://welcometo.wedding/assets/render.html` in headless Chrome
+(@sparticuz/chromium), draws every frame with `assets/video.js` on a plain CPU canvas (two Chrome processes at once),
+pipes JPEG frames to ffmpeg (H.264, the site's song as AAC) and uploads `videos/<id>.mp4`. About 30 s and ₹0.15 a video.
+A paid site (or a free account) gets the clean video; anything else a watermarked preview, and only clean videos get a
+download link (`POST /video/status`). S3 lifecycle: videos 30 days, job files 2 days (deleted once the video is made).
+
 Not done yet: couples' own domains on the hosted version (CloudFront multi-tenant), login/payment before publishing,
 rate limiting on /rsvp.

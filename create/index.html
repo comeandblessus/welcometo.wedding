@@ -609,7 +609,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
 <script src="/assets/metrics.js" defer></script>
 <script src="/assets/help.js?v=20261231h" defer></script>
 <script src="/assets/ads.js" defer></script>
-<script src="/assets/video.js?v=20270101c" defer></script>
+<script src="/assets/video.js?v=20270102c" defer></script>
 <script src="/assets/cache.js" defer></script>
 <script>
 (function () {
@@ -1914,24 +1914,98 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     var can = window.wtwVideo ? wtwVideo.supported() : '';
     var song = S.music === 'upload' && (audioFile || S.musicUrl) ? (S.musicName || 'your song') : /^lib:/.test(S.music || '') && SONGS[S.music.slice(4)] ? SONGS[S.music.slice(4)].name : '';
     $('#vid-song').innerHTML = song ? '♪ Music: <b>' + esc(song) + '</b>, the same as your site.' : '♪ No music: your site has none. Pick one on the Theme step and the video plays it too.';
-    $('#vid-make').disabled = !can;
-    var tip = !can ? 'This browser can’t make videos. Please open this page in Chrome or Safari.' :
-      can === 'webm' ? 'This browser saves the video as WebM, which WhatsApp doesn’t accept. Chrome or Safari saves an MP4.' :
-      !siteLink() ? 'Tip: publish first and your site’s address is shown at the end of the video.' : '';
+    $('#vid-make').disabled = false;
+    var tip = !siteLink() ? 'Tip: publish first and your site’s address is shown at the end of the video.' : '';
     $('#vid-tip').textContent = tip; $('#vid-tip').hidden = !tip;
   }
   function vidMusic() { return toWedding(S).music || ''; }   // the same song as the site
-  function vidStop() { if (window.wtwVideo) wtwVideo.cancel(); }
+  function vidStop() { vidJob++; clearInterval(vidTick); if (window.wtwVideo) wtwVideo.cancel(); }
+  /* the video is made on our server (wtw-video): sign in first; the phone only shows progress and plays the result */
+  var vidJob = 0, vidTick = 0;
+  function vidServerCfg(cfg) {
+    var person = function (x) { return { name: x.name, photo: /^data:image\//.test(x.photo || '') ? x.photo : '' }; };
+    return { theme: cfg.theme, temple: cfg.temple, destination: cfg.destination, date: cfg.date, city: cfg.city,
+      couple: { bride: person(cfg.couple.bride), groom: person(cfg.couple.groom) },
+      events: cfg.events.map(function (e) { return { name: e.name, start: e.start, venue: e.venue, color: e.color }; }) };
+  }
+  function vidServerMusic() {
+    var m = vidMusic();
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/assets\/music\//.test(m)) m = m.replace(/^https?:\/\/[^/]+/, 'https://welcometo.wedding');   // testing on this computer: the same track on the live site
+    return /^https:\/\/([a-z0-9-]+\.)?welcometo\.wedding\//.test(m) ? m : '';   // their own song only once it is published with the site
+  }
+  function vidProgress(t0, est) {
+    clearInterval(vidTick);
+    vidTick = setInterval(function () {
+      var p = Math.min(.95, (Date.now() - t0) / est);
+      $('#vid-p').style.width = (p * 100).toFixed(1) + '%'; $('#vid-pc').textContent = Math.round(p * 100) + '%';
+    }, 300);
+  }
+  function vidShow(d, note) {
+    clearInterval(vidTick);
+    var paid = !d.preview, v = $('#vid-out');
+    v.src = d.view; v.hidden = false; $('#vid-making').hidden = true; $('#vid-bar').hidden = true;
+    v.classList.toggle('locked', !paid); v.oncontextmenu = paid ? null : function (e) { e.preventDefault(); };
+    if (!paid) {
+      $('#vid-share').hidden = true; $('#vid-save').hidden = true; $('#vid-unlock').hidden = false; $('#vid-acts').hidden = false;
+      $('#vid-h').textContent = 'Here’s your video preview';
+      $('#vid-st').textContent = (note || '') + 'This video comes complimentary with your website. To download it, complete the payment for your website' + (PRICE ? ' (one-time ₹' + PRICE + ')' : '') + ', then tap “Make my video” again.';
+      if (window.wtwTrack) wtwTrack('video_preview');
+      return;
+    }
+    $('#vid-h').textContent = 'Your video is ready'; $('#vid-unlock').hidden = true;
+    var a = $('#vid-save'); a.hidden = false; a.href = d.download; a.removeAttribute('download'); a.onclick = function () { if (window.wtwTrack) wtwTrack('video_saved'); };
+    $('#vid-share').hidden = true; $('#vid-acts').hidden = false;
+    $('#vid-st').textContent = (note || '') + 'Save it, then send it on WhatsApp or post it to your Status.';
+    // sharing needs the file itself: fetch it now so the Share button works in one tap
+    if (navigator.canShare) fetch(d.view).then(function (r) { return r.blob(); }).then(function (b) {
+      var file = new File([b], (toWedding(S).slug || 'our-wedding') + '-invitation.mp4', { type: 'video/mp4' });
+      if (!navigator.canShare({ files: [file] })) return;
+      $('#vid-share').hidden = false; $('#vid-st').textContent = (note || '') + 'Share it straight to WhatsApp, or save it to your phone.';
+      $('#vid-share').onclick = function () { navigator.share({ files: [file], title: 'Our wedding invitation' }).then(function () { if (window.wtwTrack) wtwTrack('video_shared'); }, function () {}); };
+    }).catch(function () {});
+    if (window.wtwTrack) wtwTrack('video_made');
+  }
+  function vidServer(cfg) {
+    var my = ++vidJob, t0 = Date.now(), wantMusic = vidMusic(), music = vidServerMusic();
+    $('#vid-st').textContent = 'Making your video on our server. It takes about 30 seconds.';
+    vidProgress(t0, 40000);
+    return authed('video', { cfg: vidServerCfg(cfg), music: music, slug: (S.hosted && S.hosted.slug) || '', link: siteLink(), name: cfg.slug }).then(function (job) {
+      return new Promise(function (ok, no) {
+        (function poll() {
+          if (my !== vidJob) return no(Object.assign(new Error('cancelled'), { cancelled: true }));
+          if (Date.now() - t0 > 240000) return no(new Error('timeout'));
+          authed('video/status', { id: job.id }).then(function (d) {
+            if (my !== vidJob) return;
+            if (d.status === 'done') return ok(d);
+            if (d.status === 'failed') return no(new Error('failed'));
+            setTimeout(poll, 2500);
+          }, function (e) { if (e.status && e.status < 500) no(e); else setTimeout(poll, 4000); });
+        })();
+      });
+    }).then(function (d) {
+      vidShow(d, wantMusic && !music ? 'Your own song goes into the video once your site is published. ' : d.music === 'failed' ? 'We couldn’t add the music, so this video is silent. ' : '');
+    });
+  }
   function vidMake() {
-    if (!window.wtwVideo || !wtwVideo.supported()) return;
     var dlg = $('#vid-dlg'), cfg = toWedding(S);
+    if (needAuth(vidMake, false, ['Sign in to make your video', 'Your invitation video is made on our server in about 30 seconds. Sign in with Google so it’s saved to your account.'])) return;
     if (vidURL) { URL.revokeObjectURL(vidURL); vidURL = ''; vidBlob = null; }
     $('#vid-h').textContent = 'Making your video'; $('#vid-out').hidden = true; $('#vid-out').removeAttribute('src'); $('#vid-making').hidden = false; $('#vid-pc').textContent = '0%';
     $('#vid-acts').hidden = true; $('#vid-unlock').hidden = true; $('#vid-bar').hidden = false; $('#vid-p').style.width = '0';
     $('#vid-st').textContent = 'Getting your look ready…';
     if (!dlg.open) dlg.showModal();
-    var secs = Math.round(wtwVideo.plan(cfg)), music = vidMusic(), link = siteLink();
-    vidPaidNow().then(function (paid) { vidPaid = paid; return vidRun(cfg, secs, music, link, paid); });
+    vidServer(cfg).catch(function (e) {
+      clearInterval(vidTick);
+      if (e && e.cancelled) return;
+      if (e && e.status && e.status < 500) {   // their limit for today, missing names, etc.
+        $('#vid-bar').hidden = true; $('#vid-making').hidden = true; $('#vid-st').textContent = e.message;
+        $('#vid-acts').hidden = false; $('#vid-share').hidden = true; $('#vid-save').hidden = true; return;
+      }
+      // the server couldn't make it: make it on this device instead
+      if (!window.wtwVideo || !wtwVideo.supported()) { $('#vid-bar').hidden = true; $('#vid-st').textContent = 'Sorry, the video couldn’t be made just now. Please try again in a minute.'; return; }
+      var secs = Math.round(wtwVideo.plan(cfg)), music = vidMusic(), link = siteLink();
+      vidPaidNow().then(function (paid) { vidPaid = paid; return vidRun(cfg, secs, music, link, paid); });
+    });
   }
   function vidRun(cfg, secs, music, link, paid) {
     wtwVideo.make(cfg, {
