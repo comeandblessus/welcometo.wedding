@@ -292,21 +292,20 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
 #vid-out.locked{-webkit-touch-callout:none;user-select:none}
 .vid-acts{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}.vid-acts .btn{min-height:46px;flex:1 1 9rem;justify-content:center;text-align:center}
 #vid-share{background:#1f9e55;border-color:#1f9e55;color:#fff}
-/* ---------- phones: the live preview stays in the corner as a small phone while they edit ---------- */
-.mini-hit,.mini-x{display:none}
+/* ---------- phones: a live "peek" at the top of each step, showing the part of the site that step edits ----------
+   The preview itself (#stage) is laid over the .peek placeholder while the full sheet is closed: one render, no second copy. */
+.peek,.peek-hit{display:none}
 @media (max-width:980px){
-  body.pv-mini .stage:not(.open){transform:none;inset:auto;top:auto;left:auto;right:12px;bottom:calc(86px + env(safe-area-inset-bottom,0px));width:104px;height:192px;padding:0;gap:0;border-radius:18px;overflow:visible;background:transparent;z-index:35;display:block;transition:opacity .25s,transform .25s;box-shadow:0 14px 30px -10px rgba(40,10,5,.55)}
-  body.pv-mini .stage:not(.open) > :not(.device):not(.mini-hit):not(.mini-x){display:none!important}
-  body.pv-mini .stage:not(.open) .device{position:absolute;top:0;left:0;width:390px!important;height:720px!important;flex:none;transform:scale(.2667);transform-origin:0 0;border-radius:54px;padding:12px;pointer-events:none;transition:none}
-  body.pv-mini .stage:not(.open) .device iframe{pointer-events:none!important}
-  body.pv-mini .stage:not(.open) .mini-hit{display:block;position:absolute;inset:0;z-index:2;border:0;border-radius:20px;background:transparent;cursor:pointer}
-  body.pv-mini .stage:not(.open) .mini-hit::after{content:"Tap to see";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);padding:.15rem .5rem;border-radius:99px;background:rgba(20,6,6,.72);color:#fbefd9;font:500 .6rem/1.4 var(--sans);letter-spacing:.06em;white-space:nowrap}
-  body.pv-mini .stage:not(.open) .mini-x{display:grid;place-items:center;position:absolute;top:-10px;left:-10px;z-index:3;width:32px;height:32px;padding:0;border:2px solid #fff;border-radius:50%;background:var(--maroon);color:#fff;font-size:.75rem;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)}
-  body.pv-mini.typing .stage:not(.open),body.pv-mini.qs-on .stage:not(.open){opacity:0;transform:scale(.6);pointer-events:none}
-  body.pv-mini.mini-dim .stage:not(.open){opacity:.35}
-  body.pv-mini .panel{padding-bottom:230px}
+  body.pv-peek .peek{display:block;position:relative;height:var(--peek-h,210px);margin:.2rem 0 1.3rem;border-radius:18px;background:#efe3d3;box-shadow:inset 0 0 0 1px rgba(74,13,22,.1)}
+  body.pv-peek .stage:not(.open){position:absolute;inset:auto;top:var(--pk-top,0);left:var(--pk-left,16px);width:var(--pk-w,calc(100% - 32px));height:var(--pk-h,210px);transform:none;transition:none;padding:0;gap:0;display:block;border-radius:18px;overflow:hidden;z-index:5;background:#140406;box-shadow:0 10px 26px -16px rgba(40,10,5,.6)}
+  body.pv-peek .stage:not(.open) > :not(.device):not(.peek-hit){display:none!important}
+  body.pv-peek .stage:not(.open) .device{position:absolute;top:0;left:0;width:390px!important;height:var(--pk-dh,720px)!important;flex:none;padding:0;border-radius:0;background:none;box-shadow:none;transform:scale(var(--pk-s,1));transform-origin:0 0;transition:none}
+  body.pv-peek .stage:not(.open) .device iframe{inset:0;width:100%;height:100%;border-radius:0;pointer-events:none!important}
+  body.pv-peek .stage:not(.open) .peek-hit{display:block;position:absolute;inset:0;z-index:2;border:0;background:linear-gradient(180deg,rgba(20,6,6,.0) 60%,rgba(20,6,6,.35));cursor:pointer;border-radius:18px}
+  body.pv-peek .stage:not(.open) .peek-hit::before{content:"● Live preview";position:absolute;left:10px;top:10px;padding:.2rem .6rem;border-radius:99px;background:rgba(20,6,6,.62);color:#fbefd9;font:500 .66rem/1.4 var(--sans);letter-spacing:.06em}
+  body.pv-peek .stage:not(.open) .peek-hit::after{content:"See full ↗";position:absolute;right:10px;bottom:10px;padding:.35rem .8rem;border-radius:99px;background:#fff;color:var(--maroon);font:500 .74rem/1.4 var(--sans);letter-spacing:.04em;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+  body.pv-peek.qs-on .stage:not(.open){visibility:hidden}
 }
-@media (max-width:980px) and (max-height:560px){body.pv-mini .stage:not(.open){display:none}}
 /* ---------- guidance ---------- */
 .step-err{margin:1rem 0 0;padding:.8rem 1rem;border:1px solid #e8b4ad;border-left:4px solid #b3261e;border-radius:12px;background:#fdf1ef;color:#5a1a14;font-size:.92rem}
 .step-err b{display:block;font-weight:500;margin-bottom:.3rem}
@@ -587,7 +586,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   </main>
 
   <aside class="stage" id="stage" aria-label="Live preview">
-    <button class="mini-hit" type="button" id="mini-hit" aria-label="Open the live preview"></button><button class="mini-x" type="button" id="mini-x" aria-label="Hide the small preview">✕</button>
+    <button class="peek-hit" type="button" id="peek-hit" aria-label="See your full invitation"></button>
     <div class="stage-grab" id="stage-grab" aria-hidden="true"><i></i></div>
     <div class="stage-tools">
       <p class="stage-title" id="stage-title">Your invitation</p>
@@ -879,6 +878,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
         if (my !== gen) return;
         try { if (!intro && y) back.contentWindow.scrollTo(0, y); } catch (e) {}
         back.classList.add('front'); back.removeAttribute('aria-hidden'); back.removeAttribute('tabindex');
+        if (!intro && typeof pvFollow === 'function' && !$('#stage').classList.contains('open')) pvFollow(true);
         front.classList.remove('front'); front.setAttribute('aria-hidden', 'true'); front.setAttribute('tabindex', '-1');
       }, intro ? 50 : 700);
     };
@@ -916,12 +916,14 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     pvNext = o.next || null;
     var st = $('#stage'); if (st.classList.contains('open')) return;
     st.classList.add('open'); document.body.classList.add('pv-open');
+    $$('.pv').forEach(function (fr) { try { peekCss(fr.contentDocument, false); } catch (e) {} });
     try { history.pushState({ wtwPv: 1 }, ''); } catch (e) {}
   }
   function closePreview(fromBack) {
     var st = $('#stage'); if (!st.classList.contains('open')) return;
     var wasPick = st.classList.contains('pick');
     st.classList.remove('open', 'pick'); document.body.classList.remove('pv-open'); st.style.transform = '';
+    setTimeout(function () { peekPlace(); pvFollow(true); }, 0);
     if (wasPick && FIRST) { FIRST = false; clearTimeout(prevT); pvHold = 0; preview(); }   // the full site again once the look is chosen
     if (!fromBack && history.state && history.state.wtwPv) { try { history.back(); } catch (e) {} }
     var n = pvNext; pvNext = null; if (n) n();
@@ -976,11 +978,7 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     openPreview({ pick: true, title: 'Choose your look', go: o.go || 'Use this look →', next: o.next || null });
     clearTimeout(prevT); var anim = S.theme !== 'plain'; pvHold = anim ? Date.now() + 9000 : 0; preview(anim, anim);
   }
-  $('#mini-hit').onclick = function () { openPreview(); if (window.wtwTrack) wtwTrack('mini_preview_open'); };
-  $('#mini-x').onclick = function (e) { e.stopPropagation(); miniOff = true; try { sessionStorage.setItem('wtw-mini', 'off'); } catch (x) {} miniUI(); toast('Small preview hidden. Tap “Preview” below any time.'); };
-  var dimT; addEventListener('scroll', function () { if (!document.body.classList.contains('pv-mini')) return; document.body.classList.add('mini-dim'); clearTimeout(dimT); dimT = setTimeout(function () { document.body.classList.remove('mini-dim'); }, 450); }, { passive: true });
-  matchMedia('(max-width:980px)').addEventListener && matchMedia('(max-width:980px)').addEventListener('change', miniUI);
-  miniUI();
+  $('#peek-hit').onclick = function () { openPreview(); if (window.wtwTrack) wtwTrack('peek_open'); };
   $('#look-open').onclick = function () { openLook({ go: 'Use this look →', next: function () { go(1); } }); };
   (function () {   // swipe the sheet down from its top bar to close it
     var y0 = null, dy = 0, st = $('#stage');
@@ -995,25 +993,55 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
   /* ---------- steps ---------- */
   var cur = 0;
   /* the small live preview on phones */
-  var miniOff;   // read when first needed: miniUI() runs before this line does
-  function miniUI() {
-    if (miniOff === undefined) { miniOff = false; try { miniOff = sessionStorage.getItem('wtw-mini') === 'off'; } catch (e) {} }
-    document.body.classList.toggle('pv-mini', !miniOff && matchMedia('(max-width:980px)').matches);
+  /* the live peek on phones: a placeholder at the top of every step, with the preview laid over it */
+  var PEEK_MQ = matchMedia('(max-width:980px)');
+  $$('.step').forEach(function (st) {
+    var at = st.querySelector('.skip-pub') || st.querySelector('.lead') || st.querySelector('h2');
+    var d = document.createElement('div'); d.className = 'peek'; d.setAttribute('aria-hidden', 'true'); at.insertAdjacentElement('afterend', d);
+  });
+  function peekOn() { return PEEK_MQ.matches; }
+  function peekPlace() {
+    document.body.classList.toggle('pv-peek', peekOn());
+    if (!peekOn()) return;
+    var st = $('#stage'), ph = $('.step.on .peek'); if (!ph || st.classList.contains('open')) return;
+    var op = st.offsetParent || document.body, a = ph.getBoundingClientRect(), b = op.getBoundingClientRect(), s = a.width / 390;
+    st.style.setProperty('--pk-top', (a.top - b.top + (op === document.body ? 0 : op.scrollTop)) + 'px');
+    st.style.setProperty('--pk-left', (a.left - b.left) + 'px');
+    st.style.setProperty('--pk-w', a.width + 'px'); st.style.setProperty('--pk-h', a.height + 'px');
+    st.style.setProperty('--pk-s', s.toFixed(4)); st.style.setProperty('--pk-dh', Math.ceil(a.height / s) + 'px');
   }
-  // the preview scrolls to the part of the site the step is about
-  var STEP_AT = { theme: 'top', couple: 'top', events: 'events', story: 'story', extras: 'contact', publish: 'top' };
-  function pvFollow() {
+  if (window.ResizeObserver) new ResizeObserver(function () { peekPlace(); }).observe($('#panel'));
+  addEventListener('resize', peekPlace);
+  $('#panel').addEventListener('animationend', function (e) { if (e.target.classList && e.target.classList.contains('step')) peekPlace(); });   // the step slides in: place it where it lands
+  PEEK_MQ.addEventListener && PEEK_MQ.addEventListener('change', peekPlace);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(peekPlace);
+  // the preview scrolls to the part of the site the step is about (in the peek, that part fills the window)
+  var STEP_AT = { theme: 'names', couple: 'names', events: 'events', story: 'story', extras: 'contact', publish: 'names' };
+  // inside the small peek, the site's floating bits (scroll hint, quick-links bar, preview tag) only get in the way
+  function peekCss(d, on) {
+    try {
+      var x = d.getElementById('wtw-peek-css');
+      if (on && !x) { x = d.createElement('style'); x.id = 'wtw-peek-css'; x.textContent = '.scroll-cue,.scene-cue,.dock,.wtw-cta,.pv-tag,.music-fab,#lang-btn{display:none!important}'; d.head.appendChild(x); }
+      if (!on && x) x.parentNode.removeChild(x);
+    } catch (e) {}
+  }
+  function pvFollow(instant) {
     try {
       var f = $('.pv.front'), w = f && f.contentWindow, d = f && f.contentDocument; if (!w || !d) return;
-      var id = STEP_AT[STEPS[cur][0]], el = id === 'top' ? null : d.getElementById(id) || (id === 'contact' && (d.getElementById('travel') || d.getElementById('rsvp')));
-      w.scrollTo({ top: el ? Math.max(0, el.getBoundingClientRect().top + w.scrollY - 20) : 0, behavior: 'smooth' });
+      $$('.pv').forEach(function (fr) { try { peekCss(fr.contentDocument, peekOn() && !$('#stage').classList.contains('open')); } catch (e) {} });
+      if ($('#stage').classList.contains('open')) return;
+      var id = STEP_AT[STEPS[cur][0]], el = id === 'names' ? (d.querySelector('.hero .names') || d.querySelector('main .names') || d.querySelector('.names')) : (id === 'events' && peekOn() && d.querySelector('#events .event')) || d.getElementById(id) || (id === 'contact' && (d.getElementById('travel') || d.getElementById('rsvp')));   // in the peek, the first function card itself
+      if (!el) return w.scrollTo(0, 0);
+      var r = el.getBoundingClientRect(), view = peekOn() ? parseFloat(getComputedStyle($('#stage')).getPropertyValue('--pk-dh')) || w.innerHeight : w.innerHeight;
+      var top = id === 'names' ? r.top + w.scrollY + r.height / 2 - view / 2 : r.top + w.scrollY - 16;
+      w.scrollTo({ top: Math.max(0, top), behavior: instant ? 'instant' : 'smooth' });
     } catch (e) {}
   }
   function go(i) {
     if (listen) { stopListen(); musicPick(); }   // leaving step 1 stops a song being played there
     cur = Math.max(0, Math.min(STEPS.length - 1, i)); if (!(cur >= 0)) cur = 0;   // never NaN
     $$('.step-err').forEach(function (x) { x.remove(); });
-    setTimeout(pvFollow, 80);
+    setTimeout(function () { peekPlace(); pvFollow(); }, 60);
     if (FIRST && cur > 0) { FIRST = false; clearTimeout(prevT); pvHold = 0; if (typeof preview === 'function' && S) setTimeout(preview, 0); }
     try { localStorage.setItem(KEY + '-step', String(cur)); } catch (e) {}   // a refresh comes back to this step
     $$('.step').forEach(function (s, k) { s.classList.toggle('on', k === cur); });
