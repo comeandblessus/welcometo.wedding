@@ -328,7 +328,15 @@ dialog.vid-dlg{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px
   .look-row button{flex:none;scroll-snap-align:center;display:grid;justify-items:center;gap:.25rem;width:78px;padding:.3rem .3rem .4rem;border:1.5px solid transparent;border-radius:14px;background:rgba(255,255,255,.7);cursor:pointer;font:500 .74rem var(--sans);color:var(--ink);line-height:1.15}
   .look-row button img,.look-row .lk-plain{width:66px;height:50px;border-radius:9px;object-fit:cover;display:grid;place-items:center;background:#fff;font:500 .9rem var(--display);font-style:normal;color:#444;border:1px solid var(--line)}
   .look-row button[aria-checked=true]{border-color:var(--maroon);background:#fff;box-shadow:0 4px 12px -6px rgba(74,13,22,.5)}
-  .look-row.sub button{width:70px;font-size:.7rem}.look-row.sub button img{width:58px;height:42px}
+  .look-sub{position:relative;min-width:0;margin:.55rem -16px 0;padding:.6rem 0 .55rem;background:#eadbcb;border-top:1px solid rgba(74,13,22,.14);border-bottom:1px solid rgba(74,13,22,.08)}
+  .look-sub::before{content:"";position:absolute;top:-8px;left:calc(var(--cx,50%) - 8px);width:15px;height:15px;background:#eadbcb;border-top:1px solid rgba(74,13,22,.14);border-left:1px solid rgba(74,13,22,.14);transform:rotate(45deg);transition:left .15s}
+  .look-sub.off::before{opacity:0}
+  .look-sub .sub-h{margin:0 16px .4rem;font:500 .66rem/1.2 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--maroon)}
+  .look-sub .look-row{margin:0;padding:.05rem 16px .1rem;gap:.4rem}
+  .look-row.sub button{width:auto;display:flex;align-items:center;gap:.45rem;min-height:44px;padding:.2rem .75rem .2rem .2rem;border:1px solid rgba(74,13,22,.12);border-radius:99px;background:#fff;font-size:.78rem;box-shadow:none}
+  .look-row.sub button img{width:36px;height:36px;border-radius:50%;border:0}
+  .look-row.sub button span{max-width:9rem}
+  .look-row.sub button[aria-checked=true]{background:var(--maroon);border-color:var(--maroon);color:#fff;box-shadow:0 4px 10px -6px rgba(74,13,22,.6)}
   .look-row button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 /* ---------- phones: easier to use ---------- */
@@ -912,8 +920,16 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
     if (S.theme === 'destination') sub = Object.keys(DESTS).map(function (id) {
       return '<button type="button" role="radio" data-ld="' + id + '" aria-checked="' + ((S.destination || 'udaipur') === id) + '"><img src="/assets/scenes/' + id + '-sm.webp" alt=""><span>' + DESTS[id] + '</span></button>';
     }).join('');
-    el.innerHTML = '<div class="look-row" role="radiogroup" aria-label="Look">' + row + '</div>' +
-      (sub ? '<div class="look-row sub" role="radiogroup" aria-label="' + (S.theme === 'temple' ? 'Temple' : 'Place') + '">' + sub + '</div>' : '');
+    var subName = S.theme === 'temple' ? 'Choose your temple' : 'Choose your place', was = $('#look .look-row.main'), keepX = was ? was.scrollLeft : 0;
+    el.innerHTML = '<div class="look-row main" role="radiogroup" aria-label="Look">' + row + '</div>' +
+      (sub ? '<div class="look-sub"><p class="sub-h" id="look-sub-h">' + subName + '</p><div class="look-row sub" role="radiogroup" aria-labelledby="look-sub-h">' + sub + '</div></div>' : '');
+    var mainRow = $('#look .look-row.main');
+    if (mainRow) { mainRow.scrollLeft = keepX; mainRow.addEventListener('scroll', lookCaret, { passive: true }); }
+    var onB = mainRow && $('[aria-checked=true]', mainRow);
+    if (onB && !centre && sub) {   // the look with a tray slides fully into view, so its pointer can be seen
+      var rr = onB.getBoundingClientRect(), mr = mainRow.getBoundingClientRect();
+      if (rr.left < mr.left + 8 || rr.right > mr.right - 8) mainRow.scrollTo({ left: mainRow.scrollLeft + (rr.left + rr.width / 2) - (mr.left + mr.width / 2), behavior: 'smooth' });
+    }
     $$('#look button').forEach(function (b) { b.onclick = function () {
       if (b.dataset.lk) S.theme = b.dataset.lk; else if (b.dataset.lt) S.temple = b.dataset.lt; else S.destination = b.dataset.ld;
       fitSample(); themes(); changed(true);
@@ -921,6 +937,14 @@ input::placeholder,textarea::placeholder{color:#b0a398;font-style:italic;opacity
       if (window.wtwTrack) wtwTrack('look_picked');
     }; });
     if (centre) $$('#look [aria-checked=true]').forEach(function (b) { try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} });
+    lookCaret(); requestAnimationFrame(lookCaret); setTimeout(lookCaret, 400);
+  }
+  // the temples / places tray points up at the look it belongs to
+  function lookCaret() {
+    var tray = $('#look .look-sub'), b = $('#look .look-row.main [aria-checked=true]'); if (!tray || !b) return;
+    var r = b.getBoundingClientRect(), t = tray.getBoundingClientRect(), x = r.left + r.width / 2 - t.left;
+    tray.style.setProperty('--cx', Math.max(22, Math.min(t.width - 22, x)) + 'px');
+    tray.classList.toggle('off', x < 10 || x > t.width - 10);
   }
   function openLook(o) {
     o = o || {}; FIRST = true;
